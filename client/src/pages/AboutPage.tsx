@@ -2,41 +2,26 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { 
   Sparkles, Target, Compass, Award, Shield, Users, BookOpen, 
-  Terminal, CheckCircle2, ArrowRight, MessageSquare 
+  Terminal, CheckCircle2, ArrowRight, MessageSquare, ExternalLink,
+  ShieldCheck, Cpu, Briefcase, GraduationCap
 } from 'lucide-react';
+
+const LinkedInIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
+  <svg 
+    className={className} 
+    fill="currentColor" 
+    viewBox="0 0 24 24" 
+    aria-hidden="true"
+  >
+    <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+  </svg>
+);
 
 interface AboutPageProps {
   onOpenAdvisorModal: () => void;
 }
 
 export const AboutPage: React.FC<AboutPageProps> = ({ onOpenAdvisorModal }) => {
-  const teamMembers = [
-    {
-      name: 'Dr. Aris Vance',
-      role: 'Head of Academic Pedagogy (Placeholder)',
-      bio: 'Former university faculty and distributed systems researcher focused on project-driven curriculum design.',
-      avatarInitials: 'AV'
-    },
-    {
-      name: 'Maya Lin',
-      role: 'Director of Industry Alignment (Placeholder)',
-      bio: 'Technology architect with 14+ years designing scalable cloud architectures and software engineering standards.',
-      avatarInitials: 'ML'
-    },
-    {
-      name: 'Samuel O’Connor',
-      role: 'Lead Data Science Instructor (Placeholder)',
-      bio: 'Quantitative analyst specializing in practical statistical modeling, predictive algorithms, and pipeline engineering.',
-      avatarInitials: 'SO'
-    },
-    {
-      name: 'Priya Sharma',
-      role: 'Head of Career Support Services (Placeholder)',
-      bio: 'Technical talent consultant guiding engineers through resume storytelling, portfolio readiness, and technical interviews.',
-      avatarInitials: 'PS'
-    }
-  ];
-
   const coreValues = [
     {
       title: 'Practical Rigor First',
@@ -196,31 +181,195 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onOpenAdvisorModal }) => {
           </div>
         </section>
 
-        {/* Faculty and Team Profiles */}
-        <section>
-          <div className="text-center max-w-3xl mx-auto mb-12">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#4F7CFF] bg-[#4F7CFF]/10 px-3 py-1 rounded-full">
-              Academic Leadership
+        {/* Leadership Team */}
+        <section id="leadership-team" className="scroll-mt-24">
+          <div className="text-center max-w-3xl mx-auto mb-14">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#4F7CFF] bg-[#4F7CFF]/10 px-3.5 py-1.5 rounded-full border border-[#4F7CFF]/20">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              Executive Leadership
             </span>
-            <h2 className="text-3xl font-extrabold text-[#0B1020] tracking-tight mt-3">
-              Faculty & Academic Advisory Team
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B1020] tracking-tight mt-3">
+              Leadership Team
             </h2>
-            <p className="text-xs text-gray-500 italic mt-2">
-              Note: Team profiles shown below represent instructional leadership and advisory roles; editable placeholders pending official accreditation review.
+            <p className="text-sm sm:text-base text-gray-600 mt-3 leading-relaxed">
+              Guiding the strategic vision, organizational governance, and technical training excellence of Astra Pathways.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {teamMembers.map((member, idx) => (
-              <div key={idx} className="bg-white p-6 rounded-2xl border border-gray-200/80 shadow-sm text-center flex flex-col items-center">
-                <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-[#0B1020] to-[#252B66] text-[#4F7CFF] border-2 border-white flex items-center justify-center font-extrabold text-lg shadow-sm mb-4">
-                  {member.avatarInitials}
+          <div className="space-y-8 max-w-5xl mx-auto">
+            
+            {/* 1. Mohammad Shoaib — CEO (Top Prominence) */}
+            <div className="bg-gradient-to-br from-white via-white to-blue-50/50 border-2 border-[#4F7CFF]/40 rounded-3xl p-6 sm:p-10 shadow-xl shadow-[#4F7CFF]/5 relative overflow-hidden group hover:border-[#4F7CFF]/70 transition-all duration-300">
+              <div className="absolute top-0 right-0 w-96 h-96 bg-[#4F7CFF]/10 rounded-full blur-3xl pointer-events-none" />
+              
+              <div className="flex flex-col md:flex-row items-center md:items-start gap-8 relative z-10">
+                {/* Profile Photo */}
+                <div className="w-full sm:w-72 md:w-80 shrink-0">
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-2xl shadow-lg ring-1 ring-black/10 bg-slate-900">
+                    <img 
+                      src="/images/team/mohammad-shoaib.jpg" 
+                      alt="Mohammad Shoaib - Chief Executive Officer"
+                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none md:hidden" />
+                    <div className="absolute bottom-3 left-3 right-3 text-white md:hidden">
+                      <span className="text-xs font-bold uppercase tracking-wider bg-[#4F7CFF] px-2.5 py-0.5 rounded-full">CEO & Chief of Everything</span>
+                    </div>
+                  </div>
                 </div>
-                <h3 className="text-base font-bold text-[#0B1020]">{member.name}</h3>
-                <span className="text-xs font-semibold text-[#8B5CF6] mb-3 block">{member.role}</span>
-                <p className="text-xs text-gray-600 leading-relaxed">{member.bio}</p>
+
+                {/* Profile Details */}
+                <div className="flex-1 flex flex-col justify-between space-y-5 text-center md:text-left">
+                  <div>
+                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-3">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#0B1020] text-white shadow-sm border border-white/10">
+                        <Briefcase className="w-3.5 h-3.5 text-[#4F7CFF]" />
+                        Chief Executive Officer
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-[#4F7CFF]/15 to-[#8B5CF6]/15 text-[#4F7CFF] border border-[#4F7CFF]/30">
+                        Chief of Everything
+                      </span>
+                    </div>
+
+                    <h3 className="text-2xl sm:text-3xl font-extrabold text-[#0B1020] tracking-tight">
+                      Mohammad Shoaib
+                    </h3>
+                    <p className="text-sm font-semibold text-[#4F7CFF] mt-1">
+                      Chief Executive Officer & Chief of Everything — Madyan Holdings & Astra Pathways
+                    </p>
+
+                    <p className="text-gray-600 text-sm sm:text-base leading-relaxed mt-4">
+                      As Chief Executive Officer and Chief of Everything, Mohammad Shoaib serves as the top authority directing the overall vision, corporate strategy, cross-departmental operations, and governance of Madyan Holdings and Astra Pathways. With a steadfast focus on institutional integrity and student outcomes, he oversees company-wide execution, strategic expansion, and operational standards to ensure Astra Pathways delivers impactful, career-defining education.
+                    </p>
+                  </div>
+
+                  {/* Core Strategic Pillars */}
+                  <div className="pt-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-gray-500 block mb-2">
+                      Key Areas of Leadership
+                    </span>
+                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                      <span className="px-3 py-1 rounded-lg text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">
+                        Corporate Strategy & Vision
+                      </span>
+                      <span className="px-3 py-1 rounded-lg text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">
+                        Cross-Departmental Operations
+                      </span>
+                      <span className="px-3 py-1 rounded-lg text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">
+                        Institutional Governance
+                      </span>
+                      <span className="px-3 py-1 rounded-lg text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">
+                        Global Expansion
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* LinkedIn Action */}
+                  <div className="pt-3 border-t border-gray-200/80 flex items-center justify-center md:justify-start">
+                    <a
+                      href="https://www.linkedin.com/in/mohammad-shoaib-61528b12b/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0A66C2] hover:bg-[#004182] text-white font-semibold text-xs sm:text-sm shadow-md shadow-[#0A66C2]/20 transition-all group/btn"
+                    >
+                      <LinkedInIcon className="w-4 h-4 fill-white" />
+                      <span>Connect on LinkedIn</span>
+                      <ExternalLink className="w-3.5 h-3.5 opacity-80 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
+                    </a>
+                  </div>
+                </div>
               </div>
-            ))}
+            </div>
+
+            {/* 2. Pravesh Grewal — Head of Training */}
+            <div className="bg-gradient-to-br from-white via-white to-purple-50/40 border border-gray-200/90 rounded-3xl p-6 sm:p-10 shadow-lg shadow-purple-500/5 relative overflow-hidden group hover:border-[#8B5CF6]/60 transition-all duration-300">
+              <div className="absolute top-0 right-0 w-96 h-96 bg-[#8B5CF6]/10 rounded-full blur-3xl pointer-events-none" />
+
+              <div className="flex flex-col md:flex-row items-center md:items-start gap-8 relative z-10">
+                {/* Profile Photo */}
+                <div className="w-full sm:w-72 md:w-80 shrink-0">
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-2xl shadow-lg ring-1 ring-black/10 bg-slate-900">
+                    <img 
+                      src="/images/team/pravesh-grewal.jpg" 
+                      alt="Pravesh Grewal - Head of Training"
+                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none md:hidden" />
+                    <div className="absolute bottom-3 left-3 right-3 text-white md:hidden">
+                      <span className="text-xs font-bold uppercase tracking-wider bg-[#8B5CF6] px-2.5 py-0.5 rounded-full">Head of Training</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Profile Details */}
+                <div className="flex-1 flex flex-col justify-between space-y-5 text-center md:text-left">
+                  <div>
+                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-3">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#8B5CF6]/15 text-[#8B5CF6] border border-[#8B5CF6]/30">
+                        <GraduationCap className="w-3.5 h-3.5 text-[#8B5CF6]" />
+                        Head of Training
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 border border-gray-200">
+                        Curriculum & Pedagogy Lead
+                      </span>
+                    </div>
+
+                    <h3 className="text-2xl sm:text-3xl font-extrabold text-[#0B1020] tracking-tight">
+                      Pravesh Grewal
+                    </h3>
+                    <p className="text-sm font-semibold text-[#8B5CF6] mt-1">
+                      Head of Training & Technical Pedagogy
+                    </p>
+
+                    <p className="text-gray-600 text-sm sm:text-base leading-relaxed mt-4">
+                      Pravesh Grewal directs the technical training architecture and instructional rigor across Astra Pathways. A dedicated technology educator, he spearheads the end-to-end design and delivery of hands-on curricula across Artificial Intelligence, Data Science, Full-Stack Web Development, Cybersecurity, Cloud Computing, and enterprise IT education. His methodology emphasizes industry-standard labs, production deployments, and real-world engineering standards.
+                    </p>
+                  </div>
+
+                  {/* Technical Expertise Domains */}
+                  <div className="pt-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-gray-500 block mb-2">
+                      Technical Training Expertise
+                    </span>
+                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                      <span className="px-3 py-1 rounded-lg text-xs font-semibold bg-[#4F7CFF]/10 text-[#4F7CFF] border border-[#4F7CFF]/20">
+                        Artificial Intelligence (AI)
+                      </span>
+                      <span className="px-3 py-1 rounded-lg text-xs font-semibold bg-[#8B5CF6]/10 text-[#8B5CF6] border border-[#8B5CF6]/20">
+                        Data Science & Analytics
+                      </span>
+                      <span className="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        Full-Stack Web Development
+                      </span>
+                      <span className="px-3 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                        Cybersecurity Operations
+                      </span>
+                      <span className="px-3 py-1 rounded-lg text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+                        Cloud Computing & DevOps
+                      </span>
+                      <span className="px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                        IT Education
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* LinkedIn Action */}
+                  <div className="pt-3 border-t border-gray-200/80 flex items-center justify-center md:justify-start">
+                    <a
+                      href="https://www.linkedin.com/in/pravesh-grewal/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0A66C2] hover:bg-[#004182] text-white font-semibold text-xs sm:text-sm shadow-md shadow-[#0A66C2]/20 transition-all group/btn"
+                    >
+                      <LinkedInIcon className="w-4 h-4 fill-white" />
+                      <span>Connect on LinkedIn</span>
+                      <ExternalLink className="w-3.5 h-3.5 opacity-80 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
           </div>
         </section>
 
