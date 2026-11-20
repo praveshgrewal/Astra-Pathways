@@ -249,7 +249,7 @@ router.get('/evidence/:ref', (req, res) => {
         <th>Refund & Cancellation Policy</th>
         <td class="verified">
           ${payload.consents?.refund_accepted || payload.refund_accepted ? '✔ ACCEPTED & CHECKED (TRUE)' : 'NOT ACCEPTED'}
-          <br><small style="color: #555;">Acceptance of full-refund window, late fee terms, and explicit $500/month pro-rated cancellation formula.</small>
+          <br><small style="color: #555;">Acceptance of full-refund window, late fee terms, and dynamic pro-rated cancellation formula (Total Tuition ÷ Program Duration in Months, with defined weekly elapsed pro-ration).</small>
         </td>
       </tr>
       <tr>
@@ -268,7 +268,7 @@ router.get('/evidence/:ref', (req, res) => {
     <p><strong>Payment Processing Notice:</strong> Payments are securely processed by our parent entity, Madyan Holdings, a registered Wyoming LLC. Your credit card or bank statement will display the charge as MADYAN ASTRA PATHWAY.*</p>
     <p><strong>Governing Law:</strong> State of Wyoming, USA. Jurisdiction and venue exclusively in the state or federal courts located in Wyoming, or binding AAA arbitration seated in Cheyenne, Wyoming.</p>
     <p><strong>Chargeback & Dispute Policy:</strong> Students agree to contact support at info@madyanholdings.com to resolve billing issues before initiating a bank chargeback. Unauthorized chargebacks result in immediate platform suspension and collections recovery.</p>
-    <p><strong>Cancellation & Pro-Rated Formula:</strong> After the initial refund window, services are charged at $500/month plus a 10% administrative fee for elapsed months.</p>
+    <p><strong>Cancellation & Dynamic Pro-Rated Formula:</strong> After the initial refund window, services are charged at a dynamic monthly rate (Total Tuition ÷ Program Duration in Months, e.g., $500/mo for 6-month Learner's Program, $1,000/mo for 3-month Skill-to-Scale) with elapsed time measured on a weekly quarter-month schedule, plus a 10% administrative fee.</p>
   </div>
 </body>
 </html>`;

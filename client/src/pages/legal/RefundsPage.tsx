@@ -134,33 +134,63 @@ export const RefundsPage: React.FC = () => {
               <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-2">
                 <h3 className="font-bold text-gray-900">2.2 Cancellation After 72 Hours (Up to 90 Days)</h3>
                 <p>
-                  If the cancellation request is submitted after 72 hours but within <strong>90 calendar days</strong> of enrollment, the student may receive a refund calculated on a monthly pro-rated basis:
+                  If the cancellation request is submitted after 72 hours but within <strong>90 calendar days</strong> of enrollment, the student may receive a refund calculated on a dynamic monthly pro-rated basis:
                 </p>
                 <div className="p-3 rounded-lg bg-gray-900 text-white font-mono text-xs sm:text-sm">
-                  Refund Amount = Total Paid − 10% Administrative Fee − (Months Elapsed × $500)
+                  Refund Amount = Total Paid − 10% Administrative Fee − (Months Elapsed × Dynamic Monthly Rate)
                 </div>
                 <p className="text-xs text-gray-500">
-                  The 10% administrative and cancellation fee is calculated on the total program fee. Services are billed on a monthly basis rather than weekly.
+                  The 10% administrative and cancellation fee is calculated on the total program tuition fee. Services are billed on a dynamic monthly rate derived from program duration rather than a flat arbitrary charge.
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2">
+              <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-200 space-y-3">
                 <h3 className="font-bold text-blue-950 flex items-center gap-1.5">
-                  <Calculator className="w-4 h-4 text-[#4F7CFF]" /> 2.3 Pro-Rated Service Charge Formula & Example (Monthly Basis)
+                  <Calculator className="w-4 h-4 text-[#4F7CFF]" /> 2.3 Dynamic Monthly Rate & Definition of "Months Elapsed"
                 </h3>
                 <p className="text-xs sm:text-sm text-blue-900">
-                  Refunds are calculated on a monthly basis rather than weekly. Our average monthly invoice is <strong>$500</strong>, which is used to charge on a pro-rated basis for services utilized:
+                  Instead of hard coding a flat rate across all programs, the monthly service rate is calculated dynamically based on the student's contracted tuition and program duration:
                 </p>
+                
+                {/* Dynamic Formula */}
                 <div className="p-2.5 rounded bg-white border border-blue-200 font-mono text-xs text-blue-950">
-                  Pro-Rated Service Charge = Months (or pro-rated partial months) Elapsed × $500 (average monthly invoice rate)
+                  Dynamic Monthly Rate = Total Program Tuition ÷ Program Duration in Months
                 </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                  <div className="p-3 rounded-lg bg-white border border-blue-100">
+                    <span className="font-bold text-[#0B1020] block">Learner's Pathway Programs (6 Months)</span>
+                    <p className="text-gray-600 mt-0.5">e.g., $3,000 Tuition ÷ 6 Months = <strong>$500 / month</strong></p>
+                  </div>
+                  <div className="p-3 rounded-lg bg-white border border-blue-100">
+                    <span className="font-bold text-[#0B1020] block">Skill-to-Scale Accelerator Programs (3 Months)</span>
+                    <p className="text-gray-600 mt-0.5">e.g., $3,000 Tuition ÷ 3 Months = <strong>$1,000 / month</strong></p>
+                  </div>
+                </div>
+
+                {/* Definition of Months Elapsed */}
+                <div className="p-3.5 rounded-lg bg-white border border-blue-200 text-xs text-blue-950 space-y-2">
+                  <span className="font-bold text-blue-900 block uppercase tracking-wider text-[11px]">
+                    Definition of "Months Elapsed" & Weekly Pro-Ration Standard
+                  </span>
+                  <p className="text-gray-700 leading-relaxed">
+                    A billing month represents 30 calendar days calculated from the official cohort start date (or enrollment confirmation date). To ensure complete transparency and prevent arbitrary rounding, elapsed time for partial months is measured on a standardized weekly pro-ration schedule:
+                  </p>
+                  <ul className="list-disc pl-4 space-y-1 text-gray-700">
+                    <li><strong>Days 1–7 of any billing month:</strong> Billed as <strong>0.25 of a month</strong> (1 week of services). <em>(For example, submitting a cancellation on Day 1 of Month 2 counts as 1.25 months elapsed, rather than rounding up to 2 full months).</em></li>
+                    <li><strong>Days 8–14 of any billing month:</strong> Billed as <strong>0.50 of a month</strong> (2 weeks of services).</li>
+                    <li><strong>Days 15–21 of any billing month:</strong> Billed as <strong>0.75 of a month</strong> (3 weeks of services).</li>
+                    <li><strong>Days 22–30 of any billing month:</strong> Billed as <strong>1.0 full month</strong> (4 weeks of services).</li>
+                  </ul>
+                </div>
+
                 <div className="text-xs text-blue-800 bg-blue-100/60 p-3 rounded-lg space-y-1">
-                  <p><strong>Example:</strong> If a student has paid $3,000 for a program and cancels after 2 months:</p>
+                  <p><strong>Example Calculation (Learner's Program at $500/mo):</strong> If a student enrolled in a 6-month, $3,000 program cancels on Day 3 of Month 2 (1.25 months elapsed):</p>
                   <ul className="list-disc pl-4 space-y-0.5">
-                    <li>Monthly service charge: <code>2 months × $500 = $1,000</code></li>
+                    <li>Pro-rated service charge: <code>1.25 months × $500 = $625</code></li>
                     <li>10% administrative fee: <code>10% of $3,000 = $300</code></li>
-                    <li>Total deduction: <code>$1,000 + $300 = $1,300</code></li>
-                    <li><strong>Refund Issued:</strong> <code>$3,000 − $1,300 = $1,700</code></li>
+                    <li>Total deduction: <code>$625 + $300 = $925</code></li>
+                    <li><strong>Refund Issued:</strong> <code>$3,000 − $925 = $2,075</code></li>
                   </ul>
                 </div>
               </div>
@@ -193,7 +223,7 @@ export const RefundsPage: React.FC = () => {
             
             <ul className="list-disc pl-5 space-y-2 text-sm text-gray-600">
               <li><strong>3.1 Full Refund Window:</strong> A student may request a full refund of amounts already paid if the cancellation request is submitted within <strong>24 hours</strong> of enrollment.</li>
-              <li><strong>3.2 Cancellation After 24 Hours:</strong> After 24 hours, enrollment payments are non-refundable, subject to the monthly pro-rated cancellation calculation in Section 2.3 ($500/month average invoice rate). Any remaining scheduled installments may be cancelled only if amounts already paid cover the pro-rated service charge and applicable 10% fee. Otherwise, the student remains responsible for the shortfall.</li>
+              <li><strong>3.2 Cancellation After 24 Hours:</strong> After 24 hours, enrollment payments are non-refundable, subject to the dynamic monthly pro-rated cancellation calculation in Section 2.3 (Total Tuition ÷ Program Duration in Months, with defined weekly elapsed pro-ration). Any remaining scheduled installments may be cancelled only if amounts already paid cover the pro-rated service charge and applicable 10% fee. Otherwise, the student remains responsible for the shortfall.</li>
               <li><strong>3.3 No Interest:</strong> Madyan Holdings does not charge interest, financing charges, or penalties under the In-House Payment Plan, except for the late fee described below.</li>
               <li><strong>3.4 Grace Period:</strong> A <strong>7-calendar-day grace period</strong> applies after each installment due date. No late fee is charged if payment is made within this period.</li>
               <li><strong>3.5 Late Fee:</strong> If an installment remains unpaid after the 7-day grace period, a <strong>$10 late fee</strong> will apply for every 3-calendar-day period the installment remains unpaid. The total late fee for any single overdue installment will not exceed <strong>$30</strong>.</li>
@@ -209,10 +239,16 @@ export const RefundsPage: React.FC = () => {
               Third-Party Finance Option
             </h2>
             <p className="text-sm text-gray-600">Where Madyan Holdings offers financing through an authorized third-party Finance Partner:</p>
-            <ul className="list-disc pl-5 space-y-2 text-sm text-gray-600">
-              <li><strong>4.1 Cancellation Within 5 Business Days:</strong> A student may request cancellation within 5 business days of enrollment confirmation. Madyan Holdings will initiate the request with the Finance Partner. Any refund or loan reversal is subject to the Finance Partner's policies and processing timeline.</li>
-              <li><strong>4.2 Cancellation After 5 Business Days (Up to 90 Days):</strong> <code>Refund/Adjustment = Total Paid/Financed − 10% Admin Fee − Pro-Rated Service Charge ($500/month rate)</code>. Madyan Holdings will coordinate with the Finance Partner to adjust financing where possible.</li>
-              <li><strong>4.3 No Refund After 90 Days:</strong> No refund is available from Madyan Holdings after 90 calendar days from enrollment date. Any remaining obligation is governed by the Finance Partner's loan agreement.</li>
+            <ul className="list-disc pl-5 space-y-3 text-sm text-gray-600">
+              <li>
+                <strong>4.1 Cancellation Within 5 Business Days / Pre-Start & Rescission Cancellation:</strong> A student may request cancellation within <strong>5 business days</strong> of enrollment confirmation. Madyan Holdings will initiate the request with the Finance Partner. Any refund or loan reversal is subject to the Finance Partner's policies and processing timeline. Additionally, a student using a third-party Finance Partner may cancel their enrollment and loan risk-free within <strong>4 business days of signing their loan agreement or up until the first day of class (whichever is longer)</strong>, in accordance with the Finance Partner's rescission and pre-funding rules.
+              </li>
+              <li>
+                <strong>4.2 Cancellation After 5 Business Days (Up to 90 Days) & Refund Remittance:</strong> <code>Refund/Adjustment = Total Paid/Financed − 10% Admin Fee − Pro-Rated Service Charge ($500/month rate or dynamic program rate)</code>. Madyan Holdings will coordinate with the Finance Partner to adjust financing where possible. <strong>Any approved refund on a third-party financed enrollment is remitted directly by Madyan Holdings to the Finance Partner (not to the student) within 7–10 business days to be applied directly toward reducing or canceling the student's loan balance.</strong> The student remains responsible to the Finance Partner for any remaining balance or shortfall under their loan agreement.
+              </li>
+              <li>
+                <strong>4.3 No Refund After 90 Days:</strong> No refund is available from Madyan Holdings after <strong>90 calendar days</strong> from enrollment date. Any remaining obligation is governed by the Finance Partner's loan agreement.
+              </li>
             </ul>
           </section>
 

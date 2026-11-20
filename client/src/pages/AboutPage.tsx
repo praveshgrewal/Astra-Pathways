@@ -198,7 +198,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onOpenAdvisorModal }) => {
 
           <div className="space-y-8 max-w-5xl mx-auto">
             
-            {/* 1. Mohammad Shoaib — CEO (Top Prominence) */}
+            {/* 1. Mohammad Shoaib — Founder & Director (Top Prominence) */}
             <div className="bg-gradient-to-br from-white via-white to-blue-50/50 border-2 border-[#4F7CFF]/40 rounded-3xl p-6 sm:p-10 shadow-xl shadow-[#4F7CFF]/5 relative overflow-hidden group hover:border-[#4F7CFF]/70 transition-all duration-300">
               <div className="absolute top-0 right-0 w-96 h-96 bg-[#4F7CFF]/10 rounded-full blur-3xl pointer-events-none" />
               
@@ -208,12 +208,12 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onOpenAdvisorModal }) => {
                   <div className="relative aspect-[4/5] overflow-hidden rounded-2xl shadow-lg ring-1 ring-black/10 bg-slate-900">
                     <img 
                       src="/images/team/mohammad-shoaib.jpg" 
-                      alt="Mohammad Shoaib - Chief Executive Officer"
+                      alt="Mohammad Shoaib - Founder and Director"
                       className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none md:hidden" />
                     <div className="absolute bottom-3 left-3 right-3 text-white md:hidden">
-                      <span className="text-xs font-bold uppercase tracking-wider bg-[#4F7CFF] px-2.5 py-0.5 rounded-full">CEO & Chief of Everything</span>
+                      <span className="text-xs font-bold uppercase tracking-wider bg-[#4F7CFF] px-2.5 py-0.5 rounded-full">Founder & Director</span>
                     </div>
                   </div>
                 </div>
@@ -224,7 +224,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onOpenAdvisorModal }) => {
                     <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-3">
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#0B1020] text-white shadow-sm border border-white/10">
                         <Briefcase className="w-3.5 h-3.5 text-[#4F7CFF]" />
-                        Chief Executive Officer
+                        Founder & Director
                       </span>
                       <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-[#4F7CFF]/15 to-[#8B5CF6]/15 text-[#4F7CFF] border border-[#4F7CFF]/30">
                         Chief of Everything
@@ -234,12 +234,12 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onOpenAdvisorModal }) => {
                     <h3 className="text-2xl sm:text-3xl font-extrabold text-[#0B1020] tracking-tight">
                       Mohammad Shoaib
                     </h3>
-                    <p className="text-sm font-semibold text-[#4F7CFF] mt-1">
-                      Chief Executive Officer & Chief of Everything — Madyan Holdings & Astra Pathways
+                    <p className="text-base font-bold text-[#4F7CFF] mt-1">
+                      Founder and Director
                     </p>
 
                     <p className="text-gray-600 text-sm sm:text-base leading-relaxed mt-4">
-                      As Chief Executive Officer and Chief of Everything, Mohammad Shoaib serves as the top authority directing the overall vision, corporate strategy, cross-departmental operations, and governance of Madyan Holdings and Astra Pathways. With a steadfast focus on institutional integrity and student outcomes, he oversees company-wide execution, strategic expansion, and operational standards to ensure Astra Pathways delivers impactful, career-defining education.
+                      As Founder, Director, and Chief of Everything, Mohammad Shoaib serves as the top authority directing the overall vision, corporate strategy, cross-departmental operations, and governance of Madyan Holdings and Astra Pathways. With a steadfast focus on institutional integrity and student outcomes, he oversees company-wide execution, strategic expansion, and operational standards to ensure Astra Pathways delivers impactful, career-defining education.
                     </p>
                   </div>
 
@@ -292,7 +292,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onOpenAdvisorModal }) => {
                     <img 
                       src="/images/team/pravesh-grewal.jpg" 
                       alt="Pravesh Grewal - Head of Training"
-                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none md:hidden" />
                     <div className="absolute bottom-3 left-3 right-3 text-white md:hidden">

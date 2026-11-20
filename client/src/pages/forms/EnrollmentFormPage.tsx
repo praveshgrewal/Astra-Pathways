@@ -461,7 +461,7 @@ export const EnrollmentFormPage: React.FC = () => {
                     className="mt-1 w-4 h-4 text-[#4F7CFF] rounded border-gray-300 focus:ring-[#4F7CFF]"
                   />
                   <span className="text-xs text-gray-600 leading-relaxed">
-                    I have read and accept the <Link to="/refunds" target="_blank" className="text-[#4F7CFF] underline font-semibold">Refund and Cancellation Policy</Link>, including the applicable full-refund window, late fee terms, and the explicit $500/month pro-rated cancellation formula.
+                    I have read and accept the <Link to="/refunds" target="_blank" className="text-[#4F7CFF] underline font-semibold">Refund and Cancellation Policy</Link>, including the applicable full-refund window, late fee terms, and the dynamic pro-rated cancellation formula (Total Tuition ÷ Program Duration in Months, with weekly fractional pro-ration).
                   </span>
                 </label>
 

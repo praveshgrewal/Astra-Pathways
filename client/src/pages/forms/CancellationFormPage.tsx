@@ -143,10 +143,13 @@ export const CancellationFormPage: React.FC = () => {
               <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 text-left text-xs sm:text-sm text-blue-900 space-y-2">
                 <span className="font-bold block">Next Steps & Refund Processing:</span>
                 <p>
-                  1. Academic operations will review your elapsed cohort timeline and confirm eligibility within <strong>1 business day</strong>.
+                  1. Academic operations will review your elapsed cohort timeline against our dynamic monthly pro-ration standard (Days 1–7 = 0.25 mo, Days 8–14 = 0.50 mo, etc.) and confirm eligibility within <strong>1 business day</strong>.
                 </p>
                 <p>
-                  2. If you are eligible for financial reimbursement under Section 2 or 3 of our <Link to="/refunds" className="text-[#4F7CFF] underline font-semibold">Refund Policy</Link>, you may also submit the <Link to="/forms/refund" className="text-[#4F7CFF] underline font-semibold">Refund Request Form</Link> to provide payment details.
+                  2. If you are eligible for financial reimbursement under Section 2 or 3 of our <Link to="/refunds" className="text-[#4F7CFF] underline font-semibold">Refund Policy</Link>, you may also submit the <Link to="/forms/refund" className="text-[#4F7CFF] underline font-semibold">Refund Request Form</Link> to provide payment disbursement details.
+                </p>
+                <p>
+                  3. If you used a Third-Party Finance Partner, approved refunds/adjustments are remitted directly to your Finance Partner within <strong>7–10 business days</strong> to reduce or cancel your loan balance (Section 4.2).
                 </p>
               </div>
 
@@ -169,19 +172,27 @@ export const CancellationFormPage: React.FC = () => {
             <form onSubmit={handleSubmit} className="space-y-6">
               
               {/* Policy Notice Box */}
-              <div className="p-4 rounded-2xl bg-gray-50 border border-gray-200 text-xs text-gray-600 space-y-1.5">
-                <span className="font-bold text-gray-900 flex items-center gap-1.5">
-                  <Shield className="w-4 h-4 text-[#4F7CFF]" /> Policy Snapshot (Refund & Cancellation)
+              <div className="p-5 rounded-2xl bg-gray-50 border border-gray-200 text-xs text-gray-600 space-y-2.5">
+                <span className="font-bold text-gray-900 flex items-center gap-1.5 text-sm">
+                  <Shield className="w-4 h-4 text-[#4F7CFF]" /> Policy Snapshot — Cancellation & Refund Rules
                 </span>
-                <p>
-                  • <strong>Cash Payment:</strong> 100% refund within 72 hours. After 72 hours up to 90 days: monthly pro-rated service charge ($500/mo) & 10% admin fee apply.
-                </p>
-                <p>
-                  • <strong>In-House Installment:</strong> Full refund within 24 hours. Future installments cancelled upon covering pro-rated elapsed months ($500/mo).
-                </p>
-                <p>
-                  • <strong>Financing:</strong> Cancellation requested within 5 business days initiates loan termination with the finance partner.
-                </p>
+                <div className="space-y-1.5 text-xs text-gray-700">
+                  <p>
+                    • <strong>Cash / Upfront Payment:</strong> 100% full refund within <strong>72 hours</strong> of enrollment. Between 72 hours and 90 calendar days: refund issued minus a 10% administrative fee and dynamic monthly pro-rated charge: <code>Refund = Total Paid − 10% Fee − (Months Elapsed × [Total Tuition ÷ Program Months])</code>. No refund after 90 days.
+                  </p>
+                  <p>
+                    • <strong>Definition of Months Elapsed:</strong> Calculated on a 30-day cycle with weekly quarter-month pro-ration (Days 1–7 = 0.25 mo, Days 8–14 = 0.50 mo, Days 15–21 = 0.75 mo, Days 22–30 = 1.0 mo; e.g., Day 1 of Month 2 counts as 1.25 months elapsed, not 2 full months).
+                  </p>
+                  <p>
+                    • <strong>In-House Installment Plan:</strong> Full refund within <strong>24 hours</strong> of enrollment. After 24 hours, payments are non-refundable and future installments are cancelled only upon covering the dynamic pro-rated service charge and 10% fee.
+                  </p>
+                  <p>
+                    • <strong>Third-Party Financing (4.1):</strong> Pre-start & rescission cancellation permitted risk-free within 4 business days of signing loan agreement or up until first day of class (whichever is longer), or within 5 business days of enrollment confirmation.
+                  </p>
+                  <p>
+                    • <strong>Financing Refund Remittance (4.2 & 4.3):</strong> For cancellations after 5 business days (up to 90 days), any approved refund is remitted directly by Madyan Holdings to the Finance Partner (not to the student) within 7–10 business days to reduce or cancel loan balance. No refund or loan adjustment from Madyan Holdings after 90 days.
+                  </p>
+                </div>
               </div>
 
               {errorMessage && (
@@ -357,7 +368,7 @@ export const CancellationFormPage: React.FC = () => {
                     className="mt-1 w-4 h-4 text-[#4F7CFF] rounded border-gray-300 focus:ring-[#4F7CFF]"
                   />
                   <span className="text-xs text-gray-600 leading-relaxed">
-                    I confirm that I am requesting formal cancellation of my program enrollment. I have read and agree to the terms set forth in the <Link to="/refunds" target="_blank" className="text-[#4F7CFF] underline font-semibold">Astra Pathways Refund and Cancellation Policy</Link>.
+                    I confirm that I am requesting formal cancellation of my program enrollment. I have read and agree to the terms set forth in the <Link to="/refunds" target="_blank" className="text-[#4F7CFF] underline font-semibold">Astra Pathways Refund and Cancellation Policy</Link>, including the applicable full-refund window, the dynamic pro-rated cancellation formula (Total Tuition ÷ Program Duration in Months, with weekly fractional pro-ration), and Third-Party Finance rules (Section 4.1 & 4.2).
                   </span>
                 </label>
               </div>

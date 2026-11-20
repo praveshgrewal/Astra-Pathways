@@ -149,15 +149,18 @@ export const RefundFormPage: React.FC = () => {
               </div>
 
               <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-left text-xs sm:text-sm text-emerald-950 space-y-2">
-                <span className="font-bold block">Processing Timeline:</span>
+                <span className="font-bold block">Processing Timeline & Remittance Notice:</span>
                 <p>
                   • <strong>Acknowledgment:</strong> Sent within 1 business day.
                 </p>
                 <p>
-                  • <strong>Audit & Calculation:</strong> Verified against cohort start date within 3 business days.
+                  • <strong>Audit & Calculation:</strong> Verified against cohort start date using our weekly pro-rated formula within 3 business days.
                 </p>
                 <p>
-                  • <strong>Disbursement:</strong> Approved funds are released to your payment method within <strong>7–10 business days</strong>.
+                  • <strong>Disbursement:</strong> Approved student funds are released to your original payment method within <strong>7–10 business days</strong>.
+                </p>
+                <p>
+                  • <strong>Third-Party Financed Enrollments (Section 4.2):</strong> Approved refunds on financed enrollments are remitted directly to your Finance Partner (not to the student) within <strong>7–10 business days</strong> to reduce or cancel your loan balance.
                 </p>
               </div>
 
@@ -180,16 +183,27 @@ export const RefundFormPage: React.FC = () => {
             <form onSubmit={handleSubmit} className="space-y-6">
               
               {/* Formula & Rule Guidance */}
-              <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 text-xs text-blue-900 space-y-1.5">
-                <span className="font-bold flex items-center gap-1.5 text-blue-950">
-                  <Calculator className="w-4 h-4 text-[#4F7CFF]" /> Refund Calculation Reference (Monthly Pro-Rated Basis)
+              <div className="p-5 rounded-2xl bg-blue-50/70 border border-blue-200 text-xs text-blue-900 space-y-2">
+                <span className="font-bold flex items-center gap-1.5 text-blue-950 text-sm">
+                  <Calculator className="w-4 h-4 text-[#4F7CFF]" /> Refund Calculation Reference & Policy Guidelines
                 </span>
-                <p>
-                  <code>Refund Amount = Total Paid − 10% Administrative Fee − (Months Elapsed × $500)</code>
-                </p>
-                <p className="text-[11px] text-blue-800">
-                  Refunds are calculated on a monthly basis rather than weekly using our standard average monthly invoice rate of $500. Full 100% refund is available if cancellation occurred within 72 hours of initial enrollment (or 24 hours for In-House installment plans).
-                </p>
+                <div className="p-2.5 rounded-lg bg-white border border-blue-200 font-mono text-xs text-blue-950">
+                  Refund Amount = Total Paid − 10% Administrative Fee − (Months Elapsed × Dynamic Monthly Rate)
+                </div>
+                <div className="space-y-1.5 text-[11px] text-blue-900 leading-relaxed">
+                  <p>
+                    • <strong>Dynamic Monthly Rate:</strong> <code>Total Program Tuition ÷ Program Duration in Months</code> (e.g. $500/month for 6-month tracks, $1,000/month for 3-month tracks).
+                  </p>
+                  <p>
+                    • <strong>Definition of Months Elapsed:</strong> Elapsed time is measured on a weekly quarter-month basis (Days 1–7 = 0.25 mo, Days 8–14 = 0.50 mo, Days 15–21 = 0.75 mo, Days 22–30 = 1.0 mo; e.g., Day 1 of Month 2 counts as 1.25 months elapsed, not 2 full months).
+                  </p>
+                  <p>
+                    • <strong>Third-Party Financing (Section 4.1 & 4.2):</strong> Pre-start cancellation within 4 business days of signing loan agreement or up until first day of class (whichever is longer), or within 5 business days of enrollment confirmation. Approved refunds on financed enrollments are remitted directly to the Finance Partner within 7–10 business days to reduce or cancel your loan balance.
+                  </p>
+                  <p>
+                    • <strong>Refund Windows:</strong> 100% full refund within 72 hours of initial enrollment (or 24 hours for In-House installment plans). No refund after 90 calendar days.
+                  </p>
+                </div>
               </div>
 
               {errorMessage && (
@@ -415,7 +429,7 @@ export const RefundFormPage: React.FC = () => {
                     className="mt-1 w-4 h-4 text-[#4F7CFF] rounded border-gray-300 focus:ring-[#4F7CFF]"
                   />
                   <span className="text-xs text-gray-600 leading-relaxed">
-                    I verify that the amounts and dates entered above are accurate. I have read and agree to the <Link to="/refunds" target="_blank" className="text-[#4F7CFF] underline font-semibold">Astra Pathways Refund and Cancellation Policy</Link>, including the 72-hour full refund rule and the monthly pro-rated calculation ($500/month average invoice rate) with 10% administrative fee for cancellations after 72 hours.
+                    I verify that the amounts and dates entered above are accurate. I have read and agree to the <Link to="/refunds" target="_blank" className="text-[#4F7CFF] underline font-semibold">Astra Pathways Refund and Cancellation Policy</Link>, including the 72-hour full refund rule, the dynamic monthly pro-rated calculation (Total Tuition ÷ Program Duration in Months, with weekly fractional pro-ration), 10% administrative fee for cancellations after 72 hours, and Third-Party Finance terms (Section 4.1 & 4.2).
                   </span>
                 </label>
               </div>

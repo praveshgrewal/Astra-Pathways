@@ -184,10 +184,10 @@ export const TermsPage: React.FC = () => {
                 <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-600">
                   <li>A student may request a full refund within <strong>72 hours</strong> of enrollment.</li>
                   <li>After 72 hours but within <strong>90 calendar days</strong>, a student may cancel and receive a refund of amounts paid, minus a <strong>10% administrative and cancellation fee</strong> and a <strong>monthly pro-rated service charge</strong> for services already delivered.</li>
-                  <li><strong>Monthly Calculation Basis:</strong> Refunds are calculated on a monthly basis rather than weekly. Our standard average monthly invoice is <strong>$500</strong>, which is used to charge on a pro-rated basis for the duration of services utilized.</li>
+                  <li><strong>Dynamic Monthly Calculation Basis:</strong> The monthly rate is calculated dynamically as <code>Total Tuition ÷ Program Duration in Months</code> (e.g., $500/month for a 6-month Learner's Pathway Program, or $1,000/month for a 3-month Skill-to-Scale Accelerator Program).</li>
+                  <li><strong>Definition of "Months Elapsed":</strong> A billing month consists of 30 calendar days from the cohort start date (or enrollment confirmation date). Elapsed time is clearly defined on a weekly quarter-month schedule: Days 1–7 = 0.25 month (e.g., Day 1 of Month 2 counts as 1.25 months elapsed, not 2 full months); Days 8–14 = 0.50 month; Days 15–21 = 0.75 month; Days 22–30 = 1.0 full month.</li>
                   <li>After <strong>90 calendar days</strong>, no refund is available.</li>
-                  <li>The pro-rated service charge is calculated as: <code>Months Elapsed × $500 (average monthly invoice rate)</code>.</li>
-                  <li><strong>Refund Formula:</strong> <code>Refund Amount = Total Paid − 10% Admin Fee − (Months Elapsed × $500)</code>.</li>
+                  <li><strong>Refund Formula:</strong> <code>Refund Amount = Total Paid − 10% Admin Fee − (Months Elapsed × Dynamic Monthly Rate)</code>.</li>
                   <li>Approved refunds are processed within <strong>7–10 business days</strong>.</li>
                 </ul>
               </div>
@@ -198,7 +198,7 @@ export const TermsPage: React.FC = () => {
                 <p className="text-sm text-gray-600">The In-House Payment Plan is a no-interest installment payment plan offered by Madyan Holdings (operating Astra Pathways).</p>
                 <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-600">
                   <li>A student may request a full refund within <strong>24 hours</strong> of enrollment.</li>
-                  <li>After 24 hours, enrollment payments are non-refundable, subject to the monthly pro-rated cancellation calculation ($500/month average rate).</li>
+                  <li>After 24 hours, enrollment payments are non-refundable, subject to the dynamic monthly pro-rated cancellation calculation in Section 6.1 (Total Tuition ÷ Program Duration in Months, with weekly fractional pro-ration).</li>
                   <li>No interest, financing charge, or penalty other than the stated late fee applies.</li>
                   <li>A <strong>7-calendar-day grace period</strong> applies after each installment due date.</li>
                   <li>After the grace period, a <strong>$10 late fee</strong> applies for every 3-calendar-day period the installment remains unpaid. Total late fees for any single overdue installment will not exceed <strong>$30</strong>.</li>
@@ -211,11 +211,10 @@ export const TermsPage: React.FC = () => {
               <div className="p-5 rounded-2xl bg-gray-50 border border-gray-200/80 space-y-2">
                 <h3 className="font-bold text-gray-900 text-base">6.3 Third-Party Finance Option</h3>
                 <p className="text-sm text-gray-600">Where Madyan Holdings offers financing through an authorized third-party Finance Partner:</p>
-                <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-600">
-                  <li>A student may request cancellation within <strong>5 business days</strong> of enrollment confirmation.</li>
-                  <li>Madyan Holdings will initiate the cancellation with the Finance Partner, but any refund, loan reversal, or adjustment is subject to the Finance Partner's policies and processing timeline.</li>
-                  <li>After 5 business days but within <strong>90 calendar days</strong>, the 10% administrative and cancellation fee and monthly pro-rated service charge ($500/month average rate) apply.</li>
-                  <li>After 90 calendar days, no refund is available from Madyan Holdings. Any remaining obligation to the Finance Partner is governed by the Finance Partner's loan agreement.</li>
+                <ul className="list-disc pl-5 space-y-2 text-sm text-gray-600">
+                  <li><strong>4.1 Cancellation Within 5 Business Days / Rescission:</strong> A student may request cancellation within <strong>5 business days</strong> of enrollment confirmation. Madyan Holdings will initiate the request with the Finance Partner. Any refund or loan reversal is subject to the Finance Partner's policies and processing timeline. Additionally, a student using a third-party Finance Partner may cancel their enrollment and loan risk-free within <strong>4 business days of signing their loan agreement or up until the first day of class (whichever is longer)</strong>, in accordance with the Finance Partner's rescission and pre-funding rules.</li>
+                  <li><strong>4.2 Cancellation After 5 Business Days (Up to 90 Days) & Refund Remittance:</strong> <code>Refund/Adjustment = Total Paid/Financed − 10% Admin Fee − Pro-Rated Service Charge ($500/month rate or dynamic program rate)</code>. Madyan Holdings will coordinate with the Finance Partner to adjust financing where possible. <strong>Any approved refund on a third-party financed enrollment is remitted directly by Madyan Holdings to the Finance Partner (not to the student) within 7–10 business days to be applied directly toward reducing or canceling the student's loan balance.</strong></li>
+                  <li><strong>4.3 No Refund After 90 Days:</strong> No refund is available from Madyan Holdings after <strong>90 calendar days</strong> from enrollment date. Any remaining obligation to the Finance Partner is governed by the Finance Partner's loan agreement.</li>
                 </ul>
               </div>
             </div>
@@ -235,7 +234,7 @@ export const TermsPage: React.FC = () => {
               <li>The total program fee, installment count, and due dates.</li>
               <li>The 7-day grace period, $10 late-fee rule, and $30 late-fee cap.</li>
               <li>The service-pause policy after 14 days of non-payment.</li>
-              <li>The monthly cancellation and refund calculation policy ($500/month rate).</li>
+              <li>The monthly cancellation and dynamic pro-rated refund calculation policy (Total Tuition ÷ Program Duration in Months, with weekly fractional pro-ration).</li>
             </ul>
             <p className="text-xs text-gray-500 pt-1">
               You may cancel future recurring authorizations by providing written notice to <a href="mailto:info@madyanholdings.com" className="text-[#4F7CFF] underline">info@madyanholdings.com</a> or by submitting our online <Link to="/forms/cancellation" className="text-[#4F7CFF] underline">Cancellation Form</Link> at least three (3) business days prior to the next scheduled installment due date. Failure to provide timely notice will result in the processing of the scheduled charge.
