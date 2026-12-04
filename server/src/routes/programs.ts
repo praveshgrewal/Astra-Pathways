@@ -52,7 +52,7 @@ router.get('/', (req, res) => {
     params.push(term, term, term);
   }
 
-  query += ' ORDER BY featured DESC, created_at DESC';
+  query += ' ORDER BY featured DESC, rowid ASC';
 
   const rows = db.prepare(query).all(...params);
   res.json({
@@ -64,7 +64,7 @@ router.get('/', (req, res) => {
 
 // GET /api/programs/categories
 router.get('/meta/categories', (req, res) => {
-  const rows = db.prepare('SELECT DISTINCT category FROM programs WHERE published = 1').all() as any[];
+  const rows = db.prepare('SELECT DISTINCT category FROM programs WHERE published = 1 ORDER BY rowid ASC').all() as any[];
   res.json({
     success: true,
     categories: ['All', ...rows.map(r => r.category)]
@@ -73,7 +73,15 @@ router.get('/meta/categories', (req, res) => {
 
 // GET /api/programs/:id
 router.get('/:id', (req, res) => {
-  const program = db.prepare('SELECT * FROM programs WHERE id = ?').get(req.params.id);
+  const legacyAliases: Record<string, string> = {
+    'ai-and-machine-learning': 'ai-and-machine-learning-learners',
+    'data-science-and-analytics': 'data-science-and-analytics-learners',
+    'cybersecurity-fundamentals': 'cybersecurity-fundamentals-learners',
+    'cloud-computing-and-devops': 'cloud-computing-and-devops-learners',
+    'applied-ai-engineer': 'applied-ai-engineer-learners'
+  };
+  const lookupId = legacyAliases[req.params.id] || req.params.id;
+  const program = db.prepare('SELECT * FROM programs WHERE id = ?').get(lookupId);
   if (!program) {
     res.status(404).json({ success: false, message: 'Program not found' });
     return;

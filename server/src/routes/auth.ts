@@ -86,10 +86,10 @@ router.post('/register', (req, res) => {
     VALUES (?, ?, ?, ?, 'student', ?)
   `).run(userId, email.toLowerCase(), passwordHash, name, phone || '');
 
-  // Automatically enroll new student in full-stack-web-development as starter track
+  // Automatically enroll new student in ai-and-machine-learning-learners as starter track
   db.prepare(`
     INSERT INTO student_enrollments (id, user_id, program_id, progress_percent)
-    VALUES (?, ?, 'full-stack-web-development', 0)
+    VALUES (?, ?, 'ai-and-machine-learning-learners', 0)
   `).run('enr_' + uuidv4().slice(0, 8), userId);
 
   const token = jwt.sign(

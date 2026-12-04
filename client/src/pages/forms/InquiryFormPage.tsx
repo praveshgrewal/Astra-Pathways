@@ -11,7 +11,7 @@ export const InquiryFormPage: React.FC = () => {
     full_name: '',
     email: '',
     phone: '',
-    program_name: 'Full-Stack Web Development',
+    program_name: 'Artificial Intelligence & Machine Learning',
     background: 'Career Switcher (Non-Tech)',
     start_timing: 'Next Available Cohort',
     preferred_contact: 'Email',
@@ -26,11 +26,13 @@ export const InquiryFormPage: React.FC = () => {
   const [copied, setCopied] = useState(false);
 
   const programs = [
-    'Full-Stack Web Development',
-    'AI & Machine Learning',
-    'Data Science & Analytics',
-    'Cloud Computing & DevOps',
-    'Cybersecurity Defense',
+    'Artificial Intelligence & Machine Learning',
+    'Data Science & Business Analytics',
+    'Cybersecurity & Defensive Engineering',
+    'Cloud Computing & DevOps Engineering',
+    'Applied AI Engineer',
+    "Learner's Program (6–9 Months)",
+    "Skill-to-Scale Program (12–15 Months)",
     'General Educational Consultation'
   ];
 

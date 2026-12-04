@@ -19,36 +19,136 @@ export const StudentPrograms: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   const sampleQuizzes: Record<string, any> = {
-    'full-stack-web-development': {
-      title: 'Full-Stack Architecture & TypeScript Checkpoint',
+    'ai-and-machine-learning': {
+      title: 'AI & Machine Learning Foundations Checkpoint',
       questions: [
         {
-          q: 'Which TypeScript feature guarantees compile-time exhaustiveness checking on discriminated unions?',
+          q: 'Why do we split a dataset into training and validation/test sets before fitting a machine learning model?',
           options: [
-            'Dynamic runtime eval() checks',
-            'Strict switch statements with the "never" type fallback',
-            'Automatic string coercion',
-            'Disabling the TypeScript compiler'
+            'To delete half of the messy rows permanently',
+            'To evaluate how well the model generalizes to unseen data without memorizing training examples',
+            'Because Python Pandas cannot load all rows at once',
+            'To bypass feature scaling requirements'
           ],
           correct: 1
         },
         {
-          q: 'Why should password hashes never be generated using fast symmetric encryption (like AES) instead of adaptive hashing (like bcrypt or argon2)?',
+          q: 'In imbalanced classification tasks (such as churn or fraud detection), why is accuracy alone often misleading?',
           options: [
-            'AES requires too many round-trip database queries',
-            'Adaptive algorithms introduce artificial work factors to resist high-speed GPU cracking',
-            'Symmetric keys can only be stored in browser cookies',
-            'Bcrypt outputs plain JSON text'
+            'A model predicting only the majority class can score high accuracy while missing every minority case',
+            'Accuracy only works with unsupervised clustering',
+            'Precision and recall always equal 100% on imbalanced data',
+            'Neural networks do not compute accuracy'
+          ],
+          correct: 0
+        },
+        {
+          q: 'What is the primary purpose of Retrieval-Augmented Generation (RAG) in modern AI systems?',
+          options: [
+            'Replacing all SQL databases with CSV files',
+            'Grounding LLM responses with relevant facts retrieved from trusted documents at query time',
+            'Disabling API authentication on FastAPI endpoints',
+            'Training a new foundation model from scratch on every prompt'
+          ],
+          correct: 1
+        }
+      ]
+    },
+    'data-science-and-analytics': {
+      title: 'Data Science & Business Analytics Checkpoint',
+      questions: [
+        {
+          q: 'In SQL, what is the key difference between the WHERE clause and the HAVING clause?',
+          options: [
+            'WHERE filters individual rows before grouping; HAVING filters grouped aggregate results after GROUP BY',
+            'HAVING is used only for deleting tables',
+            'WHERE can only be used with LEFT JOINs',
+            'They behave identically in every query'
+          ],
+          correct: 0
+        },
+        {
+          q: 'When interpreting an A/B experiment, what does a statistically significant lift help confirm?',
+          options: [
+            'That the observed difference between variants is unlikely due to random chance alone',
+            'That the dataset had zero missing values',
+            'That correlation always proves long-term causation across unrelated metrics',
+            'That visualizations no longer require clear axis labels'
+          ],
+          correct: 0
+        }
+      ]
+    },
+    'cybersecurity-fundamentals': {
+      title: 'Cybersecurity & Defensive Engineering Checkpoint',
+      questions: [
+        {
+          q: 'Why should passwords be stored with salted adaptive hashing (such as bcrypt or argon2) instead of reversible encryption?',
+          options: [
+            'Hashing makes passwords shorter in memory',
+            'Salted adaptive hashes are one-way and introduce a computational work factor that resists GPU & rainbow-table attacks',
+            'AES encryption only supports numeric passwords',
+            'HTTPS headers require plaintext hashes'
           ],
           correct: 1
         },
         {
-          q: 'In relational database design, what does the ACID property "Isolation" guarantee?',
+          q: 'What is the most effective defense against SQL Injection vulnerabilities?',
           options: [
-            'All database files must reside on separate virtual hard disks',
-            'Concurrent transactions execute without interfering with one another',
-            'Data is automatically converted to unstructured XML',
-            'No backups are required after writing to disk'
+            'Hiding error messages in CSS',
+            'Using parameterized queries / prepared statements so user input is never interpreted as SQL code',
+            'Running the database on port 8080',
+            'Disabling TLS certificates'
+          ],
+          correct: 1
+        }
+      ]
+    },
+    'cloud-computing-and-devops': {
+      title: 'Cloud Computing & DevOps Checkpoint',
+      questions: [
+        {
+          q: 'What is the main operational advantage of packaging an application inside a Docker container?',
+          options: [
+            'It removes the need for version control',
+            'It bundles the app and its runtime dependencies consistently across developer laptops and cloud servers',
+            'It replaces HTTP with UDP automatically',
+            'It compiles Python into static HTML'
+          ],
+          correct: 1
+        },
+        {
+          q: 'Why do DevOps teams manage cloud resources using Infrastructure as Code tools like Terraform?',
+          options: [
+            'To manually click through cloud console wizards every week',
+            'To define reproducible, version-controlled infrastructure changes that can be reviewed and automated',
+            'To bypass firewall security rules',
+            'To eliminate server monitoring and logs'
+          ],
+          correct: 1
+        }
+      ]
+    },
+    'applied-ai-engineer': {
+      title: 'Applied AI Engineer Checkpoint',
+      questions: [
+        {
+          q: 'In a production RAG pipeline, why is hybrid search (combining dense embeddings with BM25 keyword matching) frequently preferred over vector search alone?',
+          options: [
+            'Vector embeddings cannot process natural language sentences',
+            'Hybrid search preserves exact keyword matches (like error codes, IDs, and product SKUs) alongside semantic meaning',
+            'BM25 automatically trains a brand-new LLM',
+            'Hybrid search removes the need to chunk documents'
+          ],
+          correct: 1
+        },
+        {
+          q: 'Why do Applied AI systems enforce schema validation (such as Pydantic) and safety guardrails around LLM tool-calling outputs?',
+          options: [
+            'To make prompts much longer without validation',
+            'To guarantee reliable structured JSON arguments and prevent prompt-injection or unauthorized tool execution',
+            'To bypass authentication checks in FastAPI',
+            'To avoid logging latency metrics'
           ],
           correct: 1
         }
@@ -111,7 +211,10 @@ export const StudentPrograms: React.FC = () => {
 
   const handleStartQuiz = () => {
     if (!selectedEnrollment) return;
-    const quiz = sampleQuizzes[selectedEnrollment.program_id] || sampleQuizzes['full-stack-web-development'];
+    const baseKey = selectedEnrollment.program_id
+      .replace(/-learners$/, '')
+      .replace(/-skill-to-scale$/, '');
+    const quiz = sampleQuizzes[selectedEnrollment.program_id] || sampleQuizzes[baseKey] || sampleQuizzes['ai-and-machine-learning'];
     setActiveQuiz(quiz);
     setQuizAnswers({});
     setQuizResult(null);

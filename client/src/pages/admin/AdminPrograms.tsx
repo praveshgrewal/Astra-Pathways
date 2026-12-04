@@ -68,27 +68,27 @@ export const AdminPrograms: React.FC = () => {
     setIsNew(true);
     setEditingProgram({
       title: '',
-      category: 'Full-Stack Web Development',
+      category: 'Artificial Intelligence and Machine Learning',
       level: 'Beginner to Intermediate',
       short_description: '',
       full_overview: '',
       who_is_it_for: ['Motivated learners looking for practical skills'],
       prerequisites: ['Basic computer comfort'],
       learning_objectives: ['Master core architectural fundamentals'],
-      skills_covered_str: 'React, TypeScript, Node.js',
-      tools_technologies_str: 'React, TypeScript, Vite',
+      skills_covered_str: 'Python, Cloud, Machine Learning',
+      tools_technologies_str: 'Python, Docker, Git',
       curriculum_modules: [
         {
           title: 'Module 1: Foundations',
           description: 'Introduction to foundational patterns and labs.',
-          topics: ['Development Environment Setup', 'Core Syntax & Types']
+          topics: ['Development Environment Setup', 'Core Syntax & Tools']
         }
       ],
       sample_projects: [
         {
-          title: 'Capstone Full-Stack Project',
-          description: 'Production-ready web application with tests and deployment.',
-          tags: ['React', 'Node.js']
+          title: 'Capstone Production Project',
+          description: 'Production-ready engineering application with tests and deployment.',
+          tags: ['Python', 'Cloud']
         }
       ],
       learning_methodology: 'Interactive guided labs and milestone project reviews.',
@@ -294,11 +294,11 @@ export const AdminPrograms: React.FC = () => {
                     onChange={(e) => setEditingProgram({ ...editingProgram, category: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:border-[#4F7CFF] focus:outline-none bg-white"
                   >
-                    <option value="Full-Stack Web Development">Full-Stack Web Development</option>
                     <option value="Artificial Intelligence and Machine Learning">Artificial Intelligence & ML</option>
                     <option value="Data Science">Data Science</option>
                     <option value="Cloud Computing and DevOps">Cloud Computing & DevOps</option>
                     <option value="Cybersecurity">Cybersecurity</option>
+                    <option value="Applied AI Engineer">Applied AI Engineer</option>
                   </select>
                 </div>
               </div>

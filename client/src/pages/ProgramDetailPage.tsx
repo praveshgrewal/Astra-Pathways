@@ -31,7 +31,7 @@ export const ProgramDetailPage: React.FC<ProgramDetailPageProps> = ({ onOpenAdvi
           api.getPrograms({ category: res.program.category })
             .then(relRes => {
               if (relRes.success) {
-                setRelatedPrograms(relRes.programs.filter((p: Program) => p.id !== id).slice(0, 2));
+                setRelatedPrograms(relRes.programs.filter((p: Program) => p.id !== res.program.id).slice(0, 2));
               }
             })
             .catch(() => {});
@@ -52,6 +52,20 @@ Learning Format: ${program.learning_format}
 
 OVERVIEW:
 ${program.full_overview}
+
+PROGRAM DELIVERY TRACKS:
+1. Learner's Program (6–9 Months)
+- Best For: Beginners and working professionals looking to build practical tech skills and earn industry certifications at a manageable pace.
+- Schedule & Format: Live weekend classes on Saturday & Sunday (1.5–2 hours per session), with recordings and transcripts included.
+- Curriculum & Hands-On Practice: Structured basic-to-advanced progression—starting with foundational computer operation sessions—paired with live projects, labs, and hands-on exercises.
+- Ongoing Access & Credentials: Lifetime access to class recordings and study materials, plus certification support.
+
+2. Skill-to-Scale Program (12–15 Months)
+- Best For: Career switchers and job seekers who want the full technical roadmap plus structured job-readiness and career transition support.
+- Schedule & Format: Live weekend classes on Saturday & Sunday (1.5–2 hours per session), with recordings and transcripts included.
+- Curriculum & Hands-On Practice: Full basic-to-advanced technical training—starting with foundational computer operation sessions—backed by live projects, labs, and hands-on practice.
+- Ongoing Access & Credentials: Lifetime access to class recordings and study materials, plus certification support.
+- Career Transition Services: Resume & cover letter writing, LinkedIn & GitHub profile optimization, mock interview drills & screening tests, profile marketing support.
 
 PREREQUISITES:
 ${program.prerequisites.map(p => `• ${p}`).join('\n')}
@@ -418,6 +432,73 @@ Availability: Monday to Sunday (7 days a week), 9am to 9pm EST.`;
                   <Download className="w-3.5 h-3.5 text-[#4F7CFF]" />
                   Download Syllabus (.txt)
                 </button>
+              </div>
+
+              {/* Program Track Options & Sibling Switcher */}
+              <div className="pt-4 border-t border-gray-100 space-y-2.5">
+                <span className="block text-xs font-bold text-gray-500 uppercase tracking-wider">
+                  Two Programs in This Course:
+                </span>
+
+                {(() => {
+                  const isCurrentSkillToScale =
+                    program.level.toLowerCase().includes('skill-to-scale') || program.id.includes('skill-to-scale');
+                  const siblingProgram = relatedPrograms[0];
+
+                  return (
+                    <>
+                      {!isCurrentSkillToScale ? (
+                        <div className="p-3 rounded-xl bg-blue-50 border-2 border-blue-400">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-blue-900">1. Learner's Program</span>
+                            <span className="text-[10px] font-extrabold text-white bg-blue-600 px-2 py-0.5 rounded">Active • 6–9 Mo</span>
+                          </div>
+                          <p className="text-[11px] text-blue-800 mt-1 leading-snug">
+                            Weekend live classes (Sat & Sun, 1.5–2h), basic-to-advanced labs, lifetime access & certification support.
+                          </p>
+                        </div>
+                      ) : siblingProgram ? (
+                        <Link
+                          to={`/programs/${siblingProgram.id}`}
+                          className="block p-3 rounded-xl bg-blue-50/60 hover:bg-blue-50 border border-blue-200 transition-colors"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-blue-900">1. Learner's Program</span>
+                            <span className="text-[10px] font-extrabold text-blue-700 bg-blue-100 px-2 py-0.5 rounded">Switch • 6–9 Mo →</span>
+                          </div>
+                          <p className="text-[11px] text-blue-800 mt-1 leading-snug">
+                            Compare our 6–9 month weekend foundational-to-advanced track with certification support.
+                          </p>
+                        </Link>
+                      ) : null}
+
+                      {isCurrentSkillToScale ? (
+                        <div className="p-3 rounded-xl bg-indigo-50 border-2 border-indigo-400">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-indigo-900">2. Skill-to-Scale Program</span>
+                            <span className="text-[10px] font-extrabold text-white bg-indigo-600 px-2 py-0.5 rounded">Active • 12–15 Mo</span>
+                          </div>
+                          <p className="text-[11px] text-indigo-800 mt-1 leading-snug">
+                            Full technical labs + career transition services: resume, LinkedIn/GitHub, mock interviews & profile marketing.
+                          </p>
+                        </div>
+                      ) : siblingProgram ? (
+                        <Link
+                          to={`/programs/${siblingProgram.id}`}
+                          className="block p-3 rounded-xl bg-indigo-50/60 hover:bg-indigo-50 border border-indigo-200 transition-colors"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-indigo-900">2. Skill-to-Scale Program</span>
+                            <span className="text-[10px] font-extrabold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded">Switch • 12–15 Mo →</span>
+                          </div>
+                          <p className="text-[11px] text-indigo-800 mt-1 leading-snug">
+                            Upgrade to the 12–15 month career track with resume, LinkedIn/GitHub, mock interviews & profile marketing.
+                          </p>
+                        </Link>
+                      ) : null}
+                    </>
+                  );
+                })()}
               </div>
 
               {/* Tools & Tech Covered */}

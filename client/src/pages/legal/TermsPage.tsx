@@ -95,7 +95,7 @@ export const TermsPage: React.FC = () => {
               About Madyan Holdings & Astra Pathways
             </h2>
             <p>
-              Madyan Holdings is an education, training, and career-support company operating Astra Pathways. We provide practical training, mentorship, portfolio development, career-support services, employer-outreach assistance, and related services in high-demand technology fields, including Cybersecurity, Generative AI, Data Science, and Full-Stack Development.
+              Madyan Holdings is an education, training, and career-support company operating Astra Pathways. We provide practical training, mentorship, portfolio development, career-support services, employer-outreach assistance, and related services in high-demand technology fields, including Cybersecurity, Artificial Intelligence, Data Science, and Cloud Computing & DevOps.
             </p>
             <p className="font-semibold text-gray-900 bg-amber-50 p-3.5 rounded-xl border border-amber-200/60">
               Madyan Holdings and Astra Pathways are not employers, staffing agencies guaranteeing employment, immigration consultants, law firms, or financial institutions.

@@ -7,7 +7,7 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { initDatabase, db } from './db/index.js';
-import { seedDatabase } from './db/seed.js';
+import { seedDatabase, ensureDualTrackPrograms } from './db/seed.js';
 import authRoutes from './routes/auth.js';
 import programsRoutes from './routes/programs.js';
 import leadsRoutes from './routes/leads.js';
@@ -28,12 +28,23 @@ app.set('trust proxy', 1);
 // Initialize Database schema
 initDatabase();
 
-// Auto-seed initial data if database is fresh/empty
+// Auto-seed initial data if database is fresh/empty, or upgrade legacy single-track programs to dual-track
 try {
   const row = db.prepare('SELECT COUNT(*) as count FROM programs').get() as { count: number };
   if (row && row.count === 0) {
     console.log('🌱 Fresh empty database detected. Auto-seeding initial production data...');
     seedDatabase(false);
+  } else {
+    const hasLegacyOrMissingDual = db.prepare(
+      "SELECT COUNT(*) as count FROM programs WHERE id IN ('ai-and-machine-learning', 'data-science-and-analytics', 'cybersecurity-fundamentals', 'cloud-computing-and-devops')"
+    ).get() as { count: number };
+    const dualCount = db.prepare(
+      "SELECT COUNT(*) as count FROM programs WHERE id LIKE '%-learners' OR id LIKE '%-skill-to-scale'"
+    ).get() as { count: number };
+    if ((hasLegacyOrMissingDual && hasLegacyOrMissingDual.count > 0) || (dualCount && dualCount.count < 10)) {
+      console.log('🔄 Synchronizing dual-track programs (Learner\'s & Skill-to-Scale per course)...');
+      ensureDualTrackPrograms();
+    }
   }
 } catch (err) {
   console.warn('Auto-seed check note:', err);

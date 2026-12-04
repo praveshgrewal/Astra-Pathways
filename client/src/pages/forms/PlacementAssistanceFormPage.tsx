@@ -12,7 +12,7 @@ export const PlacementAssistanceFormPage: React.FC = () => {
     email: '',
     phone: '',
     student_id: '',
-    program_name: 'Full-Stack Web Development',
+    program_name: 'Artificial Intelligence & Machine Learning',
     best_time_to_connect: '',
     graduation_date: '',
     target_roles: '',
@@ -38,11 +38,13 @@ export const PlacementAssistanceFormPage: React.FC = () => {
   const [copied, setCopied] = useState(false);
 
   const programs = [
-    'Full-Stack Web Development',
-    'AI & Machine Learning',
-    'Data Science & Analytics',
-    'Cloud Computing & DevOps',
-    'Cybersecurity Defense'
+    'Artificial Intelligence & Machine Learning',
+    'Data Science & Business Analytics',
+    'Cybersecurity & Defensive Engineering',
+    'Cloud Computing & DevOps Engineering',
+    'Applied AI Engineer',
+    "Learner's Program (6–9 Months)",
+    "Skill-to-Scale Program (12–15 Months)"
   ];
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -306,7 +308,7 @@ export const PlacementAssistanceFormPage: React.FC = () => {
                     required
                     value={formData.target_roles}
                     onChange={e => setFormData({ ...formData, target_roles: e.target.value })}
-                    placeholder="e.g. Full-Stack Developer, Frontend Engineer, Cloud Analyst"
+                    placeholder="e.g. AI Engineer, Data Analyst, Cloud DevOps Engineer, Security Analyst"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B5CF6] focus:border-transparent transition-all"
                   />
                 </div>

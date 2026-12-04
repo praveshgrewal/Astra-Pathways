@@ -57,28 +57,28 @@ export const Footer: React.FC = () => {
             </h3>
             <ul className="space-y-2.5 text-sm">
               <li>
-                <Link to="/programs/full-stack-web-development" className="hover:text-blue-600 transition-colors">
-                  Full-Stack Web Dev
-                </Link>
-              </li>
-              <li>
-                <Link to="/programs/ai-and-machine-learning" className="hover:text-blue-600 transition-colors">
+                <Link to="/programs?category=Artificial+Intelligence+and+Machine+Learning" className="hover:text-blue-600 transition-colors">
                   AI & Machine Learning
                 </Link>
               </li>
               <li>
-                <Link to="/programs/data-science-and-analytics" className="hover:text-blue-600 transition-colors">
-                  Data Science & Analytics
+                <Link to="/programs?category=Data+Science" className="hover:text-blue-600 transition-colors">
+                  Data Science & Business Analytics
                 </Link>
               </li>
               <li>
-                <Link to="/programs/cloud-computing-and-devops" className="hover:text-blue-600 transition-colors">
+                <Link to="/programs?category=Cybersecurity" className="hover:text-blue-600 transition-colors">
+                  Cybersecurity Defense
+                </Link>
+              </li>
+              <li>
+                <Link to="/programs?category=Cloud+Computing+and+DevOps" className="hover:text-blue-600 transition-colors">
                   Cloud & DevOps
                 </Link>
               </li>
               <li>
-                <Link to="/programs/cybersecurity-fundamentals" className="hover:text-blue-600 transition-colors">
-                  Cybersecurity Defense
+                <Link to="/programs?category=Applied+AI+Engineer" className="hover:text-blue-600 transition-colors">
+                  Applied AI Engineer
                 </Link>
               </li>
               <li>

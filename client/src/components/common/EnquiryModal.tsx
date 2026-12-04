@@ -19,7 +19,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
     name: '',
     email: '',
     phone: '',
-    program_of_interest: initialProgram || 'Full-Stack Web Development',
+    program_of_interest: initialProgram || "AI & Machine Learning — Learner's Program (6–9 Months)",
     current_experience: 'Beginner / Student',
     preferred_contact: 'Email',
     best_time_to_connect: '',
@@ -234,12 +234,32 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                       onChange={(e) => setFormData({ ...formData, program_of_interest: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1020] border border-white/15 focus:border-[#4F7CFF] focus:outline-none focus:ring-1 focus:ring-[#4F7CFF] text-white text-sm transition-colors"
                     >
-                      <option value="Full-Stack Web Development">Full-Stack Web Development</option>
-                      <option value="Artificial Intelligence & Machine Learning">Artificial Intelligence & ML</option>
-                      <option value="Data Science & Advanced Analytics">Data Science & Analytics</option>
-                      <option value="Cloud Computing & DevOps Engineering">Cloud & DevOps Engineering</option>
-                      <option value="Cybersecurity & Defensive Engineering">Cybersecurity Defense</option>
-                      <option value="General Academic Advising">General Academic Advising</option>
+                      <optgroup label="Artificial Intelligence & Machine Learning">
+                        <option value="AI & Machine Learning — Learner's Program (6–9 Months)">AI & ML — Learner's Program (6–9 Months)</option>
+                        <option value="AI & Machine Learning — Skill-to-Scale Program (12–15 Months)">AI & ML — Skill-to-Scale Program (12–15 Months)</option>
+                      </optgroup>
+                      <optgroup label="Data Science & Business Analytics">
+                        <option value="Data Science & Business Analytics — Learner's Program (6–9 Months)">Data Science & Analytics — Learner's Program (6–9 Months)</option>
+                        <option value="Data Science & Business Analytics — Skill-to-Scale Program (12–15 Months)">Data Science & Analytics — Skill-to-Scale Program (12–15 Months)</option>
+                      </optgroup>
+                      <optgroup label="Cybersecurity & Defensive Engineering">
+                        <option value="Cybersecurity & Defensive Engineering — Learner's Program (6–9 Months)">Cybersecurity — Learner's Program (6–9 Months)</option>
+                        <option value="Cybersecurity & Defensive Engineering — Skill-to-Scale Program (12–15 Months)">Cybersecurity — Skill-to-Scale Program (12–15 Months)</option>
+                      </optgroup>
+                      <optgroup label="Cloud Computing & DevOps Engineering">
+                        <option value="Cloud Computing & DevOps Engineering — Learner's Program (6–9 Months)">Cloud & DevOps — Learner's Program (6–9 Months)</option>
+                        <option value="Cloud Computing & DevOps Engineering — Skill-to-Scale Program (12–15 Months)">Cloud & DevOps — Skill-to-Scale Program (12–15 Months)</option>
+                      </optgroup>
+                      <optgroup label="Applied AI Engineer">
+                        <option value="Applied AI Engineer — Learner's Program (6–9 Months)">Applied AI Engineer — Learner's Program (6–9 Months)</option>
+                        <option value="Applied AI Engineer — Skill-to-Scale Program (12–15 Months)">Applied AI Engineer — Skill-to-Scale Program (12–15 Months)</option>
+                      </optgroup>
+                      <optgroup label="Tracks & General Advising">
+                        <option value="Learner's Program (6–9 Months)">Learner's Program (6–9 Months)</option>
+                        <option value="Skill-to-Scale Program (12–15 Months)">Skill-to-Scale Program (12–15 Months)</option>
+                        <option value="Custom & Corporate Track">Custom & Corporate Track</option>
+                        <option value="General Academic Advising">General Academic Advising</option>
+                      </optgroup>
                     </select>
                   </div>
 

@@ -73,7 +73,7 @@ export const LearningApproachPage: React.FC<LearningApproachPageProps> = ({ onOp
       icon: Code,
       color: '#F59E0B',
       details: [
-        'Modular full-stack systems with authenticated endpoints',
+        'Cloud-native microservices with authenticated API endpoints',
         'Predictive machine learning pipelines deployed as REST APIs',
         'Defensive network monitoring and vulnerability audit logs'
       ]

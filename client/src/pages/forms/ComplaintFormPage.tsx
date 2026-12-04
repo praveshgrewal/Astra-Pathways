@@ -12,7 +12,7 @@ export const ComplaintFormPage: React.FC = () => {
     email: '',
     phone: '',
     relationship: 'Enrolled Student',
-    program_name: 'Full-Stack Web Development',
+    program_name: 'Artificial Intelligence & Machine Learning',
     best_time_to_connect: '',
     complaint_category: 'Billing / Payment Dispute',
     incident_date: '',
@@ -29,11 +29,13 @@ export const ComplaintFormPage: React.FC = () => {
   const [copied, setCopied] = useState(false);
 
   const programs = [
-    'Full-Stack Web Development',
-    'AI & Machine Learning',
-    'Data Science & Analytics',
-    'Cloud Computing & DevOps',
-    'Cybersecurity Defense',
+    'Artificial Intelligence & Machine Learning',
+    'Data Science & Business Analytics',
+    'Cybersecurity & Defensive Engineering',
+    'Cloud Computing & DevOps Engineering',
+    'Applied AI Engineer',
+    "Learner's Program (6–9 Months)",
+    "Skill-to-Scale Program (12–15 Months)",
     'Emerging Technologies / General'
   ];
 

@@ -322,7 +322,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onOpenAdvisorModal }) => {
                     </p>
 
                     <p className="text-gray-600 text-sm sm:text-base leading-relaxed mt-4">
-                      Pravesh Grewal directs the technical training architecture and instructional rigor across Astra Pathways. A dedicated technology educator, he spearheads the end-to-end design and delivery of hands-on curricula across Artificial Intelligence, Data Science, Full-Stack Web Development, Cybersecurity, Cloud Computing, and enterprise IT education. His methodology emphasizes industry-standard labs, production deployments, and real-world engineering standards.
+                      Pravesh Grewal directs the technical training architecture and instructional rigor across Astra Pathways. A dedicated technology educator, he spearheads the end-to-end design and delivery of hands-on curricula across Artificial Intelligence, Data Science, Cybersecurity, Cloud Computing, and enterprise IT education. His methodology emphasizes industry-standard labs, production deployments, and real-world engineering standards.
                     </p>
                   </div>
 
@@ -337,9 +337,6 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onOpenAdvisorModal }) => {
                       </span>
                       <span className="px-3 py-1 rounded-lg text-xs font-semibold bg-[#8B5CF6]/10 text-[#8B5CF6] border border-[#8B5CF6]/20">
                         Data Science & Analytics
-                      </span>
-                      <span className="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        Full-Stack Web Development
                       </span>
                       <span className="px-3 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
                         Cybersecurity Operations

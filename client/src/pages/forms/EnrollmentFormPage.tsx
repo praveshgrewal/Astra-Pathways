@@ -18,7 +18,8 @@ export const EnrollmentFormPage: React.FC = () => {
     state: '',
     country: 'United States',
     postal_code: '',
-    program_name: 'Full-Stack Web Development',
+    program_name: 'Artificial Intelligence & Machine Learning',
+    program_track: "Learner's Program (6–9 Months)",
     cohort: 'Next Upcoming Cohort',
     education_level: 'Bachelor\'s Degree',
     payment_method: 'In-House Installment Payment Plan',
@@ -37,12 +38,17 @@ export const EnrollmentFormPage: React.FC = () => {
   const [copied, setCopied] = useState(false);
 
   const programs = [
-    'Full-Stack Web Development',
-    'AI & Machine Learning',
-    'Data Science & Analytics',
-    'Cloud Computing & DevOps',
-    'Cybersecurity Defense',
-    'Emerging Technologies / General'
+    'Artificial Intelligence & Machine Learning',
+    'Data Science & Business Analytics',
+    'Cybersecurity & Defensive Engineering',
+    'Cloud Computing & DevOps Engineering',
+    'Applied AI Engineer',
+    'General Technology Advising'
+  ];
+
+  const programTracks = [
+    "Learner's Program (6–9 Months)",
+    "Skill-to-Scale Program (12–15 Months)"
   ];
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -61,10 +67,12 @@ export const EnrollmentFormPage: React.FC = () => {
         full_name: formData.full_name,
         email: formData.email,
         phone: formData.phone,
-        program_name: formData.program_name,
+        program_name: `${formData.program_name} [${formData.program_track}]`,
         cohort: formData.cohort,
         priority: 'Important',
         payload: {
+          program_track: formData.program_track,
+          base_program: formData.program_name,
           dob: formData.dob,
           address: formData.address,
           city: formData.city,
@@ -350,7 +358,7 @@ export const EnrollmentFormPage: React.FC = () => {
                 <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider">2. Academic & Payment Selection</h3>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                     Selected Program *
@@ -362,6 +370,21 @@ export const EnrollmentFormPage: React.FC = () => {
                   >
                     {programs.map(p => (
                       <option key={p} value={p}>{p}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    Program Track *
+                  </label>
+                  <select
+                    value={formData.program_track}
+                    onChange={e => setFormData({ ...formData, program_track: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4F7CFF] focus:border-transparent transition-all"
+                  >
+                    {programTracks.map(t => (
+                      <option key={t} value={t}>{t}</option>
                     ))}
                   </select>
                 </div>
