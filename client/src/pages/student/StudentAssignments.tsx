@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  FileText, CheckCircle2, Clock, ArrowLeft, Send, 
-  ExternalLink, AlertCircle, Award, Sparkles, MessageSquare 
-} from 'lucide-react';
+import { FileText, CheckCircle2, ArrowLeft, Send, ExternalLink, AlertCircle } from 'lucide-react';
 import { api } from '../../services/api';
 import { StudentAssignment } from '../../types';
 
@@ -33,6 +30,15 @@ export const StudentAssignments: React.FC = () => {
     fetchAssignments();
   }, []);
 
+  useEffect(() => {
+    if (!selectedAsg) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedAsg(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedAsg]);
+
   const handleOpenSubmit = (asg: StudentAssignment) => {
     setSelectedAsg(asg);
     setSubmissionLink(asg.submission_link || '');
@@ -52,7 +58,7 @@ export const StudentAssignments: React.FC = () => {
         submission_link: submissionLink,
         notes
       });
-      setSuccessMsg('Milestone successfully submitted for instructor review!');
+      setSuccessMsg('Milestone successfully submitted for instructor review.');
       fetchAssignments();
       setTimeout(() => {
         setSelectedAsg(null);
@@ -65,38 +71,36 @@ export const StudentAssignments: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F7FC] text-[#0B1020] pb-24 font-sans">
-      
-      {/* Header */}
-      <section className="bg-[#0B1020] text-white py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Link to="/student/dashboard" className="text-xs text-gray-400 hover:text-white flex items-center gap-1.5 mb-2">
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to Dashboard
+    <div className="min-h-screen bg-paper text-ink pb-24">
+      <section className="board-surface py-12">
+        <div className="container-shell">
+          <Link to="/student/dashboard" className="text-xs text-board-muted hover:text-board-type flex items-center gap-1.5 mb-2 no-underline">
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Back to dashboard</span>
           </Link>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
-            Practical Milestone Deliverables
+          <h1 className="text-2xl sm:text-3xl font-semibold text-board-type">
+            Practical milestone deliverables
           </h1>
-          <p className="text-xs sm:text-sm text-gray-300 mt-1">
+          <p className="text-sm text-board-muted mt-1">
             Submit your repository links, view instructor code reviews, and track evaluation scores.
           </p>
         </div>
       </section>
 
-      {/* Main Content Area */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+      <div className="container-shell pt-8">
         {loading ? (
           <div className="space-y-4">
             {[1, 2, 3].map((n) => (
-              <div key={n} className="h-28 rounded-2xl bg-white border border-gray-200 animate-pulse" />
+              <div key={n} className="h-28 rounded-[var(--radius-card)] bg-cotton border border-rule animate-pulse" />
             ))}
           </div>
         ) : assignments.length === 0 ? (
-          <div className="text-center py-20 bg-white rounded-3xl p-8 border border-gray-200 max-w-lg mx-auto">
-            <FileText className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-            <h3 className="text-lg font-bold text-[#0B1020]">No Assignments Active</h3>
-            <p className="text-xs text-gray-500 mt-1 mb-4">Enroll in a program to unlock practical milestones.</p>
-            <Link to="/programs" className="px-5 py-2.5 rounded-xl bg-[#0B1020] text-white font-bold text-xs">
-              View Programs
+          <div className="text-center py-20 stock-surface p-8 max-w-lg mx-auto">
+            <FileText className="w-10 h-10 text-muted mx-auto mb-3" aria-hidden="true" />
+            <h3 className="text-lg font-semibold text-ink">No assignments active</h3>
+            <p className="text-sm text-ink-2 mt-1 mb-4">Enroll in a program to begin practical milestones.</p>
+            <Link to="/programs" className="btn-ink btn-ink-sm">
+              View programs
             </Link>
           </div>
         ) : (
@@ -104,66 +108,65 @@ export const StudentAssignments: React.FC = () => {
             {assignments.map((asg) => (
               <div
                 key={asg.id}
-                className="bg-white rounded-2xl border border-gray-200/80 shadow-sm p-6 flex flex-col md:flex-row md:items-center justify-between gap-6"
+                className="stock-surface p-6 flex flex-col md:flex-row md:items-center justify-between gap-6"
               >
                 <div className="space-y-2 max-w-2xl">
-                  <div className="flex items-center gap-2">
-                    <span className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
+                  <div className="flex items-center gap-2.5">
+                    <span className={`text-xs font-medium px-2.5 py-0.5 rounded-[var(--radius-input)] border ${
                       asg.status === 'Reviewed'
-                        ? 'bg-emerald-100 text-emerald-800'
+                        ? 'bg-paper-2 text-success border-rule'
                         : asg.status === 'Submitted'
-                        ? 'bg-blue-100 text-blue-800'
-                        : 'bg-amber-100 text-amber-800'
+                        ? 'bg-paper-2 text-accent-2 border-rule'
+                        : 'bg-paper-2 text-ink-2 border-rule'
                     }`}>
                       {asg.status}
                     </span>
-                    <span className="text-xs text-gray-400 font-medium">
+                    <span className="text-xs text-muted">
                       {asg.program_title}
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-bold text-[#0B1020] leading-snug">
+                  <h3 className="text-lg font-semibold text-ink leading-snug">
                     {asg.title}
                   </h3>
 
-                  <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                  <p className="text-sm text-ink-2 leading-relaxed">
                     {asg.description}
                   </p>
 
-                  {/* Submission link if already submitted */}
                   {asg.submission_link && (
                     <div className="flex items-center gap-2 text-xs pt-1">
-                      <span className="text-gray-400 font-medium">Submission URL:</span>
+                      <span className="text-muted font-medium">Submission URL:</span>
                       <a
                         href={asg.submission_link}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-[#4F7CFF] font-semibold hover:underline flex items-center gap-1"
+                        className="text-accent-2 font-medium hover:underline inline-flex items-center gap-1"
                       >
-                        {asg.submission_link} <ExternalLink className="w-3 h-3" />
+                        <span>{asg.submission_link}</span>
+                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
                       </a>
                     </div>
                   )}
 
-                  {/* Instructor Feedback Box */}
                   {asg.feedback && (
-                    <div className="mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
-                      <div className="flex items-center justify-between font-bold">
-                        <span>Instructor Code Review</span>
-                        {asg.score && <span className="text-emerald-700 font-extrabold">{asg.score}</span>}
+                    <div className="mt-3 p-4 rounded-[var(--radius-input)] bg-paper-2 border border-rule text-xs text-ink-2 space-y-1">
+                      <div className="flex items-center justify-between font-semibold text-ink">
+                        <span>Instructor code review</span>
+                        {asg.score && <span className="text-success num">{asg.score}</span>}
                       </div>
                       <p className="leading-relaxed">{asg.feedback}</p>
                     </div>
                   )}
                 </div>
 
-                {/* Action button */}
                 <div className="shrink-0">
                   <button
+                    type="button"
                     onClick={() => handleOpenSubmit(asg)}
-                    className="w-full md:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#4F7CFF] to-[#8B5CF6] text-white font-bold text-xs hover:opacity-95 shadow-md shadow-[#4F7CFF]/15 transition-all"
+                    className="btn-ink btn-ink-sm w-full md:w-auto justify-center"
                   >
-                    {asg.status === 'Pending' ? 'Submit Project' : 'Update Submission'}
+                    {asg.status === 'Pending' ? 'Submit project' : 'Update submission'}
                   </button>
                 </div>
               </div>
@@ -174,80 +177,86 @@ export const StudentAssignments: React.FC = () => {
 
       {/* Submission Modal Dialog */}
       {selectedAsg && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200">
-          <div 
-            className="w-full max-w-lg bg-[#0B1020] border border-white/15 rounded-3xl p-6 sm:p-8 text-white space-y-6 shadow-2xl relative"
+        <div className="fixed inset-0 z-[400] flex items-center justify-center p-3 sm:p-6 bg-ink/70" onClick={() => setSelectedAsg(null)}>
+          <div
+            className="w-full max-w-lg stock-surface p-5 sm:p-8 space-y-5 max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain"
+            onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
+            aria-labelledby="asg-modal-title"
           >
             <div>
-              <span className="text-xs font-bold text-[#4F7CFF] uppercase tracking-wider block mb-1">
-                Project Milestone Submission
+              <span className="text-xs font-medium text-accent-2 block mb-1">
+                Project milestone submission
               </span>
-              <h2 className="text-xl font-bold text-white">{selectedAsg.title}</h2>
-              <p className="text-xs text-gray-400 mt-1">{selectedAsg.program_title}</p>
+              <h2 id="asg-modal-title" className="text-xl font-semibold text-ink">{selectedAsg.title}</h2>
+              <p className="text-xs text-muted mt-1">{selectedAsg.program_title}</p>
             </div>
 
             {successMsg && (
-              <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-400 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <div className="p-3.5 rounded-[var(--radius-input)] bg-paper-2 border border-success text-xs text-success flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{successMsg}</span>
               </div>
             )}
 
             {errorMsg && (
-              <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-400 flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
+              <div className="p-3.5 rounded-[var(--radius-input)] bg-paper-2 border border-error text-xs text-error flex items-center gap-2" role="alert">
+                <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{errorMsg}</span>
               </div>
             )}
 
             <form onSubmit={handleFormSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                  GitHub Repository or Live Deployment URL <span className="text-[#4F7CFF]">*</span>
+                <label htmlFor="asg-url" className="block text-xs font-medium text-ink-2 mb-1.5">
+                  GitHub repository or live deployment URL (required)
                 </label>
                 <input
+                  id="asg-url"
                   type="url"
                   required
                   placeholder="https://github.com/username/project-repo"
                   value={submissionLink}
                   onChange={(e) => setSubmissionLink(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 focus:border-[#4F7CFF] focus:outline-none focus:ring-1 focus:ring-[#4F7CFF] text-white text-xs placeholder-gray-500"
+                  className="field-input"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                  Implementation Notes & Architecture Details (Optional)
+                <label htmlFor="asg-notes" className="block text-xs font-medium text-ink-2 mb-1.5">
+                  Implementation notes &amp; architecture details (optional)
                 </label>
                 <textarea
+                  id="asg-notes"
                   rows={4}
-                  placeholder="Describe your design choices, test coverage, or any challenges overcome..."
+                  placeholder="Describe your design choices, test coverage, or challenges overcome..."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 focus:border-[#4F7CFF] focus:outline-none focus:ring-1 focus:ring-[#4F7CFF] text-white text-xs placeholder-gray-500 resize-none"
+                  className="field-input min-h-[6rem] resize-y"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/10">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-rule">
                 <button
                   type="button"
                   onClick={() => setSelectedAsg(null)}
-                  className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-gray-300 transition-colors"
+                  className="btn-card btn-card-sm"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#4F7CFF] to-[#8B5CF6] text-white font-bold text-xs hover:opacity-95 disabled:opacity-50 transition-all flex items-center gap-1.5 shadow-md shadow-[#4F7CFF]/25"
+                  aria-busy={submitting}
+                  className="btn-ink btn-ink-sm whitespace-nowrap"
                 >
                   {submitting ? (
-                    <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <span>Submitting…</span>
                   ) : (
                     <>
-                      <Send className="w-3.5 h-3.5" /> Submit for Review
+                      <Send className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Submit work</span>
                     </>
                   )}
                 </button>
@@ -256,7 +265,6 @@ export const StudentAssignments: React.FC = () => {
           </div>
         </div>
       )}
-
     </div>
   );
 };

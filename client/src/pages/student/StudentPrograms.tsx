@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  BookOpen, CheckCircle2, Circle, ArrowLeft, Award, 
-  HelpCircle, Sparkles, ChevronRight, Layers, Play, Check 
-} from 'lucide-react';
+import { BookOpen, CheckCircle2, Circle, ArrowLeft, Award, Play } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { api } from '../../services/api';
 import { StudentEnrollment, Program } from '../../types';
@@ -179,7 +176,6 @@ export const StudentPrograms: React.FC = () => {
     const updated = { ...completedTopics, [topicKey]: !completedTopics[topicKey] };
     setCompletedTopics(updated);
 
-    // Calculate updated progress
     const totalTopics = (selectedEnrollment.curriculum_modules || []).reduce((acc, m) => acc + (m.topics?.length || 0), 0);
     const completedCount = Object.values(updated).filter(Boolean).length;
     const progressPercent = totalTopics > 0 ? Math.min(100, Math.round((completedCount / totalTopics) * 100)) : selectedEnrollment.progress_percent;
@@ -238,33 +234,35 @@ export const StudentPrograms: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F5F7FC] py-20 flex items-center justify-center">
+      <div className="min-h-screen bg-paper py-20 flex items-center justify-center">
         <div className="text-center space-y-3">
-          <div className="w-10 h-10 border-4 border-[#4F7CFF] border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-sm font-semibold text-gray-600">Loading learning modules...</p>
+          <div className="w-9 h-9 border-2 border-accent-2 border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-sm font-medium text-muted">Loading learning modules…</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F7FC] text-[#0B1020] pb-24 font-sans">
-      
-      {/* Header */}
-      <section className="bg-[#0B1020] text-white py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="min-h-screen bg-paper text-ink pb-24">
+      <section className="board-surface py-12">
+        <div className="container-shell flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <Link to="/student/dashboard" className="text-xs text-gray-400 hover:text-white flex items-center gap-1.5 mb-2">
-              <ArrowLeft className="w-3.5 h-3.5" /> Back to Dashboard
+            <Link to="/student/dashboard" className="text-xs text-board-muted hover:text-board-type flex items-center gap-1.5 mb-2 no-underline">
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Back to dashboard</span>
             </Link>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
-              Interactive Learning Modules & Checkpoints
+            <h1 className="text-2xl sm:text-3xl font-semibold text-board-type">
+              Interactive learning modules &amp; checkpoints
             </h1>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-400 font-medium">Switch Active Program:</span>
+          <div className="flex items-center gap-2.5">
+            <label htmlFor="active-prog-select" className="text-xs text-board-muted font-medium whitespace-nowrap">
+              Active program
+            </label>
             <select
+              id="active-prog-select"
               value={selectedEnrollment?.program_id || ''}
               onChange={(e) => {
                 const enr = enrollments.find(item => item.program_id === e.target.value);
@@ -274,10 +272,10 @@ export const StudentPrograms: React.FC = () => {
                   setQuizResult(null);
                 }
               }}
-              className="bg-white/10 text-white text-xs font-semibold px-3 py-2 rounded-xl border border-white/20 focus:outline-none"
+              className="min-h-[40px] bg-board-2 text-board-type text-sm font-medium px-3 py-2 rounded-[var(--radius-input)] border border-white/15"
             >
               {enrollments.map((e) => (
-                <option key={e.id} value={e.program_id} className="bg-[#0B1020]">
+                <option key={e.id} value={e.program_id}>
                   {e.title || e.program_id}
                 </option>
               ))}
@@ -286,66 +284,63 @@ export const StudentPrograms: React.FC = () => {
         </div>
       </section>
 
-      {/* Main Content Area */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+      <div className="container-shell pt-8">
         {selectedEnrollment ? (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            
-            {/* Left 2 Columns: Curriculum Modules & Topics */}
-            <div className="lg:col-span-2 space-y-6">
-              
-              <div className="bg-white p-6 rounded-3xl border border-gray-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            {/* Left 8 Columns: Curriculum Modules & Topics */}
+            <div className="lg:col-span-8 space-y-6">
+              <div className="stock-surface p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <span className="text-xs font-bold text-[#4F7CFF] uppercase tracking-wider">{selectedEnrollment.category}</span>
-                  <h2 className="text-2xl font-bold text-[#0B1020] mt-0.5">{selectedEnrollment.title}</h2>
-                  <p className="text-xs text-gray-500 mt-1">Level: {selectedEnrollment.level} · Mark topics complete as you finish labs</p>
+                  <span className="text-xs font-medium text-accent-2 block">{selectedEnrollment.category}</span>
+                  <h2 className="text-2xl font-semibold text-ink mt-0.5">{selectedEnrollment.title}</h2>
+                  <p className="text-xs text-muted mt-1">Level: {selectedEnrollment.level}. Mark topics complete as you finish labs.</p>
                 </div>
 
-                <div className="text-right shrink-0">
-                  <span className="text-xs font-bold text-gray-400 block">Progress</span>
-                  <span className="text-2xl font-extrabold text-[#8B5CF6]">{selectedEnrollment.progress_percent}%</span>
+                <div className="sm:text-right shrink-0">
+                  <span className="text-xs font-medium text-muted block">Progress</span>
+                  <span className="text-2xl font-semibold text-ink num">{selectedEnrollment.progress_percent}%</span>
                 </div>
               </div>
 
-              {/* Modules list with checkboxes */}
               <div className="space-y-4">
                 {(selectedEnrollment.curriculum_modules || []).map((mod, mIdx) => (
-                  <div key={mIdx} className="bg-white p-6 rounded-2xl border border-gray-200/80 shadow-sm space-y-4">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-base font-bold text-[#0B1020]">
+                  <div key={mIdx} className="bg-cotton p-6 rounded-[var(--radius-card)] border border-rule space-y-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-base font-semibold text-ink">
                         {mod.title}
                       </h3>
-                      <span className="text-xs font-semibold text-gray-400">
-                        {mod.topics?.length || 0} Topics
+                      <span className="num text-xs font-medium text-muted shrink-0">
+                        {mod.topics?.length || 0} topics
                       </span>
                     </div>
 
-                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                    <p className="text-sm text-ink-2 leading-relaxed">
                       {mod.description}
                     </p>
 
-                    <div className="space-y-2 pt-2 border-t border-gray-100">
+                    <div className="space-y-2 pt-3 border-t border-rule">
                       {(mod.topics || []).map((topic, tIdx) => {
                         const topicKey = `${mIdx}_${tIdx}`;
                         const isDone = Boolean(completedTopics[topicKey]);
                         return (
                           <button
                             key={tIdx}
+                            type="button"
                             onClick={() => handleToggleTopic(topicKey)}
-                            className={`w-full text-left p-3 rounded-xl flex items-center justify-between gap-3 text-xs sm:text-sm font-medium transition-colors ${
-                              isDone ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                            className={`w-full text-left px-3.5 py-3 rounded-[var(--radius-input)] flex items-center justify-between gap-3 text-sm transition-colors border ${
+                              isDone ? 'bg-paper-2 text-ink border-rule-2' : 'bg-paper text-ink-2 border-rule hover:bg-paper-2'
                             }`}
                           >
-                            <div className="flex items-center gap-2.5">
+                            <div className="flex items-center gap-2.5 min-w-0">
                               {isDone ? (
-                                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                                <CheckCircle2 className="w-4 h-4 text-success shrink-0" aria-hidden="true" />
                               ) : (
-                                <Circle className="w-4 h-4 text-gray-400 shrink-0" />
+                                <Circle className="w-4 h-4 text-muted shrink-0" aria-hidden="true" />
                               )}
-                              <span className={isDone ? 'line-through text-emerald-700' : ''}>{topic}</span>
+                              <span className={isDone ? 'line-through text-muted' : ''}>{topic}</span>
                             </div>
-                            <span className="text-[10px] uppercase font-bold text-gray-400 shrink-0">
-                              {isDone ? 'Completed' : 'Mark Complete'}
+                            <span className="text-xs font-medium text-muted shrink-0">
+                              {isDone ? 'Completed' : 'Mark complete'}
                             </span>
                           </button>
                         );
@@ -354,44 +349,42 @@ export const StudentPrograms: React.FC = () => {
                   </div>
                 ))}
               </div>
-
             </div>
 
-            {/* Right Column: Interactive Quiz / Assessment Engine */}
-            <div className="space-y-6">
-              
-              <div className="bg-white p-6 rounded-3xl border border-gray-200/80 shadow-sm space-y-5">
+            {/* Right 4 Columns: Interactive Quiz & Additional Pathways */}
+            <div className="lg:col-span-4 space-y-6">
+              <div className="stock-surface p-6 space-y-5">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center">
-                    <Award className="w-5 h-5" />
-                  </div>
+                  <Award className="w-5 h-5 text-accent-2 shrink-0" aria-hidden="true" />
                   <div>
-                    <h3 className="text-base font-bold text-[#0B1020]">Knowledge Checkpoint</h3>
-                    <p className="text-xs text-gray-500">Test comprehension on architectural concepts</p>
+                    <h3 className="text-base font-semibold text-ink">Knowledge checkpoint</h3>
+                    <p className="text-xs text-muted">Test comprehension on architectural concepts</p>
                   </div>
                 </div>
 
                 {!activeQuiz ? (
-                  <div className="text-center py-6 space-y-3">
-                    <p className="text-xs text-gray-600 leading-relaxed">
+                  <div className="py-4 space-y-4">
+                    <p className="text-xs sm:text-sm text-ink-2 leading-relaxed">
                       Complete this diagnostic assessment to validate your understanding of core concepts from this program.
                     </p>
                     <button
+                      type="button"
                       onClick={handleStartQuiz}
-                      className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#4F7CFF] to-[#8B5CF6] text-white font-bold text-xs hover:opacity-95 shadow-md flex items-center justify-center gap-1.5"
+                      className="btn-ink btn-ink-sm w-full justify-center whitespace-nowrap"
                     >
-                      <Play className="w-3.5 h-3.5" /> Start Knowledge Checkpoint
+                      <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Start checkpoint</span>
                     </button>
                   </div>
                 ) : (
-                  <div className="space-y-5 animate-in fade-in duration-200">
-                    <h4 className="text-sm font-bold text-[#0B1020] border-b border-gray-100 pb-2">
+                  <div className="space-y-5">
+                    <h4 className="text-sm font-semibold text-ink border-b border-rule pb-2">
                       {activeQuiz.title}
                     </h4>
 
                     {activeQuiz.questions.map((q: any, qIdx: number) => (
                       <div key={qIdx} className="space-y-2 text-xs">
-                        <span className="font-bold text-gray-700 block">
+                        <span className="font-semibold text-ink block">
                           {qIdx + 1}. {q.q}
                         </span>
                         <div className="space-y-1.5">
@@ -402,10 +395,10 @@ export const StudentPrograms: React.FC = () => {
                                 key={optIdx}
                                 type="button"
                                 onClick={() => setQuizAnswers({ ...quizAnswers, [qIdx]: optIdx })}
-                                className={`w-full text-left p-2.5 rounded-lg border transition-colors ${
-                                  isSelected 
-                                    ? 'bg-[#4F7CFF]/10 border-[#4F7CFF] text-[#4F7CFF] font-semibold' 
-                                    : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100'
+                                className={`w-full text-left p-2.5 rounded-[var(--radius-input)] border transition-colors ${
+                                  isSelected
+                                    ? 'bg-accent text-white border-accent font-medium'
+                                    : 'bg-paper border-rule text-ink-2 hover:bg-paper-2'
                                 }`}
                               >
                                 {opt}
@@ -417,57 +410,59 @@ export const StudentPrograms: React.FC = () => {
                     ))}
 
                     {quizResult ? (
-                      <div className={`p-4 rounded-2xl text-center space-y-2 border ${
-                        quizResult.passed ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800'
+                      <div className={`p-4 rounded-[var(--radius-card)] text-center space-y-2 border ${
+                        quizResult.passed ? 'bg-paper-2 border-success text-ink' : 'bg-paper-2 border-error text-ink'
                       }`}>
-                        <span className="font-bold text-sm block">
-                          Score: {quizResult.score}% — {quizResult.passed ? 'Checkpoint Passed! 🎉' : 'Needs Review'}
+                        <span className="font-semibold text-sm block num">
+                          Score: {quizResult.score}%: {quizResult.passed ? 'Checkpoint passed' : 'Needs review'}
                         </span>
-                        <p className="text-xs">
-                          {quizResult.passed 
-                            ? 'Excellent grasp of core system engineering principles.' 
+                        <p className="text-xs text-ink-2">
+                          {quizResult.passed
+                            ? 'Strong grasp of core system engineering principles.'
                             : 'Review the module lessons and attempt the checkpoint again.'}
                         </p>
                         <button
+                          type="button"
                           onClick={handleStartQuiz}
-                          className="mt-2 text-xs font-semibold underline"
+                          className="mt-2 text-xs font-medium text-accent-2 underline"
                         >
-                          Retake Checkpoint
+                          Retake checkpoint
                         </button>
                       </div>
                     ) : (
                       <button
+                        type="button"
                         onClick={handleSubmitQuiz}
                         disabled={Object.keys(quizAnswers).length < activeQuiz.questions.length}
-                        className="w-full py-2.5 px-4 rounded-xl bg-[#0B1020] text-white font-bold text-xs hover:bg-gray-800 disabled:opacity-50 transition-colors"
+                        className="btn-ink btn-ink-sm w-full justify-center"
                       >
-                        Submit Answers
+                        Submit answers
                       </button>
                     )}
                   </div>
                 )}
               </div>
 
-              {/* Enroll in Another Program */}
-              <div className="bg-white p-6 rounded-3xl border border-gray-200/80 shadow-sm space-y-4">
-                <h3 className="text-base font-bold text-[#0B1020]">Explore Additional Pathways</h3>
-                <p className="text-xs text-gray-600 leading-relaxed">
+              <div className="bg-cotton p-6 rounded-[var(--radius-card)] border border-rule space-y-4">
+                <h3 className="text-base font-semibold text-ink">Explore additional pathways</h3>
+                <p className="text-xs text-ink-2 leading-relaxed">
                   Expand your skills across other technical tracks available in the Astra curriculum catalog.
                 </p>
 
-                <div className="space-y-2 pt-2">
+                <div className="space-y-2.5 pt-1">
                   {availablePrograms
                     .filter(p => !enrollments.some(e => e.program_id === p.id))
                     .slice(0, 3)
                     .map((prog) => (
-                      <div key={prog.id} className="p-3 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between gap-2">
-                        <div className="truncate">
-                          <span className="block text-xs font-bold text-[#0B1020] truncate">{prog.title}</span>
-                          <span className="text-[10px] text-gray-500">{prog.category}</span>
+                      <div key={prog.id} className="p-3 rounded-[var(--radius-input)] bg-paper border border-rule flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="block text-xs font-semibold text-ink truncate">{prog.title}</span>
+                          <span className="text-xs text-muted">{prog.category}</span>
                         </div>
                         <button
+                          type="button"
                           onClick={() => handleEnrollNew(prog.id)}
-                          className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#4F7CFF] to-[#8B5CF6] text-white text-[11px] font-bold hover:opacity-95 shrink-0"
+                          className="btn-ink btn-ink-sm shrink-0"
                         >
                           Enroll
                         </button>
@@ -475,22 +470,19 @@ export const StudentPrograms: React.FC = () => {
                     ))}
                 </div>
               </div>
-
             </div>
-
           </div>
         ) : (
-          <div className="text-center py-20 bg-white rounded-3xl p-8 border border-gray-200">
-            <BookOpen className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-            <h3 className="text-lg font-bold text-[#0B1020]">No active enrolled programs</h3>
-            <p className="text-xs text-gray-500 mt-1 mb-6">Enroll in a program to begin working through learning modules.</p>
-            <Link to="/programs" className="px-6 py-2.5 rounded-xl bg-[#0B1020] text-white font-bold text-xs">
-              View Catalog
+          <div className="text-center py-20 stock-surface p-8 max-w-lg mx-auto">
+            <BookOpen className="w-10 h-10 text-muted mx-auto mb-3" aria-hidden="true" />
+            <h3 className="text-lg font-semibold text-ink">No active enrolled programs</h3>
+            <p className="text-sm text-ink-2 mt-1 mb-6">Enroll in a program to begin working through learning modules.</p>
+            <Link to="/programs" className="btn-ink">
+              View catalog
             </Link>
           </div>
         )}
       </div>
-
     </div>
   );
 };

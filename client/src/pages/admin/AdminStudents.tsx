@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  Users, CheckCircle2, Clock, ArrowLeft, ExternalLink, 
-  Award, Edit3, MessageSquare, Shield, X 
-} from 'lucide-react';
+import { ArrowLeft, ExternalLink, X } from 'lucide-react';
 import { api } from '../../services/api';
 
 export const AdminStudents: React.FC = () => {
@@ -31,6 +28,15 @@ export const AdminStudents: React.FC = () => {
     fetchData();
   }, []);
 
+  useEffect(() => {
+    if (!selectedAsg) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedAsg(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedAsg]);
+
   const openReviewModal = (asg: any) => {
     setSelectedAsg(asg);
     setFeedback(asg.feedback || '');
@@ -56,105 +62,104 @@ export const AdminStudents: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F7FC] text-[#0B1020] pb-24 font-sans">
-      
-      {/* Header */}
-      <section className="bg-[#0B1020] text-white py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Link to="/admin/dashboard" className="text-xs text-gray-400 hover:text-white flex items-center gap-1.5 mb-2">
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to Dashboard
+    <div className="min-h-screen bg-paper text-ink pb-24">
+      <section className="board-surface py-12">
+        <div className="container-shell">
+          <Link to="/admin/dashboard" className="text-xs text-board-muted hover:text-board-type flex items-center gap-1.5 mb-2 no-underline">
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Back to dashboard</span>
           </Link>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
-            Student Directory & Assignment Reviews
+          <h1 className="text-2xl sm:text-3xl font-semibold text-board-type">
+            Student directory &amp; assignment reviews
           </h1>
-          <p className="text-xs text-gray-400 mt-1">
+          <p className="text-sm text-board-muted mt-1">
             Review submitted student projects, provide code evaluations, and track enrolled learners.
           </p>
         </div>
       </section>
 
-      {/* Main Content Area */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-12">
-        
+      <div className="container-shell pt-8 space-y-12">
         {/* SECTION 1: ASSIGNMENT REVIEW QUEUE */}
         <section className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-xl font-bold text-[#0B1020]">Project Submissions Queue</h2>
-              <p className="text-xs text-gray-500">Student milestone projects awaiting or completed review.</p>
+              <h2 className="text-xl font-semibold text-ink">Project submissions queue</h2>
+              <p className="text-xs text-muted">Student milestone projects awaiting or completed review.</p>
             </div>
-            <span className="text-xs font-semibold text-[#4F7CFF] bg-[#4F7CFF]/10 px-3 py-1 rounded-full">
-              {assignments.length} Total Milestones
+            <span className="num text-xs font-medium text-ink bg-cotton px-3 py-1 rounded-[var(--radius-input)] border border-rule">
+              {assignments.length} total milestones
             </span>
           </div>
 
-          <div className="bg-white rounded-3xl border border-gray-200/80 shadow-sm overflow-hidden">
+          <div className="stock-surface overflow-hidden">
             {loading ? (
-              <div className="p-10 text-center text-xs text-gray-400">Loading assignments...</div>
+              <div className="p-10 text-center text-xs text-muted">Loading assignments…</div>
             ) : assignments.length === 0 ? (
-              <div className="p-10 text-center text-xs text-gray-500">No project submissions recorded yet.</div>
+              <div className="p-10 text-center text-xs text-muted">No project submissions recorded yet.</div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-gray-50 text-gray-500 font-bold uppercase tracking-wider border-b border-gray-200">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead className="bg-paper-2 text-muted font-medium border-b border-rule">
                     <tr>
-                      <th className="py-4 px-6">Student & Track</th>
-                      <th className="py-4 px-6">Milestone Title</th>
-                      <th className="py-4 px-6">Submission URL</th>
-                      <th className="py-4 px-6">Status</th>
-                      <th className="py-4 px-6">Score</th>
-                      <th className="py-4 px-6 text-right">Actions</th>
+                      <th className="py-3.5 px-5">Student &amp; track</th>
+                      <th className="py-3.5 px-5">Milestone title</th>
+                      <th className="py-3.5 px-5">Submission URL</th>
+                      <th className="py-3.5 px-5">Status</th>
+                      <th className="py-3.5 px-5">Score</th>
+                      <th className="py-3.5 px-5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-rule">
                     {assignments.map((asg) => (
-                      <tr key={asg.id} className="hover:bg-gray-50/70 transition-colors">
-                        <td className="py-4 px-6">
-                          <span className="font-bold text-[#0B1020] text-sm block">{asg.student_name}</span>
-                          <span className="text-[11px] text-gray-500">{asg.program_title}</span>
+                      <tr key={asg.id} className="hover:bg-paper/70 transition-colors">
+                        <td className="py-3.5 px-5">
+                          <span className="font-semibold text-ink text-sm block">{asg.student_name}</span>
+                          <span className="text-xs text-muted">{asg.program_title}</span>
                         </td>
 
-                        <td className="py-4 px-6 font-semibold text-gray-800 max-w-xs">
+                        <td className="py-3.5 px-5 font-medium text-ink max-w-xs">
                           {asg.title}
                         </td>
 
-                        <td className="py-4 px-6">
+                        <td className="py-3.5 px-5">
                           {asg.submission_link ? (
                             <a
                               href={asg.submission_link}
                               target="_blank"
                               rel="noreferrer"
-                              className="text-[#4F7CFF] font-semibold hover:underline flex items-center gap-1"
+                              className="text-accent-2 font-medium hover:underline inline-flex items-center gap-1"
                             >
-                              View Work <ExternalLink className="w-3 h-3" />
+                              <span>View work</span>
+                              <ExternalLink className="w-3 h-3" aria-hidden="true" />
                             </a>
                           ) : (
-                            <span className="text-gray-400 italic">Not submitted yet</span>
+                            <span className="text-muted">Not submitted yet</span>
                           )}
                         </td>
 
-                        <td className="py-4 px-6">
-                          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${
-                            asg.status === 'Reviewed' 
-                              ? 'bg-emerald-100 text-emerald-800' 
-                              : asg.status === 'Submitted' 
-                              ? 'bg-blue-100 text-blue-800' 
-                              : 'bg-amber-100 text-amber-800'
+                        <td className="py-3.5 px-5">
+                          <span className={`px-2.5 py-0.5 rounded-[var(--radius-input)] text-xs font-medium border ${
+                            asg.status === 'Reviewed'
+                              ? 'bg-paper-2 text-success border-rule'
+                              : asg.status === 'Submitted'
+                              ? 'bg-paper-2 text-accent-2 border-rule'
+                              : 'bg-paper-2 text-ink-2 border-rule'
                           }`}>
                             {asg.status}
                           </span>
                         </td>
 
-                        <td className="py-4 px-6 font-bold text-gray-700">
+                        <td className="py-3.5 px-5 font-semibold text-ink num">
                           {asg.score || '—'}
                         </td>
 
-                        <td className="py-4 px-6 text-right">
+                        <td className="py-3.5 px-5 text-right">
                           <button
+                            type="button"
                             onClick={() => openReviewModal(asg)}
-                            className="px-3 py-1.5 rounded-lg bg-[#0B1020] text-white text-xs font-semibold hover:bg-gray-800"
+                            className="btn-ink btn-ink-sm"
                           >
-                            Review & Grade
+                            Review &amp; grade
                           </button>
                         </td>
                       </tr>
@@ -168,46 +173,46 @@ export const AdminStudents: React.FC = () => {
 
         {/* SECTION 2: REGISTERED STUDENTS DIRECTORY */}
         <section className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-xl font-bold text-[#0B1020]">Registered Students Directory</h2>
-              <p className="text-xs text-gray-500">Learners registered across Astra Pathways tracks.</p>
+              <h2 className="text-xl font-semibold text-ink">Registered students directory</h2>
+              <p className="text-xs text-muted">Learners registered across Astra Pathways tracks.</p>
             </div>
-            <span className="text-xs font-semibold text-gray-500">
-              {students.length} Registered Learners
+            <span className="num text-xs font-medium text-muted">
+              {students.length} registered learners
             </span>
           </div>
 
-          <div className="bg-white rounded-3xl border border-gray-200/80 shadow-sm overflow-hidden">
+          <div className="stock-surface overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-gray-50 text-gray-500 font-bold uppercase tracking-wider border-b border-gray-200">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead className="bg-paper-2 text-muted font-medium border-b border-rule">
                   <tr>
-                    <th className="py-4 px-6">Student Name</th>
-                    <th className="py-4 px-6">Email Address</th>
-                    <th className="py-4 px-6">Phone Number</th>
-                    <th className="py-4 px-6">Enrolled Tracks</th>
-                    <th className="py-4 px-6">Joined Date</th>
+                    <th className="py-3.5 px-5">Student name</th>
+                    <th className="py-3.5 px-5">Email address</th>
+                    <th className="py-3.5 px-5">Phone number</th>
+                    <th className="py-3.5 px-5">Enrolled tracks</th>
+                    <th className="py-3.5 px-5">Joined date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-rule">
                   {students.map((st) => (
-                    <tr key={st.id} className="hover:bg-gray-50/70 transition-colors">
-                      <td className="py-4 px-6 font-bold text-[#0B1020] text-sm">
+                    <tr key={st.id} className="hover:bg-paper/70 transition-colors">
+                      <td className="py-3.5 px-5 font-semibold text-ink text-sm">
                         {st.name}
                       </td>
-                      <td className="py-4 px-6 text-gray-600 font-medium">
+                      <td className="py-3.5 px-5 text-ink-2">
                         {st.email}
                       </td>
-                      <td className="py-4 px-6 text-gray-500">
+                      <td className="py-3.5 px-5 text-muted num">
                         {st.phone || '—'}
                       </td>
-                      <td className="py-4 px-6">
-                        <span className="font-extrabold text-[#4F7CFF]">
-                          {st.enrolled_count} Program{st.enrolled_count === 1 ? '' : 's'}
+                      <td className="py-3.5 px-5">
+                        <span className="font-semibold text-accent-2 num">
+                          {st.enrolled_count} {st.enrolled_count === 1 ? 'program' : 'programs'}
                         </span>
                       </td>
-                      <td className="py-4 px-6 text-gray-400">
+                      <td className="py-3.5 px-5 text-muted num">
                         {new Date(st.created_at).toLocaleDateString()}
                       </td>
                     </tr>
@@ -217,104 +222,114 @@ export const AdminStudents: React.FC = () => {
             </div>
           </div>
         </section>
-
       </div>
 
       {/* Review Modal Dialog */}
       {selectedAsg && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-lg bg-white rounded-3xl p-6 sm:p-8 space-y-5 shadow-2xl text-[#0B1020]">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+        <div className="fixed inset-0 z-[400] flex items-center justify-center p-3 sm:p-6 bg-ink/70" onClick={() => setSelectedAsg(null)}>
+          <div
+            className="w-full max-w-lg stock-surface p-5 sm:p-8 space-y-5 max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="rev-modal-title"
+          >
+            <div className="flex items-center justify-between border-b border-rule pb-3">
               <div>
-                <span className="text-xs font-bold text-[#4F7CFF] uppercase tracking-wider block">
-                  Project Code Review
+                <span className="text-xs font-medium text-accent-2 block">
+                  Project code review
                 </span>
-                <h3 className="text-lg font-bold text-[#0B1020]">{selectedAsg.title}</h3>
-                <p className="text-xs text-gray-500">Student: {selectedAsg.student_name} ({selectedAsg.student_email})</p>
+                <h3 id="rev-modal-title" className="text-lg font-semibold text-ink">{selectedAsg.title}</h3>
+                <p className="text-xs text-muted">Student: {selectedAsg.student_name} ({selectedAsg.student_email})</p>
               </div>
-              <button onClick={() => setSelectedAsg(null)} className="p-1 text-gray-400 hover:text-gray-600">
-                <X className="w-5 h-5" />
+              <button
+                type="button"
+                onClick={() => setSelectedAsg(null)}
+                className="p-2 text-muted hover:text-ink rounded-[var(--radius-input)] hover:bg-paper-2 transition-colors"
+                aria-label="Close review modal"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
             {selectedAsg.submission_link && (
-              <div className="p-3 rounded-xl bg-gray-50 border border-gray-200 text-xs">
-                <span className="font-semibold text-gray-600 block mb-1">Submitted Repository:</span>
+              <div className="p-3.5 rounded-[var(--radius-input)] bg-paper-2 border border-rule text-xs space-y-1.5">
+                <span className="font-semibold text-ink block">Submitted repository</span>
                 <a
                   href={selectedAsg.submission_link}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[#4F7CFF] font-bold hover:underline flex items-center gap-1"
+                  className="text-accent-2 font-medium hover:underline inline-flex items-center gap-1"
                 >
-                  {selectedAsg.submission_link} <ExternalLink className="w-3.5 h-3.5" />
+                  <span>{selectedAsg.submission_link}</span>
+                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                 </a>
                 {selectedAsg.notes && (
-                  <p className="text-gray-600 mt-2 italic">Student notes: "{selectedAsg.notes}"</p>
+                  <p className="text-ink-2 pt-1">Student notes: “{selectedAsg.notes}”</p>
                 )}
               </div>
             )}
 
             <form onSubmit={handleSaveReview} className="space-y-4 text-xs">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Status</label>
+                  <label htmlFor="rev-status" className="block font-medium text-ink-2 mb-1">Status</label>
                   <select
+                    id="rev-status"
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white"
+                    className="field-input min-h-[40px]"
                   >
-                    <option value="Reviewed">Reviewed & Approved</option>
+                    <option value="Reviewed">Reviewed &amp; Approved</option>
                     <option value="Submitted">In Review</option>
                     <option value="Pending">Needs Resubmission</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Score / Evaluation</label>
+                  <label htmlFor="rev-score" className="block font-medium text-ink-2 mb-1">Score / evaluation</label>
                   <input
+                    id="rev-score"
                     type="text"
                     value={score}
                     onChange={(e) => setScore(e.target.value)}
-                    placeholder="e.g. 96 / 100"
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                    placeholder="96 / 100"
+                    className="field-input min-h-[40px] num"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-bold text-gray-700 mb-1">
-                  Instructor Feedback & Code Quality Critique
+                <label htmlFor="rev-fb" className="block font-medium text-ink-2 mb-1">
+                  Instructor feedback &amp; code quality critique
                 </label>
                 <textarea
+                  id="rev-fb"
                   rows={4}
                   required
                   value={feedback}
                   onChange={(e) => setFeedback(e.target.value)}
                   placeholder="Provide constructive feedback on TypeScript types, architecture, test coverage, and documentation..."
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 resize-none"
+                  className="field-input min-h-[6rem] resize-y"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
+              <div className="flex justify-end gap-2 pt-3 border-t border-rule">
                 <button
                   type="button"
                   onClick={() => setSelectedAsg(null)}
-                  className="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 font-semibold"
+                  className="btn-card btn-card-sm"
                 >
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#4F7CFF] to-[#8B5CF6] text-white font-bold shadow-md"
-                >
-                  Publish Review to Student
+                <button type="submit" className="btn-ink btn-ink-sm whitespace-nowrap">
+                  Publish review
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
-
     </div>
   );
 };

@@ -63,8 +63,8 @@ const ProtectedStudentRoute: React.FC<{ children: React.ReactNode }> = ({ childr
   const { isAuthenticated, isLoading } = useAuth();
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#0B1020] flex items-center justify-center text-white">
-        <span className="w-8 h-8 border-2 border-[#4F7CFF] border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-board flex items-center justify-center text-board-type">
+        <span className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -79,8 +79,8 @@ const ProtectedAdminRoute: React.FC<{ children: React.ReactNode }> = ({ children
   const { isAuthenticated, isAdmin, isLoading } = useAuth();
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#0B1020] flex items-center justify-center text-white">
-        <span className="w-8 h-8 border-2 border-[#8B5CF6] border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-board flex items-center justify-center text-board-type">
+        <span className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -92,17 +92,14 @@ const ProtectedAdminRoute: React.FC<{ children: React.ReactNode }> = ({ children
 
 // 404 Fallback Page
 const NotFoundPage: React.FC = () => (
-  <div className="min-h-[70vh] flex flex-col items-center justify-center bg-[#F5F7FC] text-[#0B1020] px-4 text-center">
-    <span className="text-6xl font-black text-[#4F7CFF] mb-2">404</span>
-    <h1 className="text-2xl font-bold mb-2">Page Not Found</h1>
-    <p className="text-sm text-gray-500 max-w-sm mb-6">
-      The pathway or document you are seeking does not exist or has been relocated.
+  <div className="min-h-[70dvh] flex flex-col items-center justify-center bg-paper text-ink px-6 text-center">
+    <span className="text-4xl font-medium text-accent-2 mb-3 num">404</span>
+    <h1 className="text-3xl font-medium mb-2">Page not found</h1>
+    <p className="text-base text-ink-2 max-w-md mb-6 leading-relaxed">
+      The curriculum pathway or document you requested does not exist or has been relocated.
     </p>
-    <Link
-      to="/"
-      className="px-6 py-2.5 rounded-xl bg-[#0B1020] text-white text-xs font-semibold hover:bg-gray-800 transition-colors"
-    >
-      Return to Home
+    <Link to="/" className="btn-ink">
+      Return to home
     </Link>
   </div>
 );
@@ -120,17 +117,18 @@ export function AppContent() {
   const isAdminRoute = location.pathname.startsWith('/admin') && location.pathname !== '/admin/login';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F7FC] selection:bg-[#4F7CFF] selection:text-white">
+    <div className="min-h-screen flex flex-col bg-paper text-ink">
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <ScrollToTop />
-      
-      {/* Top Announcement Bar */}
-      <AnnouncementBar />
 
       {/* Global Navigation Bar */}
       <Navbar onOpenAdvisorModal={() => handleOpenAdvisorModal()} />
 
       {/* Page Content */}
-      <main className="flex-grow">
+      <main id="main" className="flex-grow">
+        {!isAdminRoute && <AnnouncementBar />}
         <Routes>
           {/* Public Routes */}
           <Route path="/" element={<HomePage onOpenAdvisorModal={handleOpenAdvisorModal} />} />
@@ -172,72 +170,72 @@ export function AppContent() {
 
           {/* Student Portal Routes */}
           <Route path="/student/login" element={<StudentLoginPage />} />
-          <Route 
-            path="/student/dashboard" 
+          <Route
+            path="/student/dashboard"
             element={
               <ProtectedStudentRoute>
                 <StudentDashboard />
               </ProtectedStudentRoute>
-            } 
+            }
           />
-          <Route 
-            path="/student/programs" 
+          <Route
+            path="/student/programs"
             element={
               <ProtectedStudentRoute>
                 <StudentPrograms />
               </ProtectedStudentRoute>
-            } 
+            }
           />
-          <Route 
-            path="/student/assignments" 
+          <Route
+            path="/student/assignments"
             element={
               <ProtectedStudentRoute>
                 <StudentAssignments />
               </ProtectedStudentRoute>
-            } 
+            }
           />
 
           {/* Admin Routes */}
           <Route path="/admin/login" element={<AdminLoginPage />} />
-          <Route 
-            path="/admin/dashboard" 
+          <Route
+            path="/admin/dashboard"
             element={
               <ProtectedAdminRoute>
                 <AdminDashboard />
               </ProtectedAdminRoute>
-            } 
+            }
           />
-          <Route 
-            path="/admin/leads" 
+          <Route
+            path="/admin/leads"
             element={
               <ProtectedAdminRoute>
                 <AdminLeads />
               </ProtectedAdminRoute>
-            } 
+            }
           />
-          <Route 
-            path="/admin/programs" 
+          <Route
+            path="/admin/programs"
             element={
               <ProtectedAdminRoute>
                 <AdminPrograms />
               </ProtectedAdminRoute>
-            } 
+            }
           />
-          <Route 
-            path="/admin/content" 
+          <Route
+            path="/admin/content"
             element={
               <ProtectedAdminRoute>
                 <AdminContent />
               </ProtectedAdminRoute>
-            } 
+            }
           />
-          <Route 
-            path="/admin/students" 
+          <Route
+            path="/admin/students"
             element={
               <ProtectedAdminRoute>
                 <AdminStudents />
               </ProtectedAdminRoute>
-            } 
+            }
           />
 
           {/* Fallback */}

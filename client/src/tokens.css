@@ -1,0 +1,131 @@
+@theme static {
+  /* Observatory Cobalt & Warm Chalk System + Deep Midnight Contrast Band */
+  --color-paper: #F8F7F4;
+  --color-paper-2: #EFECE5;
+  --color-paper-3: #E5E1D8;
+  --color-desk: #F8F7F4;
+  --color-cotton: #FFFFFF;
+  --color-ink: #101726;
+  --color-ink-2: #2E384D;
+  --color-print: #101726;
+  --color-muted: #556175;
+  --color-rule: rgba(16, 23, 38, 0.13);
+  --color-rule-2: rgba(16, 23, 38, 0.24);
+
+  /* Single Purpose Accent (Oxford Cobalt) */
+  --color-accent: #1E4BD2;
+  --color-accent-ink: #FFFFFF;
+  --color-accent-2: #163AA8;
+  --color-focus: #1E4BD2;
+
+  /* Semantic Indicators */
+  --color-error: #B83227;
+  --color-success: #0E7550;
+  --color-paid: #1E4BD2;
+  --color-diff-del-bg: rgba(184, 50, 39, 0.22);
+  --color-diff-del-ink: #F5B5AF;
+  --color-diff-add-bg: rgba(14, 117, 80, 0.26);
+  --color-diff-add-ink: #A9E5CB;
+
+  /* Single Dark Observatory Band & Dark Footer */
+  --color-board: #0D1526;
+  --color-board-2: #152038;
+  --color-board-hover: rgba(255, 255, 255, 0.08);
+  --color-board-rule: rgba(255, 255, 255, 0.18);
+  --color-board-rule-2: rgba(255, 255, 255, 0.45);
+  --color-board-type: #F6F7FA;
+  --color-board-muted: #A5B2C7;
+  --color-board-accent: #78AEFF;
+  --color-board-focus: #78AEFF;
+
+  /* Typography — Geist + Geist Mono */
+  --font-display: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-body: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-outlier: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Strict Type Scale (nothing under 13px; body readable at >= 16px) */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.875rem;
+  --text-3xl: 2.375rem;
+  --text-display-s: clamp(2rem, 3.2vw + 0.5rem, 3.5rem);
+  --text-display: clamp(2.375rem, 4.2vw + 0.5rem, 4.5rem);
+  --text-section: clamp(1.875rem, 2.5vw + 0.5rem, 3rem);
+  --text-title: clamp(1.25rem, 0.85vw + 0.9rem, 1.75rem);
+  --text-lead: clamp(1.125rem, 0.3vw + 1rem, 1.25rem);
+
+  --tracking-display: -0.035em;
+
+  /* Single Soft Radius Family */
+  --radius-stock: 16px;
+  --radius-card: 12px;
+  --radius-input: 8px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 12px 24px -16px rgba(16, 23, 38, 0.14);
+  --shadow-hero: 0 24px 48px -24px rgba(16, 23, 38, 0.18);
+  --shadow-accent: 0 8px 20px -6px rgba(30, 75, 210, 0.42);
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+:root {
+  color-scheme: light;
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+  --space-4xl: 96px;
+
+  --m-in: 150ms;
+  --m-out: 120ms;
+  --m-press: 90ms;
+  --m-slide: 240ms;
+  --m-image: 600ms;
+  --m-image-out: 400ms;
+  --m-cycle: 3.2s;
+
+  --container: 1280px;
+  --gutter: 80px;
+  --gap-columns: 24px;
+
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+
+  --display-weight: 600;
+}
+
+@media (max-width: 1366px) {
+  :root {
+    --gutter: 48px;
+  }
+}
+
+@media (max-width: 639px) {
+  :root {
+    --gutter: 20px;
+    --gap-columns: 12px;
+  }
+}
+
+@media (max-width: 399px) {
+  :root {
+    --gutter: 16px;
+  }
+}

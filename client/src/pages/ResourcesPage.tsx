@@ -1,93 +1,116 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, Sparkles, BookOpen, Clock, Tag, ArrowRight, User } from 'lucide-react';
+import { Search, BookOpen, Clock, Tag, User, X, AlertCircle } from 'lucide-react';
 import { api } from '../services/api';
 import { Blog } from '../types';
 
 export const ResourcesPage: React.FC = () => {
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [submittedSearch, setSubmittedSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   const categories = ['All', 'Career Guidance', 'Technology Explainers', 'Tutorials', 'Education'];
 
-  const fetchBlogs = () => {
+  const fetchBlogs = useCallback(() => {
     setLoading(true);
+    setLoadError('');
     api.getBlogs({
       category: selectedCategory !== 'All' ? selectedCategory : undefined,
-      search: searchQuery.trim() || undefined
+      search: submittedSearch.trim() || undefined
     })
       .then(res => {
         if (res.success) setBlogs(res.blogs);
+        else setLoadError('Unable to load articles right now.');
       })
-      .catch(err => console.error(err))
+      .catch(err => {
+        console.error(err);
+        setLoadError('Unable to load articles right now. Please try again.');
+      })
       .finally(() => setLoading(false));
-  };
+  }, [selectedCategory, submittedSearch]);
 
   useEffect(() => {
     fetchBlogs();
-  }, [selectedCategory]);
+  }, [fetchBlogs]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    fetchBlogs();
+    setSubmittedSearch(searchQuery);
+  };
+
+  const resetFilters = () => {
+    setSelectedCategory('All');
+    setSearchQuery('');
+    setSubmittedSearch('');
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F7FC] text-[#0B1020] pb-24 font-sans">
-      
+    <div className="min-h-screen bg-paper text-ink pb-24">
       {/* Header Banner */}
-      <section className="bg-[#0B1020] text-white py-16 sm:py-20 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-[500px] h-[350px] bg-[#4F7CFF]/15 rounded-full blur-[130px] pointer-events-none" />
-        
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-[#4F7CFF] border border-white/10 mb-4">
-            <Sparkles className="w-3.5 h-3.5" />
-            Educational Guides & Knowledge
-          </span>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white max-w-3xl mx-auto">
-            Resources, Tutorials & Insights
-          </h1>
-          <p className="text-sm sm:text-base text-gray-300 max-w-2xl mx-auto mt-4 leading-relaxed">
-            Practical articles, architecture deep-dives, career strategies, and educational roadmaps curated by the Astra Pathways faculty.
-          </p>
+      <section className="desk-surface border-b border-rule py-14 sm:py-20">
+        <div className="container-shell">
+          <div className="max-w-3xl space-y-4">
+            <h1 className="text-ink">
+              Resources, tutorials &amp; insights
+            </h1>
+            <p className="lead text-ink-2">
+              Architecture deep dives, technical tutorials, and roadmaps from Astra faculty.
+            </p>
 
-          {/* Search Bar */}
-          <form onSubmit={handleSearchSubmit} className="max-w-xl mx-auto mt-8 flex gap-2">
-            <div className="relative flex-1">
-              <Search className="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                placeholder="Search articles, roadmaps, or technical topics..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-11 pr-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-gray-400 focus:outline-none focus:border-[#4F7CFF] text-sm backdrop-blur-md"
-              />
-            </div>
-            <button
-              type="submit"
-              className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#4F7CFF] to-[#8B5CF6] text-white font-bold text-sm hover:opacity-95 shadow-md shadow-[#4F7CFF]/20 shrink-0"
-            >
-              Search
-            </button>
-          </form>
+            {/* Search Bar */}
+            <form onSubmit={handleSearchSubmit} className="max-w-xl pt-3 flex flex-col sm:flex-row gap-2.5">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                <input
+                  type="text"
+                  aria-label="Search articles"
+                  placeholder="Search articles, roadmaps, or technical topics"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setSearchQuery(next);
+                    if (!next.trim() && submittedSearch) setSubmittedSearch('');
+                  }}
+                  className={`field-input pl-10 ${searchQuery ? 'pr-10' : ''}`}
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setSubmittedSearch('');
+                    }}
+                    aria-label="Clear article search"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-muted hover:text-ink rounded-[var(--radius-input)] transition-colors"
+                  >
+                    <X className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+              <button type="submit" className="btn-ink shrink-0">
+                Search
+              </button>
+            </form>
+          </div>
         </div>
       </section>
 
       {/* Main Content Area */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
-        
+      <div className="container-shell pt-10 space-y-10">
         {/* Category Filters */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8 scrollbar-none">
+        <div className="flex flex-wrap items-center gap-2">
           {categories.map((cat) => (
             <button
               key={cat}
+              type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+              className={`min-h-[40px] px-4 py-2 rounded-[var(--radius-input)] text-sm font-medium whitespace-nowrap transition-colors ${
                 selectedCategory === cat
-                  ? 'bg-[#0B1020] text-white shadow-sm'
-                  : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
+                  ? 'bg-accent text-accent-ink'
+                  : 'bg-cotton text-ink-2 hover:bg-paper-2 border border-rule'
               }`}
             >
               {cat}
@@ -99,24 +122,31 @@ export const ResourcesPage: React.FC = () => {
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {[1, 2, 3].map((n) => (
-              <div key={n} className="h-80 rounded-2xl bg-white border border-gray-200 animate-pulse p-6" />
+              <div key={n} className="h-80 rounded-[var(--radius-stock)] bg-cotton border border-rule animate-pulse" />
             ))}
           </div>
+        ) : loadError ? (
+          <div className="text-center py-16 stock-surface p-8 max-w-lg mx-auto" role="alert">
+            <AlertCircle className="w-10 h-10 text-error mx-auto mb-3" aria-hidden="true" />
+            <h2 className="text-lg font-semibold text-ink">Unable to load articles</h2>
+            <p className="text-sm text-ink-2 mt-2 mb-6">{loadError}</p>
+            <button type="button" onClick={fetchBlogs} className="btn-ink">
+              Try again
+            </button>
+          </div>
         ) : blogs.length === 0 ? (
-          <div className="text-center py-20 bg-white rounded-3xl border border-gray-200 p-8 max-w-lg mx-auto">
-            <BookOpen className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-            <h3 className="text-lg font-bold text-[#0B1020]">No articles found</h3>
-            <p className="text-xs sm:text-sm text-gray-500 mt-2 mb-6">
-              Try adjusting your search query or selecting a different category filter.
+          <div className="text-center py-20 stock-surface p-8 max-w-lg mx-auto">
+            <BookOpen className="w-10 h-10 text-muted mx-auto mb-4" aria-hidden="true" />
+            <h2 className="text-lg font-semibold text-ink">No articles found</h2>
+            <p className="text-sm text-ink-2 mt-2 mb-6">
+              Adjust your search query or select a different category filter to view available guides.
             </p>
             <button
-              onClick={() => {
-                setSelectedCategory('All');
-                setSearchQuery('');
-              }}
-              className="px-5 py-2.5 rounded-xl bg-[#0B1020] text-white text-xs font-semibold hover:bg-gray-800 transition-colors"
+              type="button"
+              onClick={resetFilters}
+              className="btn-ink"
             >
-              Reset Filters
+              Reset filters
             </button>
           </div>
         ) : (
@@ -124,62 +154,55 @@ export const ResourcesPage: React.FC = () => {
             {blogs.map((b) => (
               <article
                 key={b.id}
-                className="bg-white rounded-2xl border border-gray-200/80 shadow-sm hover:shadow-lg hover:border-[#4F7CFF]/40 transition-all flex flex-col justify-between overflow-hidden group"
+                className="stock-surface flex flex-col justify-between overflow-hidden"
               >
-                <div className="p-6">
-                  
-                  {/* Category and Read Time */}
-                  <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
-                    <span className="font-bold text-[#4F7CFF] bg-[#4F7CFF]/10 px-2.5 py-0.5 rounded-md">
+                <div className="p-6 space-y-3">
+                  <div className="flex items-center justify-between text-xs text-muted">
+                    <span className="font-medium text-accent-2 bg-paper-2 px-2.5 py-0.5 rounded-[var(--radius-input)] border border-rule">
                       {b.category}
                     </span>
-                    <span className="flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5" />
+                    <span className="flex items-center gap-1 num">
+                      <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                       {b.read_time}
                     </span>
                   </div>
 
-                  {/* Title */}
-                  <h2 className="text-xl font-bold text-[#0B1020] mb-3 group-hover:text-[#4F7CFF] transition-colors leading-snug">
-                    <Link to={`/resources/${b.slug}`}>
+                  <h2 className="text-xl font-semibold text-ink leading-snug">
+                    <Link to={`/resources/${b.slug}`} className="no-underline hover:text-accent-2 transition-colors">
                       {b.title}
                     </Link>
                   </h2>
 
-                  {/* Summary */}
-                  <p className="text-xs sm:text-sm text-gray-600 leading-relaxed mb-5 line-clamp-3">
+                  <p className="text-sm text-ink-2 leading-relaxed line-clamp-3">
                     {b.summary}
                   </p>
 
-                  {/* Tags */}
                   <div className="flex flex-wrap gap-1.5 pt-2">
                     {b.tags.map((tag, tIdx) => (
-                      <span key={tIdx} className="text-[10px] font-medium px-2 py-0.5 rounded bg-gray-100 text-gray-600 flex items-center gap-1">
-                        <Tag className="w-2.5 h-2.5" /> {tag}
+                      <span key={tIdx} className="text-xs px-2 py-0.5 rounded-[var(--radius-input)] bg-paper-2 text-ink-2 border border-rule flex items-center gap-1">
+                        <Tag className="w-2.5 h-2.5" aria-hidden="true" />
+                        <span>{tag}</span>
                       </span>
                     ))}
                   </div>
-
                 </div>
 
-                {/* Footer */}
-                <div className="px-6 py-4 bg-gray-50/70 border-t border-gray-100 flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <User className="w-3.5 h-3.5 text-gray-400" />
-                    <span className="font-medium">{b.author_name}</span>
+                <div className="px-6 py-4 bg-paper-2 border-t border-rule flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-2 text-muted">
+                    <User className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span className="font-medium text-ink-2">{b.author_name}</span>
                   </div>
                   <Link
                     to={`/resources/${b.slug}`}
-                    className="font-bold text-[#4F7CFF] group-hover:text-[#8B5CF6] flex items-center gap-1 transition-colors"
+                    className="font-medium text-ink hover:text-accent-2 inline-flex items-center gap-1 transition-colors whitespace-nowrap"
                   >
-                    Read Guide <ArrowRight className="w-3.5 h-3.5" />
+                    <span>Read guide</span>
                   </Link>
                 </div>
               </article>
             ))}
           </div>
         )}
-
       </div>
     </div>
   );

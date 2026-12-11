@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  ArrowLeft, XCircle, CheckCircle2, AlertCircle, Shield, 
-  HelpCircle, Copy, Check, FileText, Send, Calendar, DollarSign 
+import {
+  ArrowLeft, CheckCircle2, AlertCircle, Shield, Copy, Check, Send
 } from 'lucide-react';
 import { api } from '../../services/api';
 
@@ -34,7 +33,7 @@ export const CancellationFormPage: React.FC = () => {
     'Cloud Computing & DevOps Engineering',
     'Applied AI Engineer',
     "Learner's Program (6–9 Months)",
-    "Skill-to-Scale Program (12–15 Months)",
+    'Skill-to-Scale Program (12–15 Months)',
     'Emerging Technologies / General'
   ];
 
@@ -98,89 +97,80 @@ export const CancellationFormPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F7FC] text-[#0B1020] pb-24 font-sans">
-      {/* Header Banner - Light Theme */}
-      <div className="bg-gradient-to-b from-rose-50/70 via-indigo-50/20 to-[#F5F7FC] text-[#0B1020] py-14 sm:py-16 relative overflow-hidden border-b border-gray-200/80">
-        <div className="absolute top-0 right-0 w-[500px] h-[300px] bg-red-500/10 rounded-full blur-[130px] pointer-events-none" />
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 relative z-10">
-          <Link to="/forms" className="inline-flex items-center gap-2 text-xs font-semibold text-gray-500 hover:text-gray-900 transition-colors mb-4">
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to Student Forms Hub
-          </Link>
-          <div className="flex items-center gap-2 text-xs text-red-600 font-semibold mb-2 uppercase tracking-wider">
-            <XCircle className="w-4 h-4" /> Academic Operations
+    <div className="min-h-screen bg-paper text-ink pb-24">
+      <section className="desk-surface border-b border-rule py-14 sm:py-16">
+        <div className="container-shell">
+          <div className="max-w-3xl space-y-4">
+            <Link to="/forms" className="inline-flex items-center gap-2 text-sm font-medium text-muted hover:text-ink transition-colors no-underline">
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              <span>Back to Student Forms Hub</span>
+            </Link>
+            <h1 className="text-ink">Program Cancellation Form</h1>
+            <p className="lead text-ink-2">
+              Withdraw from a cohort seat, pause billing, or cancel enrollment.
+            </p>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900">Program Cancellation Form</h1>
-          <p className="text-sm text-gray-600 mt-2 max-w-xl leading-relaxed">
-            Submit a formal request to withdraw from your cohort seat, pause active billing, or cancel an enrollment agreement in accordance with our policies.
-          </p>
         </div>
-      </div>
+      </section>
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 -mt-6 relative z-20">
-        <div className="bg-white rounded-3xl p-6 sm:p-10 border border-gray-200/90 shadow-xl">
-          
+      <div className="container-shell pt-10">
+        <div className="max-w-3xl stock-surface p-6 sm:p-10">
           {submittedRef ? (
             <div className="text-center py-8 space-y-6">
-              <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-sm">
-                <CheckCircle2 className="w-9 h-9" />
+              <div className="w-14 h-14 rounded-[var(--radius-card)] bg-paper-2 border border-rule text-success flex items-center justify-center mx-auto">
+                <CheckCircle2 className="w-7 h-7" aria-hidden="true" />
               </div>
               <div className="space-y-2">
-                <h2 className="text-2xl font-black text-gray-900">Cancellation Request Submitted</h2>
-                <p className="text-sm text-gray-600 max-w-md mx-auto">
-                  Your request has been logged and assigned to academic operations. Please keep your reference number for all tracking inquiries:
+                <h2 className="text-2xl font-semibold text-ink">Cancellation request submitted</h2>
+                <p className="text-sm text-ink-2 max-w-md mx-auto">
+                  Your request has been logged and assigned to academic operations. Keep your reference number for tracking inquiries:
                 </p>
               </div>
 
-              <div className="inline-flex items-center gap-3 p-3.5 rounded-2xl bg-gray-50 border border-gray-200">
-                <span className="font-mono font-bold text-base text-[#0B1020] tracking-wider">{submittedRef}</span>
+              <div className="inline-flex items-center gap-3 py-2 px-4 border-l-2 border-accent-2 bg-paper-2/60">
+                <span className="num font-medium text-base text-ink">{submittedRef}</span>
                 <button
+                  type="button"
                   onClick={copyRef}
-                  className="px-3 py-1.5 rounded-lg bg-white border border-gray-300 text-xs font-semibold text-gray-700 hover:bg-gray-100 flex items-center gap-1 transition-all"
+                  className="btn-card btn-card-sm"
                 >
-                  {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                  {copied ? 'Copied' : 'Copy'}
+                  {copied ? <Check className="w-3.5 h-3.5 text-success" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
+                  <span>{copied ? 'Copied' : 'Copy'}</span>
                 </button>
               </div>
 
-              <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 text-left text-xs sm:text-sm text-blue-900 space-y-2">
-                <span className="font-bold block">Next Steps & Refund Processing:</span>
+              <div className="p-4 border-l-2 border-rule-2 bg-paper-2/60 text-left text-xs sm:text-sm text-ink-2 space-y-2">
+                <span className="font-semibold text-ink block">Next steps &amp; refund processing</span>
                 <p>
                   1. Academic operations will review your elapsed cohort timeline against our dynamic monthly pro-ration standard (Days 1–7 = 0.25 mo, Days 8–14 = 0.50 mo, etc.) and confirm eligibility within <strong>1 business day</strong>.
                 </p>
                 <p>
-                  2. If you are eligible for financial reimbursement under Section 2 or 3 of our <Link to="/refunds" className="text-[#4F7CFF] underline font-semibold">Refund Policy</Link>, you may also submit the <Link to="/forms/refund" className="text-[#4F7CFF] underline font-semibold">Refund Request Form</Link> to provide payment disbursement details.
+                  2. If you are eligible for financial reimbursement under Section 2 or 3 of our <Link to="/refunds" className="text-accent-2 underline font-medium">Refund Policy</Link>, you may also submit the <Link to="/forms/refund" className="text-accent-2 underline font-medium">Refund Request Form</Link> to provide payment disbursement details.
                 </p>
                 <p>
-                  3. If you used a Third-Party Finance Partner, approved refunds/adjustments are remitted directly to your Finance Partner within <strong>7–10 business days</strong> to reduce or cancel your loan balance (Section 4.2).
+                  3. If you used a Third-Party Finance Partner, approved refunds/adjustments are remitted directly to your Finance Partner within <strong>7-10 business days</strong> to reduce or cancel your loan balance (Section 4.2).
                 </p>
               </div>
 
               <div className="pt-4 flex flex-wrap justify-center gap-3">
-                <Link
-                  to="/forms"
-                  className="px-5 py-2.5 rounded-xl bg-gray-100 text-gray-700 text-xs font-bold hover:bg-gray-200 transition-all"
-                >
+                <Link to="/forms" className="btn-card">
                   Return to Forms Hub
                 </Link>
-                <Link
-                  to="/forms/refund"
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#4F7CFF] to-[#8B5CF6] text-white text-xs font-bold shadow-md hover:opacity-95 transition-all"
-                >
-                  Submit Accompanying Refund Form &rarr;
+                <Link to="/forms/refund" className="btn-ink">
+                  Submit accompanying refund form
                 </Link>
               </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
-              
-              {/* Policy Notice Box */}
-              <div className="p-5 rounded-2xl bg-gray-50 border border-gray-200 text-xs text-gray-600 space-y-2.5">
-                <span className="font-bold text-gray-900 flex items-center gap-1.5 text-sm">
-                  <Shield className="w-4 h-4 text-[#4F7CFF]" /> Policy Snapshot — Cancellation & Refund Rules
+              <div className="p-4 border-l-2 border-accent-2 bg-paper-2/60 text-xs text-ink-2 space-y-2.5">
+                <span className="font-semibold text-ink flex items-center gap-2 text-sm">
+                  <Shield className="w-4 h-4 text-accent-2" aria-hidden="true" />
+                  <span>Policy Snapshot: Cancellation &amp; Refund Rules</span>
                 </span>
-                <div className="space-y-1.5 text-xs text-gray-700">
+                <div className="space-y-1.5 leading-relaxed">
                   <p>
-                    • <strong>Cash / Upfront Payment:</strong> 100% full refund within <strong>72 hours</strong> of enrollment. Between 72 hours and 90 calendar days: refund issued minus a 10% administrative fee and dynamic monthly pro-rated charge: <code>Refund = Total Paid − 10% Fee − (Months Elapsed × [Total Tuition ÷ Program Months])</code>. No refund after 90 days.
+                    • <strong>Cash / Upfront Payment:</strong> 100% full refund within <strong>72 hours</strong> of enrollment. Between 72 hours and 90 calendar days: refund issued minus a 10% administrative fee and dynamic monthly pro-rated charge: <code className="font-mono break-words">Refund = Total Paid − 10% Fee − (Months Elapsed × [Total Tuition ÷ Program Months])</code>. No refund after 90 days.
                   </p>
                   <p>
                     • <strong>Definition of Months Elapsed:</strong> Calculated on a 30-day cycle with weekly quarter-month pro-ration (Days 1–7 = 0.25 mo, Days 8–14 = 0.50 mo, Days 15–21 = 0.75 mo, Days 22–30 = 1.0 mo; e.g., Day 1 of Month 2 counts as 1.25 months elapsed, not 2 full months).
@@ -189,22 +179,21 @@ export const CancellationFormPage: React.FC = () => {
                     • <strong>In-House Installment Plan:</strong> Full refund within <strong>24 hours</strong> of enrollment. After 24 hours, payments are non-refundable and future installments are cancelled only upon covering the dynamic pro-rated service charge and 10% fee.
                   </p>
                   <p>
-                    • <strong>Third-Party Financing (4.1):</strong> Pre-start & rescission cancellation permitted risk-free within 4 business days of signing loan agreement or up until first day of class (whichever is longer), or within 5 business days of enrollment confirmation.
+                    • <strong>Third-Party Financing (4.1):</strong> Pre-start &amp; rescission cancellation permitted risk-free within 4 business days of signing loan agreement or up until first day of class (whichever is longer), or within 5 business days of enrollment confirmation.
                   </p>
                   <p>
-                    • <strong>Financing Refund Remittance (4.2 & 4.3):</strong> For cancellations after 5 business days (up to 90 days), any approved refund is remitted directly by Madyan Holdings to the Finance Partner (not to the student) within 7–10 business days to reduce or cancel loan balance. No refund or loan adjustment from Madyan Holdings after 90 days.
+                    • <strong>Financing Refund Remittance (4.2 &amp; 4.3):</strong> For cancellations after 5 business days (up to 90 days), any approved refund is remitted directly by Madyan Holdings to the Finance Partner (not to the student) within 7–10 business days to reduce or cancel loan balance. No refund or loan adjustment from Madyan Holdings after 90 days.
                   </p>
                 </div>
               </div>
 
               {errorMessage && (
-                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                <div className="p-3.5 rounded-[var(--radius-input)] bg-paper-2 border border-error text-xs sm:text-sm text-error flex items-start gap-2" role="alert">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{errorMessage}</span>
                 </div>
               )}
 
-              {/* Honeypot field */}
               <input
                 type="text"
                 name="website_hp"
@@ -217,56 +206,60 @@ export const CancellationFormPage: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                    Student Full Legal Name *
+                  <label htmlFor="can-name" className="block text-xs font-medium text-ink-2 mb-1.5">
+                    Student full legal name (required)
                   </label>
                   <input
+                    id="can-name"
                     type="text"
                     required
                     value={formData.full_name}
                     onChange={e => setFormData({ ...formData, full_name: e.target.value })}
-                    placeholder="e.g. Alex Morgan"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#4F7CFF] focus:border-transparent transition-all"
+                    placeholder="Alex Morgan"
+                    className="field-input"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                    Registered Email Address *
+                  <label htmlFor="can-email" className="block text-xs font-medium text-ink-2 mb-1.5">
+                    Registered email address (required)
                   </label>
                   <input
+                    id="can-email"
                     type="email"
                     required
                     value={formData.email}
                     onChange={e => setFormData({ ...formData, email: e.target.value })}
                     placeholder="alex@example.com"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#4F7CFF] focus:border-transparent transition-all"
+                    className="field-input"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                    Phone Number
+                  <label htmlFor="can-phone" className="block text-xs font-medium text-ink-2 mb-1.5">
+                    Phone number
                   </label>
                   <input
+                    id="can-phone"
                     type="tel"
                     value={formData.phone}
                     onChange={e => setFormData({ ...formData, phone: e.target.value })}
                     placeholder="+1 (555) 000-0000"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#4F7CFF] focus:border-transparent transition-all"
+                    className="field-input"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                    Program Enrolled In *
+                  <label htmlFor="can-program" className="block text-xs font-medium text-ink-2 mb-1.5">
+                    Program enrolled in (required)
                   </label>
                   <select
+                    id="can-program"
                     value={formData.program_name}
                     onChange={e => setFormData({ ...formData, program_name: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4F7CFF] focus:border-transparent transition-all"
+                    className="field-input"
                   >
                     {programs.map(p => (
                       <option key={p} value={p}>{p}</option>
@@ -275,56 +268,58 @@ export const CancellationFormPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                    Best Time to Connect
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. 12-2pm, Morning, Weekday afternoons"
-                    value={formData.best_time_to_connect}
-                    onChange={e => setFormData({ ...formData, best_time_to_connect: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#4F7CFF] focus:border-transparent transition-all"
-                  />
-                </div>
+              <div>
+                <label htmlFor="can-time" className="block text-xs font-medium text-ink-2 mb-1.5">
+                  Best time to connect
+                </label>
+                <input
+                  id="can-time"
+                  type="text"
+                  placeholder="12–2pm EST, morning, weekday afternoons"
+                  value={formData.best_time_to_connect}
+                  onChange={e => setFormData({ ...formData, best_time_to_connect: e.target.value })}
+                  className="field-input"
+                />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                    Cohort / Batch ID or Start Month
+                  <label htmlFor="can-cohort" className="block text-xs font-medium text-ink-2 mb-1.5">
+                    Cohort / batch ID or start month
                   </label>
                   <input
+                    id="can-cohort"
                     type="text"
                     value={formData.cohort}
                     onChange={e => setFormData({ ...formData, cohort: e.target.value })}
-                    placeholder="e.g. Cohort 2026-B / October 2026"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#4F7CFF] focus:border-transparent transition-all"
+                    placeholder="Cohort 2026-B / October 2026"
+                    className="field-input"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                    Enrollment Date
+                  <label htmlFor="can-date" className="block text-xs font-medium text-ink-2 mb-1.5">
+                    Enrollment date
                   </label>
                   <input
+                    id="can-date"
                     type="date"
                     value={formData.enrollment_date}
                     onChange={e => setFormData({ ...formData, enrollment_date: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#4F7CFF] focus:border-transparent transition-all"
+                    className="field-input"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                  Payment Method Selected at Enrollment *
+                <label htmlFor="can-payment" className="block text-xs font-medium text-ink-2 mb-1.5">
+                  Payment method selected at enrollment (required)
                 </label>
                 <select
+                  id="can-payment"
                   value={formData.payment_method}
                   onChange={e => setFormData({ ...formData, payment_method: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4F7CFF] focus:border-transparent transition-all"
+                  className="field-input"
                 >
                   <option value="Cash Payment / Full Card Payment">Cash Payment / Full Card Payment</option>
                   <option value="In-House Installment Payment Plan">In-House Installment Payment Plan</option>
@@ -334,13 +329,14 @@ export const CancellationFormPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                  Primary Reason for Cancellation *
+                <label htmlFor="can-reason" className="block text-xs font-medium text-ink-2 mb-1.5">
+                  Primary reason for cancellation (required)
                 </label>
                 <select
+                  id="can-reason"
                   value={formData.cancellation_reason}
                   onChange={e => setFormData({ ...formData, cancellation_reason: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4F7CFF] focus:border-transparent transition-all"
+                  className="field-input"
                 >
                   {reasons.map(r => (
                     <option key={r} value={r}>{r}</option>
@@ -349,15 +345,16 @@ export const CancellationFormPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                  Additional Context or Feedback
+                <label htmlFor="can-details" className="block text-xs font-medium text-ink-2 mb-1.5">
+                  Additional context or feedback
                 </label>
                 <textarea
+                  id="can-details"
                   rows={3}
                   value={formData.reason_details}
                   onChange={e => setFormData({ ...formData, reason_details: e.target.value })}
-                  placeholder="Please provide any relevant details or context regarding your withdrawal request..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#4F7CFF] focus:border-transparent transition-all"
+                  placeholder="Provide any relevant details or context regarding your withdrawal request..."
+                  className="field-input min-h-[6rem] resize-y"
                 />
               </div>
 
@@ -367,10 +364,10 @@ export const CancellationFormPage: React.FC = () => {
                     type="checkbox"
                     checked={formData.policy_acknowledgment}
                     onChange={e => setFormData({ ...formData, policy_acknowledgment: e.target.checked })}
-                    className="mt-1 w-4 h-4 text-[#4F7CFF] rounded border-gray-300 focus:ring-[#4F7CFF]"
+                    className="mt-1 w-4 h-4 rounded-[var(--radius-input)] accent-accent-2"
                   />
-                  <span className="text-xs text-gray-600 leading-relaxed">
-                    I confirm that I am requesting formal cancellation of my program enrollment. I have read and agree to the terms set forth in the <Link to="/refunds" target="_blank" className="text-[#4F7CFF] underline font-semibold">Astra Pathways Refund and Cancellation Policy</Link>, including the applicable full-refund window, the dynamic pro-rated cancellation formula (Total Tuition ÷ Program Duration in Months, with weekly fractional pro-ration), and Third-Party Finance rules (Section 4.1 & 4.2).
+                  <span className="text-xs text-ink-2 leading-relaxed">
+                    I confirm that I am requesting formal cancellation of my program enrollment. I have read and agree to the terms set forth in the <Link to="/refunds" target="_blank" className="text-accent-2 underline font-medium">Astra Pathways Refund and Cancellation Policy</Link>, including the applicable full-refund window, the dynamic pro-rated cancellation formula (Total Tuition ÷ Program Duration in Months, with weekly fractional pro-ration), and Third-Party Finance rules (Section 4.1 &amp; 4.2).
                   </span>
                 </label>
               </div>
@@ -378,20 +375,20 @@ export const CancellationFormPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-700 text-white font-bold text-sm shadow-lg shadow-red-500/20 hover:opacity-95 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                aria-busy={loading}
+                className="btn-ink w-full justify-center whitespace-nowrap"
               >
                 {loading ? (
-                  <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span>Sending…</span>
                 ) : (
                   <>
-                    <Send className="w-4 h-4" /> Submit Cancellation Request
+                    <Send className="w-4 h-4" aria-hidden="true" />
+                    <span>Submit request</span>
                   </>
                 )}
               </button>
-
             </form>
           )}
-
         </div>
       </div>
     </div>

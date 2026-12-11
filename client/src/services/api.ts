@@ -61,6 +61,7 @@ export const api = {
   },
   getCategories: () => request<any>('/programs/meta/categories'),
   getProgram: (id: string) => request<any>(`/programs/${id}`),
+  getProgramSyllabusUrl: (id: string) => `${API_BASE}/programs/${encodeURIComponent(id)}/syllabus`,
   createProgram: (data: any) => request<any>('/programs', { method: 'POST', body: JSON.stringify(data) }),
   updateProgram: (id: string, data: any) => request<any>(`/programs/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteProgram: (id: string) => request<any>(`/programs/${id}`, { method: 'DELETE' }),

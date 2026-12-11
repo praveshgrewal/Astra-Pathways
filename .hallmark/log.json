@@ -1,0 +1,35 @@
+[
+ {
+  "date": "2026-12-08",
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
+  "theme": "coral",
+  "genre": "modern-minimal",
+  "dealt": "1/3, seed practical-technical-training-academy-dce0·014cfb36·2026-12-08·r0",
+  "draw": "fe1d0d",
+  "shape": "Split Studio",
+  "hero": "Settled",
+  "nav": "slab",
+  "footer": "colophon block",
+  "posture": "restrained",
+  "axes": "light/grotesk-sans/warm",
+  "imagery": "product ledger in hero, leadership portraits in data-slot",
+  "entry": "desk-surface letterpress fade-up",
+  "fingerprint": "coral-cotton-ledger",
+  "sections": "hero+trust+parent+tracks+catalog+foundations+journey+standard+projects+support+blog+faq+cta",
+  "signature": "cotton dual-track curriculum ledger on the warm felt desk",
+  "prompt": "redesign Astra Pathways full site with Coral theme",
+  "kept": {
+   "links": "54/54",
+   "fields": "1/1",
+   "handlers": "184/184"
+  },
+  "sloplint": {
+   "before": "1236 FAIL, 11 REFLEX, 132 WARN",
+   "after": "0 FAIL, 0 REFLEX, 23 WARN, 18 NOTE across 45 files",
+   "render": "not run (puppeteer-core not installed)"
+  },
+  "finish_review": "passed after fixes"
+ }
+]

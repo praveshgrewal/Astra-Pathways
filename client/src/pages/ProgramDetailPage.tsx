@@ -1,12 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { 
-  Sparkles, CheckCircle2, ChevronDown, ChevronUp, ArrowLeft, ArrowRight,
-  Download, MessageSquare, Terminal, Users, Target, Shield, Layers, Code,
-  Laptop, Compass, BookOpen, AlertCircle
+import {
+  CheckCircle2, ChevronDown, ChevronUp, ArrowLeft,
+  Download, MessageSquare, Terminal, Users, Target, Shield, Layers,
+  Laptop, AlertCircle
 } from 'lucide-react';
 import { api } from '../services/api';
 import { Program } from '../types';
+import { EnquiryModal } from '../components/common/EnquiryModal';
 
 interface ProgramDetailPageProps {
   onOpenAdvisorModal: (programTitle?: string) => void;
@@ -17,19 +18,24 @@ export const ProgramDetailPage: React.FC<ProgramDetailPageProps> = ({ onOpenAdvi
   const [program, setProgram] = useState<Program | null>(null);
   const [relatedPrograms, setRelatedPrograms] = useState<Program[]>([]);
   const [openModuleIndex, setOpenModuleIndex] = useState<number | null>(0);
+  const [downloading, setDownloading] = useState(false);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
+  const [syllabusModalOpen, setSyllabusModalOpen] = useState(false);
+  const [syllabusUnlocked, setSyllabusUnlocked] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!id) return;
+    setSyllabusModalOpen(false);
+    setSyllabusUnlocked(false);
+    setDownloadSuccess(false);
     setLoading(true);
     api.getProgram(id)
-      .then(res => {
+      .then((res) => {
         if (res.success && res.program) {
           setProgram(res.program);
-          // Fetch related
           api.getPrograms({ category: res.program.category })
-            .then(relRes => {
+            .then((relRes) => {
               if (relRes.success) {
                 setRelatedPrograms(relRes.programs.filter((p: Program) => p.id !== res.program.id).slice(0, 2));
               }
@@ -37,13 +43,43 @@ export const ProgramDetailPage: React.FC<ProgramDetailPageProps> = ({ onOpenAdvi
             .catch(() => {});
         }
       })
-      .catch(err => console.error(err))
+      .catch((err) => console.error(err))
       .finally(() => setLoading(false));
   }, [id]);
 
-  const handleDownloadCurriculum = () => {
-    if (!program) return;
-    // Generate syllabus summary text file and trigger download
+  const performSyllabusDownload = useCallback(async () => {
+    if (!program || downloading) return;
+    setDownloading(true);
+
+    try {
+      const response = await fetch(api.getProgramSyllabusUrl(program.id));
+      const contentType = response.headers.get('content-type') || '';
+
+      if (response.ok && contentType.includes('application/pdf')) {
+        const blob = await response.blob();
+        const disposition = response.headers.get('content-disposition') || '';
+        const match = disposition.match(/filename="?([^"]+)"?/i);
+        const filename = match?.[1] || `${program.id}-curriculum.pdf`;
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+
+        setDownloadSuccess(true);
+        setTimeout(() => setDownloadSuccess(false), 4000);
+        return;
+      }
+    } catch (err) {
+      console.error('Failed to download curriculum PDF, falling back to outline:', err);
+    } finally {
+      setDownloading(false);
+    }
+
     const syllabusText = `ASTRA PATHWAYS — OFFICIAL CURRICULUM OVERVIEW
 Program: ${program.title}
 Category: ${program.category}
@@ -68,10 +104,10 @@ PROGRAM DELIVERY TRACKS:
 - Career Transition Services: Resume & cover letter writing, LinkedIn & GitHub profile optimization, mock interview drills & screening tests, profile marketing support.
 
 PREREQUISITES:
-${program.prerequisites.map(p => `• ${p}`).join('\n')}
+${program.prerequisites.map((p) => `• ${p}`).join('\n')}
 
 LEARNING OBJECTIVES:
-${program.learning_objectives.map(o => `• ${o}`).join('\n')}
+${program.learning_objectives.map((o) => `• ${o}`).join('\n')}
 
 SKILLS COVERED:
 ${program.skills_covered.join(', ')}
@@ -80,10 +116,10 @@ TOOLS & TECHNOLOGIES:
 ${program.tools_technologies.join(', ')}
 
 CURRICULUM MODULES:
-${program.curriculum_modules.map((m, i) => `Module ${i + 1}: ${m.title}\n${m.description}\nTopics:\n${m.topics.map(t => `  - ${t}`).join('\n')}`).join('\n\n')}
+${program.curriculum_modules.map((m, i) => `Module ${i + 1}: ${m.title}\n${m.description}\nTopics:\n${m.topics.map((t) => `  - ${t}`).join('\n')}`).join('\n\n')}
 
 SAMPLE PRACTICAL PROJECTS:
-${program.sample_projects.map(p => `• ${p.title} (${p.tags.join(', ')}):\n  ${p.description}`).join('\n')}
+${program.sample_projects.map((p) => `• ${p.title} (${p.tags.join(', ')}):\n  ${p.description}`).join('\n')}
 
 PEDAGOGY & METHODOLOGY:
 ${program.learning_methodology}
@@ -107,14 +143,32 @@ Availability: Monday to Sunday (7 days a week), 9am to 9pm EST.`;
     URL.revokeObjectURL(url);
     setDownloadSuccess(true);
     setTimeout(() => setDownloadSuccess(false), 4000);
+  }, [program, downloading]);
+
+  const handleDownloadCurriculum = () => {
+    if (!program) return;
+    if (syllabusUnlocked) {
+      void performSyllabusDownload();
+      return;
+    }
+    setSyllabusModalOpen(true);
   };
+
+  const handleSyllabusFormSubmitted = useCallback(async () => {
+    setSyllabusUnlocked(true);
+    await performSyllabusDownload();
+  }, [performSyllabusDownload]);
+
+  const handleCloseSyllabusModal = useCallback(() => {
+    setSyllabusModalOpen(false);
+  }, []);
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F5F7FC] py-24 flex items-center justify-center">
+      <div className="min-h-screen bg-paper py-24 flex items-center justify-center">
         <div className="text-center space-y-4">
-          <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-sm font-semibold text-gray-600">Loading program curriculum details...</p>
+          <div className="w-9 h-9 border-2 border-accent-2 border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-sm font-medium text-muted">Loading program curriculum details…</p>
         </div>
       </div>
     );
@@ -122,193 +176,186 @@ Availability: Monday to Sunday (7 days a week), 9am to 9pm EST.`;
 
   if (!program) {
     return (
-      <div className="min-h-screen bg-[#F5F7FC] py-24 flex items-center justify-center">
-        <div className="text-center bg-white p-8 rounded-3xl border border-gray-200 max-w-md mx-auto shadow-sm">
-          <AlertCircle className="w-12 h-12 text-red-400 mx-auto mb-3" />
-          <h2 className="text-xl font-bold text-[#0B1020]">Program Not Found</h2>
-          <p className="text-sm text-gray-600 mt-2 mb-6">The requested curriculum pathway does not exist or has been updated.</p>
-          <Link
-            to="/programs"
-            className="px-6 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors inline-flex items-center gap-2"
-          >
-            <ArrowLeft className="w-4 h-4" /> Return to Programs
+      <div className="min-h-screen bg-paper py-24 flex items-center justify-center px-4">
+        <div className="text-center stock-surface p-8 max-w-md mx-auto">
+          <AlertCircle className="w-10 h-10 text-error mx-auto mb-3" aria-hidden="true" />
+          <h2 className="text-xl font-medium text-ink">Program not found</h2>
+          <p className="text-base text-ink-2 mt-2 mb-6">The requested curriculum pathway does not exist or has been updated.</p>
+          <Link to="/programs" className="btn-ink">
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <span>Return to programs</span>
           </Link>
         </div>
       </div>
     );
   }
 
+  const isCurrentSkillToScale =
+    program.level.toLowerCase().includes('skill-to-scale') || program.id.includes('skill-to-scale');
+  const siblingProgram = relatedPrograms[0];
+
   return (
-    <div className="min-h-screen bg-[#F5F7FC] text-[#0B1020] pb-24">
-      
-      {/* Program Header Hero */}
-      <section className="bg-gradient-to-b from-blue-50/70 via-indigo-50/30 to-[#F5F7FC] text-slate-900 py-16 sm:py-20 relative overflow-hidden border-b border-slate-200/80">
-        <div className="absolute top-0 right-0 w-[500px] h-[350px] bg-blue-500/10 rounded-full blur-[120px] pointer-events-none" />
-        
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          
+    <div className="min-h-screen bg-paper text-ink pb-24">
+      {/* Program Header Banner */}
+      <section className="desk-surface border-b border-rule py-14 sm:py-20">
+        <div className="container-shell space-y-6">
           <Link
             to="/programs"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-blue-600 transition-colors mb-6"
+            className="inline-flex items-center gap-2 text-sm font-medium text-muted hover:text-ink transition-colors link-draw"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to all programs
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <span>Back to all programs</span>
           </Link>
 
-          <div className="flex flex-wrap items-center gap-2.5 mb-4">
-            <span className="text-xs font-bold text-blue-700 bg-blue-100/90 px-3 py-1 rounded-full border border-blue-200">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium text-ink bg-cotton px-3 py-1 rounded-[var(--radius-input)] border border-rule">
               {program.category}
             </span>
-            <span className="text-xs font-medium text-slate-700 bg-white px-3 py-1 rounded-full border border-slate-200 shadow-xs">
+            <span className="text-xs font-medium text-ink-2 bg-paper-2 px-3 py-1 rounded-[var(--radius-input)] border border-rule">
               Level: {program.level}
             </span>
-            <span className="text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+            <span className="text-xs font-medium text-success bg-cotton px-3 py-1 rounded-[var(--radius-input)] border border-rule">
               {program.learning_format}
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 max-w-4xl leading-tight mb-6">
-            {program.title}
-          </h1>
+          <h1 className="text-ink">{program.title}</h1>
 
-          <p className="text-base sm:text-lg text-slate-600 max-w-3xl leading-relaxed mb-8">
+          <p className="lead text-ink-2 max-w-3xl">
             {program.full_overview}
           </p>
 
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3.5 pt-2">
             <button
+              type="button"
               onClick={() => onOpenAdvisorModal(program.title)}
-              className="px-8 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-sm hover:opacity-95 shadow-lg shadow-blue-500/25 transition-all flex items-center gap-2"
+              className="btn-ink whitespace-nowrap"
             >
-              <MessageSquare className="w-4 h-4" /> Enquire About This Program
+              <MessageSquare className="w-4 h-4" aria-hidden="true" />
+              <span>Enquire now</span>
             </button>
 
             <button
+              type="button"
               onClick={handleDownloadCurriculum}
-              className="px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm border border-slate-300 transition-all flex items-center gap-2 shadow-xs"
+              disabled={downloading}
+              aria-busy={downloading}
+              className="btn-card whitespace-nowrap"
             >
-              <Download className="w-4 h-4 text-blue-600" />
-              {downloadSuccess ? 'Curriculum Downloaded!' : 'Download Syllabus Outline'}
+              <Download className="w-4 h-4 text-accent-2" aria-hidden="true" />
+              <span>{downloading ? 'Downloading…' : downloadSuccess ? 'Downloaded' : 'Download syllabus'}</span>
             </button>
           </div>
-
         </div>
       </section>
 
-      {/* Program Details Layout */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-          
-          {/* Main 2-Column Content */}
-          <div className="lg:col-span-2 space-y-12">
-            
+      <div className="container-shell pt-14">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          {/* Main 8-Column Content */}
+          <div className="lg:col-span-8 space-y-12">
             {/* Who It's For & Prerequisites */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              
-              <div className="bg-white p-6 rounded-2xl border border-gray-200/80 shadow-sm">
+              <div className="stock-surface p-6">
                 <div className="flex items-center gap-2.5 mb-4">
-                  <div className="w-8 h-8 rounded-lg bg-[#4F7CFF]/10 text-[#4F7CFF] flex items-center justify-center">
-                    <Users className="w-4 h-4" />
-                  </div>
-                  <h3 className="text-base font-bold text-[#0B1020]">Who This Is For</h3>
+                  <Users className="w-4 h-4 text-accent-2 shrink-0" aria-hidden="true" />
+                  <h2 className="text-lg font-medium text-ink">Who this is for</h2>
                 </div>
-                <ul className="space-y-2 text-xs sm:text-sm text-gray-600">
+                <ul className="space-y-2.5 text-base text-ink-2 list-none p-0 m-0">
                   {program.who_is_it_for.map((item, idx) => (
-                    <li key={idx} className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#4F7CFF] shrink-0 mt-0.5" />
+                    <li key={idx} className="flex items-start gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-accent-2 shrink-0 mt-1" aria-hidden="true" />
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="bg-white p-6 rounded-2xl border border-gray-200/80 shadow-sm">
+              <div className="stock-surface p-6">
                 <div className="flex items-center gap-2.5 mb-4">
-                  <div className="w-8 h-8 rounded-lg bg-[#8B5CF6]/10 text-[#8B5CF6] flex items-center justify-center">
-                    <Layers className="w-4 h-4" />
-                  </div>
-                  <h3 className="text-base font-bold text-[#0B1020]">Prerequisites</h3>
+                  <Layers className="w-4 h-4 text-accent-2 shrink-0" aria-hidden="true" />
+                  <h2 className="text-lg font-medium text-ink">Prerequisites</h2>
                 </div>
-                <ul className="space-y-2 text-xs sm:text-sm text-gray-600">
+                <ul className="space-y-2.5 text-base text-ink-2 list-none p-0 m-0">
                   {program.prerequisites.map((item, idx) => (
-                    <li key={idx} className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#8B5CF6] shrink-0 mt-0.5" />
+                    <li key={idx} className="flex items-start gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-accent-2 shrink-0 mt-1" aria-hidden="true" />
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
               </div>
-
             </div>
 
-            {/* Learning Objectives */}
-            <div className="bg-white p-7 rounded-2xl border border-gray-200/80 shadow-sm">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
-                  <Target className="w-5 h-5" />
-                </div>
+            {/* Learning Objectives (Flattened single layer) */}
+            <div className="pt-8 border-t border-rule space-y-5">
+              <div className="flex items-center gap-3">
+                <Target className="w-5 h-5 text-accent-2 shrink-0" aria-hidden="true" />
                 <div>
-                  <h2 className="text-xl font-bold text-[#0B1020]">Key Learning Objectives</h2>
-                  <p className="text-xs text-gray-500">Measurable technical capabilities developed through the track.</p>
+                  <h2 className="text-2xl font-medium text-ink">Key learning objectives</h2>
+                  <p className="text-sm text-muted mt-0.5">Measurable technical capabilities developed through the track.</p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-3.5">
+              <div className="grid grid-cols-1 gap-3">
                 {program.learning_objectives.map((obj, idx) => (
-                  <div key={idx} className="flex items-start gap-3 p-3.5 rounded-xl bg-gray-50/70 border border-gray-100">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                    <span className="text-xs sm:text-sm font-medium text-gray-700">{obj}</span>
+                  <div key={idx} className="flex items-start gap-3 p-4 rounded-[var(--radius-input)] bg-cotton border border-rule">
+                    <CheckCircle2 className="w-4 h-4 text-success shrink-0 mt-1" aria-hidden="true" />
+                    <span className="text-base text-ink-2">{obj}</span>
                   </div>
                 ))}
               </div>
             </div>
 
             {/* Detailed Module Curriculum */}
-            <div className="bg-white p-7 rounded-2xl border border-gray-200/80 shadow-sm">
-              <div className="flex items-center justify-between mb-6">
+            <div className="pt-8 border-t border-rule space-y-6">
+              <div className="flex items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-xl font-bold text-[#0B1020]">Detailed Module Curriculum</h2>
-                  <p className="text-xs text-gray-500 mt-0.5">Explore each phase, lab exercises, and practical topics covered.</p>
+                  <h2 className="text-2xl font-medium text-ink">Detailed module curriculum</h2>
+                  <p className="text-sm text-muted mt-0.5">Inspect each phase, lab exercises, and practical topics covered.</p>
                 </div>
-                <span className="text-xs font-semibold text-[#4F7CFF] bg-[#4F7CFF]/10 px-3 py-1 rounded-lg">
-                  {program.curriculum_modules.length} Modules
+                <span className="num text-xs font-medium text-ink bg-cotton px-3 py-1 rounded-[var(--radius-input)] border border-rule shrink-0">
+                  {program.curriculum_modules.length} modules
                 </span>
               </div>
 
-              <div className="space-y-4">
+              <div className="divide-y divide-rule border-t border-b border-rule bg-cotton px-5 sm:px-6 rounded-[var(--radius-card)] border-x">
                 {program.curriculum_modules.map((mod, idx) => {
                   const isOpen = openModuleIndex === idx;
                   return (
-                    <div 
-                      key={idx}
-                      className="border border-gray-200 rounded-xl overflow-hidden transition-all"
-                    >
+                    <div key={idx}>
                       <button
+                        type="button"
                         onClick={() => setOpenModuleIndex(isOpen ? null : idx)}
-                        className="w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-[#0B1020] hover:text-[#4F7CFF] bg-white transition-colors"
+                        aria-expanded={isOpen}
+                        aria-controls={`module-panel-${idx}`}
+                        className="w-full text-left py-4 flex items-center justify-between gap-4 font-medium text-base text-ink hover:text-accent-2 transition-colors min-h-[48px]"
                       >
-                        <div className="flex items-center gap-3">
-                          <span className="w-7 h-7 rounded-lg bg-gray-100 text-xs font-extrabold text-gray-600 flex items-center justify-center shrink-0">
+                        <div className="flex items-start sm:items-center gap-3 min-w-0">
+                          <span className="num w-7 h-7 rounded-[var(--radius-input)] bg-paper-2 border border-rule text-xs font-medium text-ink-2 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
                             {idx + 1}
                           </span>
-                          <span>{mod.title}</span>
+                          <span className="text-left leading-snug">{mod.title}</span>
                         </div>
-                        {isOpen ? <ChevronUp className="w-4 h-4 text-[#4F7CFF]" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
+                        {isOpen ? (
+                          <ChevronUp className="w-4 h-4 text-accent-2 shrink-0" aria-hidden="true" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4 text-muted shrink-0" aria-hidden="true" />
+                        )}
                       </button>
 
                       {isOpen && (
-                        <div className="px-5 pb-5 pt-2 border-t border-gray-100 bg-gray-50/50 space-y-3">
-                          <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                        <div id={`module-panel-${idx}`} className="pb-5 pt-2 space-y-4">
+                          <p className="text-base text-ink-2 leading-relaxed">
                             {mod.description}
                           </p>
-
                           <div>
-                            <span className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-2">
-                              Core Topics & Guided Labs:
+                            <span className="block text-xs font-medium text-muted mb-2">
+                              Core topics &amp; guided labs
                             </span>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                               {mod.topics.map((t, tIdx) => (
-                                <div key={tIdx} className="flex items-center gap-2 text-xs text-gray-700 bg-white p-2 rounded-lg border border-gray-100">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-[#4F7CFF]" />
+                                <div key={tIdx} className="flex items-center gap-2 text-sm text-ink-2 bg-paper-2 p-2.5 rounded-[var(--radius-input)]">
+                                  <CheckCircle2 className="w-3.5 h-3.5 text-accent-2 shrink-0" aria-hidden="true" />
                                   <span>{t}</span>
                                 </div>
                               ))}
@@ -323,25 +370,25 @@ Availability: Monday to Sunday (7 days a week), 9am to 9pm EST.`;
             </div>
 
             {/* Practical Projects */}
-            <div className="bg-white p-7 rounded-2xl border border-gray-200/80 shadow-sm">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center">
-                  <Laptop className="w-5 h-5" />
-                </div>
+            <div className="pt-8 border-t border-rule space-y-6">
+              <div className="flex items-center gap-3">
+                <Laptop className="w-5 h-5 text-accent-2 shrink-0" aria-hidden="true" />
                 <div>
-                  <h2 className="text-xl font-bold text-[#0B1020]">Practical Milestone Projects</h2>
-                  <p className="text-xs text-gray-500">Representative portfolio deliverables created in this program.</p>
+                  <h2 className="text-2xl font-medium text-ink">Practical milestone projects</h2>
+                  <p className="text-sm text-muted mt-0.5">Representative portfolio deliverables created in this program.</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {program.sample_projects.map((proj, idx) => (
-                  <div key={idx} className="p-5 rounded-xl bg-gray-50 border border-gray-200/80">
-                    <h3 className="text-base font-bold text-[#0B1020] mb-2">{proj.title}</h3>
-                    <p className="text-xs text-gray-600 leading-relaxed mb-4">{proj.description}</p>
+                  <div key={idx} className="p-5 rounded-[var(--radius-card)] bg-cotton border border-rule flex flex-col justify-between">
+                    <div>
+                      <h3 className="text-lg font-medium text-ink mb-2">{proj.title}</h3>
+                      <p className="text-base text-ink-2 leading-relaxed mb-4">{proj.description}</p>
+                    </div>
                     <div className="flex flex-wrap gap-1.5">
                       {proj.tags.map((t, tIdx) => (
-                        <span key={tIdx} className="text-[10px] font-semibold px-2 py-0.5 rounded bg-white text-gray-700 border border-gray-200">
+                        <span key={tIdx} className="text-xs px-2.5 py-0.5 rounded-[var(--radius-input)] bg-paper-2 text-ink-2 border border-rule">
                           {t}
                         </span>
                       ))}
@@ -353,162 +400,145 @@ Availability: Monday to Sunday (7 days a week), 9am to 9pm EST.`;
 
             {/* Pedagogy, Mentorship & Assessment Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-              
-              <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-sm">
-                <Terminal className="w-6 h-6 text-[#4F7CFF] mb-3" />
-                <h3 className="text-sm font-bold text-[#0B1020] mb-1.5">Methodology</h3>
-                <p className="text-xs text-gray-600 leading-relaxed">{program.learning_methodology}</p>
+              <div className="stock-surface p-5 space-y-2">
+                <Terminal className="w-5 h-5 text-accent-2" aria-hidden="true" />
+                <h3 className="text-base font-medium text-ink">Methodology</h3>
+                <p className="text-base text-ink-2 leading-relaxed">{program.learning_methodology}</p>
               </div>
 
-              <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-sm">
-                <Users className="w-6 h-6 text-[#8B5CF6] mb-3" />
-                <h3 className="text-sm font-bold text-[#0B1020] mb-1.5">Mentorship & Support</h3>
-                <p className="text-xs text-gray-600 leading-relaxed">{program.mentorship_support}</p>
+              <div className="stock-surface p-5 space-y-2">
+                <Users className="w-5 h-5 text-accent-2" aria-hidden="true" />
+                <h3 className="text-base font-medium text-ink">Mentorship &amp; support</h3>
+                <p className="text-base text-ink-2 leading-relaxed">{program.mentorship_support}</p>
               </div>
 
-              <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-sm">
-                <CheckCircle2 className="w-6 h-6 text-emerald-500 mb-3" />
-                <h3 className="text-sm font-bold text-[#0B1020] mb-1.5">Assessment Approach</h3>
-                <p className="text-xs text-gray-600 leading-relaxed">{program.assessment_approach}</p>
+              <div className="stock-surface p-5 space-y-2">
+                <CheckCircle2 className="w-5 h-5 text-success" aria-hidden="true" />
+                <h3 className="text-base font-medium text-ink">Assessment approach</h3>
+                <p className="text-base text-ink-2 leading-relaxed">{program.assessment_approach}</p>
               </div>
-
             </div>
 
             {/* Career Support & Placement Assistance Policy */}
-            <div className="p-6 rounded-2xl bg-[#0B1020] text-gray-300 border border-white/10">
+            <div className="board-surface p-6 sm:p-8 rounded-[var(--radius-stock)]">
               <div className="flex items-start gap-4">
-                <Shield className="w-6 h-6 text-[#4F7CFF] shrink-0 mt-0.5" />
-                <div className="space-y-2">
-                  <h3 className="text-base font-bold text-white">Career Pathways & Placement Assistance</h3>
-                  <div className="flex flex-wrap gap-2 pt-1 pb-2">
+                <Shield className="w-5 h-5 text-board-type shrink-0 mt-1" aria-hidden="true" />
+                <div className="space-y-3">
+                  <h3 className="text-lg font-medium text-board-type">Career pathways &amp; placement assistance</h3>
+                  <div className="flex flex-wrap gap-2">
                     {program.career_pathways.map((path, idx) => (
-                      <span key={idx} className="text-xs font-semibold px-2.5 py-1 rounded-md bg-white/10 text-gray-200 border border-white/10">
+                      <span key={idx} className="text-xs font-medium px-2.5 py-1 rounded-[var(--radius-input)] bg-board-2 text-board-type border border-board-rule">
                         {path}
                       </span>
                     ))}
                   </div>
-                  <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  <p className="text-base text-board-muted leading-relaxed">
                     {program.placement_support_info}
                   </p>
-                  <p className="text-[11px] text-gray-400 border-t border-white/10 pt-2">
-                    *Important Disclosure: Astra Pathways provides interview coaching, resume optimization, and placement assistance support. We do not provide guaranteed employment, job guarantees, or fixed salary packages. Outcomes depend on individual capability, dedication, and hiring organization requirements.
+                  <p className="text-xs text-board-muted border-t border-board-rule pt-3">
+                    Disclosure: Astra Pathways provides interview coaching, resume optimization, and placement assistance support. We do not provide guaranteed employment, job guarantees, or fixed salary packages. Outcomes depend on individual capability, dedication, and hiring organization requirements.
                   </p>
                 </div>
               </div>
             </div>
-
           </div>
 
-          {/* Sidebar / Quick Inquiry Card */}
-          <div className="space-y-8">
-            
-            {/* Action Card */}
-            <div className="sticky top-24 bg-white p-6 rounded-2xl border border-gray-200/80 shadow-lg space-y-6">
-              
+          {/* Sidebar / Sticky Enrollment Card */}
+          <aside className="lg:col-span-4 space-y-8">
+            <div className="sticky top-[88px] stock-surface p-6 space-y-6">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-gray-400">
-                  Program Enrollment
-                </span>
-                <h3 className="text-xl font-bold text-[#0B1020] mt-1">
-                  Ready to Start?
-                </h3>
-                <p className="text-xs text-gray-600 mt-1 leading-relaxed">
+                <h3 className="text-xl font-medium text-ink">Ready to enroll?</h3>
+                <p className="text-base text-ink-2 mt-1.5 leading-relaxed">
                   Connect with our academic team to discuss syllabus details, lab schedules, and enrollment availability.
                 </p>
               </div>
 
-              <div className="space-y-3 pt-2 border-t border-gray-100">
+              <div className="space-y-2.5 pt-3 border-t border-rule">
                 <button
+                  type="button"
                   onClick={() => onOpenAdvisorModal(program.title)}
-                  className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#4F7CFF] to-[#8B5CF6] text-white font-bold text-sm hover:opacity-95 shadow-md shadow-[#4F7CFF]/25 transition-all text-center"
+                  className="btn-ink w-full justify-center"
                 >
-                  Enquire Now
+                  Enquire now
                 </button>
 
                 <button
+                  type="button"
                   onClick={handleDownloadCurriculum}
-                  className="w-full py-3 px-4 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#0B1020] font-semibold text-xs transition-colors flex items-center justify-center gap-2"
+                  disabled={downloading}
+                  aria-busy={downloading}
+                  className="btn-card w-full justify-center whitespace-nowrap"
                 >
-                  <Download className="w-3.5 h-3.5 text-[#4F7CFF]" />
-                  Download Syllabus (.txt)
+                  <Download className="w-4 h-4 text-accent-2" aria-hidden="true" />
+                  <span>{downloading ? 'Downloading…' : downloadSuccess ? 'Downloaded' : 'Download syllabus'}</span>
                 </button>
               </div>
 
-              {/* Program Track Options & Sibling Switcher */}
-              <div className="pt-4 border-t border-gray-100 space-y-2.5">
-                <span className="block text-xs font-bold text-gray-500 uppercase tracking-wider">
-                  Two Programs in This Course:
+              {/* Sibling Track Switcher */}
+              <div className="pt-4 border-t border-rule space-y-2.5">
+                <span className="block text-xs font-medium text-muted">
+                  Two programs in this course
                 </span>
 
-                {(() => {
-                  const isCurrentSkillToScale =
-                    program.level.toLowerCase().includes('skill-to-scale') || program.id.includes('skill-to-scale');
-                  const siblingProgram = relatedPrograms[0];
+                {!isCurrentSkillToScale ? (
+                  <div className="pl-3.5 border-l-2 border-accent py-1">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-ink">1. Learner’s Program</span>
+                      <span className="num text-xs font-medium text-accent-2">Active (6-9 mo)</span>
+                    </div>
+                    <p className="text-sm text-ink-2 mt-1 leading-snug">
+                      Weekend live classes (Sat &amp; Sun, 1.5-2h), basic-to-advanced labs, lifetime access &amp; certification support.
+                    </p>
+                  </div>
+                ) : siblingProgram ? (
+                  <Link
+                    to={`/programs/${siblingProgram.id}`}
+                    className="block pl-3.5 border-l-2 border-rule hover:border-accent py-1 transition-colors no-underline"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-ink">1. Learner’s Program</span>
+                      <span className="num text-xs font-medium text-accent-2">Switch (6-9 mo)</span>
+                    </div>
+                    <p className="text-sm text-ink-2 mt-1 leading-snug">
+                      Compare our 6-9 month weekend foundational-to-advanced track with certification support.
+                    </p>
+                  </Link>
+                ) : null}
 
-                  return (
-                    <>
-                      {!isCurrentSkillToScale ? (
-                        <div className="p-3 rounded-xl bg-blue-50 border-2 border-blue-400">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-blue-900">1. Learner's Program</span>
-                            <span className="text-[10px] font-extrabold text-white bg-blue-600 px-2 py-0.5 rounded">Active • 6–9 Mo</span>
-                          </div>
-                          <p className="text-[11px] text-blue-800 mt-1 leading-snug">
-                            Weekend live classes (Sat & Sun, 1.5–2h), basic-to-advanced labs, lifetime access & certification support.
-                          </p>
-                        </div>
-                      ) : siblingProgram ? (
-                        <Link
-                          to={`/programs/${siblingProgram.id}`}
-                          className="block p-3 rounded-xl bg-blue-50/60 hover:bg-blue-50 border border-blue-200 transition-colors"
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-blue-900">1. Learner's Program</span>
-                            <span className="text-[10px] font-extrabold text-blue-700 bg-blue-100 px-2 py-0.5 rounded">Switch • 6–9 Mo →</span>
-                          </div>
-                          <p className="text-[11px] text-blue-800 mt-1 leading-snug">
-                            Compare our 6–9 month weekend foundational-to-advanced track with certification support.
-                          </p>
-                        </Link>
-                      ) : null}
-
-                      {isCurrentSkillToScale ? (
-                        <div className="p-3 rounded-xl bg-indigo-50 border-2 border-indigo-400">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-indigo-900">2. Skill-to-Scale Program</span>
-                            <span className="text-[10px] font-extrabold text-white bg-indigo-600 px-2 py-0.5 rounded">Active • 12–15 Mo</span>
-                          </div>
-                          <p className="text-[11px] text-indigo-800 mt-1 leading-snug">
-                            Full technical labs + career transition services: resume, LinkedIn/GitHub, mock interviews & profile marketing.
-                          </p>
-                        </div>
-                      ) : siblingProgram ? (
-                        <Link
-                          to={`/programs/${siblingProgram.id}`}
-                          className="block p-3 rounded-xl bg-indigo-50/60 hover:bg-indigo-50 border border-indigo-200 transition-colors"
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-indigo-900">2. Skill-to-Scale Program</span>
-                            <span className="text-[10px] font-extrabold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded">Switch • 12–15 Mo →</span>
-                          </div>
-                          <p className="text-[11px] text-indigo-800 mt-1 leading-snug">
-                            Upgrade to the 12–15 month career track with resume, LinkedIn/GitHub, mock interviews & profile marketing.
-                          </p>
-                        </Link>
-                      ) : null}
-                    </>
-                  );
-                })()}
+                {isCurrentSkillToScale ? (
+                  <div className="pl-3.5 border-l-2 border-accent py-1">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-ink">2. Skill-to-Scale Program</span>
+                      <span className="num text-xs font-medium text-accent-2">Active (12-15 mo)</span>
+                    </div>
+                    <p className="text-sm text-ink-2 mt-1 leading-snug">
+                      Full technical labs plus career transition services: resume, LinkedIn/GitHub, mock interviews &amp; profile marketing.
+                    </p>
+                  </div>
+                ) : siblingProgram ? (
+                  <Link
+                    to={`/programs/${siblingProgram.id}`}
+                    className="block pl-3.5 border-l-2 border-rule hover:border-accent py-1 transition-colors no-underline"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-ink">2. Skill-to-Scale Program</span>
+                      <span className="num text-xs font-medium text-accent-2">Switch (12-15 mo)</span>
+                    </div>
+                    <p className="text-sm text-ink-2 mt-1 leading-snug">
+                      Upgrade to the 12-15 month career track with resume, LinkedIn/GitHub, mock interviews &amp; profile marketing.
+                    </p>
+                  </Link>
+                ) : null}
               </div>
 
               {/* Tools & Tech Covered */}
-              <div className="pt-4 border-t border-gray-100">
-                <span className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
-                  Tools & Technologies:
+              <div className="pt-4 border-t border-rule">
+                <span className="block text-xs font-medium text-muted mb-2">
+                  Tools &amp; technologies
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {program.tools_technologies.map((tool, idx) => (
-                    <span key={idx} className="text-[11px] font-medium px-2.5 py-1 rounded-md bg-gray-100 text-gray-700">
+                    <span key={idx} className="text-xs px-2.5 py-1 rounded-[var(--radius-input)] bg-paper-2 text-ink-2 border border-rule">
                       {tool}
                     </span>
                   ))}
@@ -516,59 +546,65 @@ Availability: Monday to Sunday (7 days a week), 9am to 9pm EST.`;
               </div>
 
               {/* Skills Developed */}
-              <div className="pt-4 border-t border-gray-100">
-                <span className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
-                  Skills Developed:
+              <div className="pt-4 border-t border-rule">
+                <span className="block text-xs font-medium text-muted mb-2">
+                  Skills developed
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {program.skills_covered.map((skill, idx) => (
-                    <span key={idx} className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#4F7CFF]/10 text-[#4F7CFF]">
+                    <span key={idx} className="text-xs px-2.5 py-0.5 rounded-[var(--radius-input)] bg-paper text-ink border border-rule">
                       {skill}
                     </span>
                   ))}
                 </div>
               </div>
 
-              {/* Advisor Support Help Callout */}
-              <div className="p-4 rounded-xl bg-[#F5F7FC] border border-gray-200/80 text-xs text-gray-600 space-y-1">
-                <span className="font-bold text-[#0B1020] block">Need Guidance?</span>
-                <p>Speak with an academic advisor to understand if this track aligns with your prior experience.</p>
+              <div className="pt-4 border-t border-rule text-sm text-ink-2 space-y-1">
+                <span className="font-medium text-ink block">Need guidance?</span>
+                <p>Speak with an academic advisor to confirm whether this track matches your prior experience.</p>
               </div>
-
             </div>
-
-          </div>
-
+          </aside>
         </div>
 
-        {/* Related Programs Section */}
+        {/* Related Programs */}
         {relatedPrograms.length > 0 && (
-          <div className="mt-20 pt-12 border-t border-gray-200">
-            <h2 className="text-2xl font-bold text-[#0B1020] mb-8">Related Learning Programs</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="mt-20 pt-12 border-t border-rule">
+            <h2 className="text-2xl font-medium text-ink mb-8">Related learning programs</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {relatedPrograms.map((rel) => (
-                <div key={rel.id} className="bg-white p-6 rounded-2xl border border-gray-200 flex flex-col justify-between shadow-sm">
+                <div key={rel.id} className="stock-surface p-6 flex flex-col justify-between">
                   <div>
-                    <span className="text-[11px] font-bold text-[#4F7CFF] bg-[#4F7CFF]/10 px-2 py-0.5 rounded">
+                    <span className="text-xs font-medium text-accent-2">
                       {rel.category}
                     </span>
-                    <h3 className="text-lg font-bold text-[#0B1020] mt-2 mb-2">{rel.title}</h3>
-                    <p className="text-xs text-gray-600 line-clamp-2 leading-relaxed mb-4">{rel.short_description}</p>
+                    <h3 className="text-lg font-medium text-ink mt-1.5 mb-2">{rel.title}</h3>
+                    <p className="text-base text-ink-2 line-clamp-2 leading-relaxed mb-4">{rel.short_description}</p>
                   </div>
                   <Link
                     to={`/programs/${rel.id}`}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4F7CFF] hover:text-[#8B5CF6]"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-accent-2 link-draw self-start"
                   >
-                    Explore Program <ArrowRight className="w-3.5 h-3.5" />
+                    <span>Explore program</span>
                   </Link>
                 </div>
               ))}
             </div>
           </div>
         )}
-
       </div>
 
+      {/* Contact Form Gate Before Syllabus Download */}
+      <EnquiryModal
+        isOpen={syllabusModalOpen}
+        onClose={handleCloseSyllabusModal}
+        initialProgram={program.title}
+        source="Program Syllabus Download Form"
+        mode="syllabus"
+        onSubmitted={handleSyllabusFormSubmitted}
+        onDownloadSyllabus={performSyllabusDownload}
+        downloadingSyllabus={downloading}
+      />
     </div>
   );
 };

@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  Mail, Download, Search, Filter, ArrowLeft, Trash2, 
-  Edit3, CheckCircle2, Clock, Phone, MessageSquare, Shield 
-} from 'lucide-react';
+import { Download, Search, ArrowLeft, Trash2, Edit3 } from 'lucide-react';
 import { api } from '../../services/api';
 import { Lead } from '../../types';
 
@@ -39,6 +36,15 @@ export const AdminLeads: React.FC = () => {
   useEffect(() => {
     fetchLeads();
   }, [statusFilter]);
+
+  useEffect(() => {
+    if (!selectedLead) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedLead(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedLead]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,19 +93,18 @@ export const AdminLeads: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F7FC] text-[#0B1020] pb-24 font-sans">
-      
-      {/* Header */}
-      <section className="bg-[#0B1020] text-white py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="min-h-screen bg-paper text-ink pb-24">
+      <section className="board-surface py-12">
+        <div className="container-shell flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <Link to="/admin/dashboard" className="text-xs text-gray-400 hover:text-white flex items-center gap-1.5 mb-2">
-              <ArrowLeft className="w-3.5 h-3.5" /> Back to Dashboard
+            <Link to="/admin/dashboard" className="text-xs text-board-muted hover:text-board-type flex items-center gap-1.5 mb-2 no-underline">
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Back to dashboard</span>
             </Link>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
-              Lead & Enquiry Management
+            <h1 className="text-2xl sm:text-3xl font-semibold text-board-type">
+              Lead &amp; enquiry management
             </h1>
-            <p className="text-xs text-gray-400 mt-1">
+            <p className="text-sm text-board-muted mt-1">
               Track prospective student requests, update contact statuses, and export records.
             </p>
           </div>
@@ -109,29 +114,27 @@ export const AdminLeads: React.FC = () => {
             target="_blank"
             rel="noreferrer"
             download="astra_pathways_leads.csv"
-            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#4F7CFF] to-[#8B5CF6] text-white font-bold text-xs hover:opacity-95 shadow-md shadow-[#4F7CFF]/20 flex items-center gap-2 self-start md:self-auto"
+            className="btn-card btn-card-sm self-start md:self-auto"
           >
-            <Download className="w-4 h-4" /> Export Leads to CSV
+            <Download className="w-4 h-4 text-accent-2" aria-hidden="true" />
+            <span>Export leads to CSV</span>
           </a>
         </div>
       </section>
 
-      {/* Main Table Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-6">
-        
+      <div className="container-shell pt-8 space-y-6">
         {/* Search & Filter Bar */}
-        <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-          
-          {/* Status Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-2 md:pb-0 scrollbar-none">
+        <div className="bg-cotton p-4 sm:p-5 rounded-[var(--radius-card)] border border-rule flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-1.5">
             {statuses.map((st) => (
               <button
                 key={st}
+                type="button"
                 onClick={() => setStatusFilter(st)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
+                className={`min-h-[36px] px-3 py-1.5 rounded-[var(--radius-input)] text-xs font-medium whitespace-nowrap transition-colors num ${
                   statusFilter === st
-                    ? 'bg-[#0B1020] text-white shadow-sm'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    ? 'bg-accent text-accent-ink'
+                    : 'bg-paper-2 text-ink-2 hover:bg-paper-3'
                 }`}
               >
                 {st} {counts[st] !== undefined && `(${counts[st]})`}
@@ -139,83 +142,70 @@ export const AdminLeads: React.FC = () => {
             ))}
           </div>
 
-          {/* Search Box */}
           <form onSubmit={handleSearchSubmit} className="flex gap-2 shrink-0">
             <div className="relative">
-              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
               <input
                 type="text"
+                aria-label="Search leads"
                 placeholder="Search name, email, phone..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9 pr-3 py-1.5 rounded-xl border border-gray-200 text-xs focus:outline-none focus:border-[#4F7CFF] w-64"
+                className="min-h-[38px] pl-9 pr-3 py-1.5 rounded-[var(--radius-input)] border border-muted bg-paper text-xs text-ink w-56 sm:w-64"
               />
             </div>
-            <button
-              type="submit"
-              className="px-4 py-1.5 rounded-xl bg-[#0B1020] text-white text-xs font-semibold hover:bg-gray-800"
-            >
+            <button type="submit" className="btn-ink btn-ink-sm">
               Search
             </button>
           </form>
-
         </div>
 
         {/* Leads Table */}
-        <div className="bg-white rounded-3xl border border-gray-200/80 shadow-sm overflow-hidden">
+        <div className="stock-surface overflow-hidden">
           {loading ? (
-            <div className="p-12 text-center text-xs text-gray-400">Loading leads...</div>
+            <div className="p-12 text-center text-xs text-muted">Loading leads…</div>
           ) : leads.length === 0 ? (
-            <div className="p-16 text-center text-xs text-gray-500">
+            <div className="p-16 text-center text-xs text-muted">
               No enquiry records found matching current criteria.
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-gray-50 text-gray-500 font-bold uppercase tracking-wider border-b border-gray-200">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead className="bg-paper-2 text-muted font-medium border-b border-rule">
                   <tr>
-                    <th className="py-4 px-6">Name & Contact</th>
-                    <th className="py-4 px-6">Program of Interest</th>
-                    <th className="py-4 px-6">Experience Level</th>
-                    <th className="py-4 px-6">Status</th>
-                    <th className="py-4 px-6">Date Received</th>
-                    <th className="py-4 px-6 text-right">Actions</th>
+                    <th className="py-3.5 px-5">Name &amp; contact</th>
+                    <th className="py-3.5 px-5">Program of interest</th>
+                    <th className="py-3.5 px-5">Experience level</th>
+                    <th className="py-3.5 px-5">Status</th>
+                    <th className="py-3.5 px-5">Date received</th>
+                    <th className="py-3.5 px-5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-rule">
                   {leads.map((lead) => (
-                    <tr key={lead.id} className="hover:bg-gray-50/70 transition-colors">
-                      <td className="py-4 px-6">
-                        <div className="font-bold text-[#0B1020] text-sm">{lead.name}</div>
-                        <div className="text-gray-500 flex items-center gap-2 mt-0.5">
+                    <tr key={lead.id} className="hover:bg-paper/70 transition-colors">
+                      <td className="py-3.5 px-5">
+                        <div className="font-semibold text-ink text-sm">{lead.name}</div>
+                        <div className="text-muted mt-0.5">
                           <span>{lead.email}</span>
-                          {lead.phone && <span>· {lead.phone}</span>}
+                          {lead.phone && <span className="ml-2 num">{lead.phone}</span>}
                         </div>
                       </td>
 
-                      <td className="py-4 px-6 font-semibold text-[#4F7CFF]">
+                      <td className="py-3.5 px-5 font-medium text-accent-2">
                         {lead.program_of_interest || 'General Inquiry'}
                       </td>
 
-                      <td className="py-4 px-6 text-gray-600">
+                      <td className="py-3.5 px-5 text-ink-2">
                         {lead.current_experience}
                       </td>
 
-                      <td className="py-4 px-6">
+                      <td className="py-3.5 px-5">
                         <select
+                          aria-label={`Status for ${lead.name}`}
                           value={lead.status}
                           onChange={(e) => handleStatusChange(lead.id, e.target.value)}
-                          className={`px-2.5 py-1 rounded-lg text-xs font-bold border focus:outline-none ${
-                            lead.status === 'New'
-                              ? 'bg-blue-50 text-blue-700 border-blue-200'
-                              : lead.status === 'Contacted'
-                              ? 'bg-amber-50 text-amber-700 border-amber-200'
-                              : lead.status === 'Follow-up'
-                              ? 'bg-purple-50 text-purple-700 border-purple-200'
-                              : lead.status === 'Qualified'
-                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                              : 'bg-gray-100 text-gray-600 border-gray-200'
-                          }`}
+                          className="min-h-[34px] px-2.5 py-1 rounded-[var(--radius-input)] text-xs font-medium border border-rule bg-paper text-ink"
                         >
                           <option value="New">New</option>
                           <option value="Contacted">Contacted</option>
@@ -225,25 +215,29 @@ export const AdminLeads: React.FC = () => {
                         </select>
                       </td>
 
-                      <td className="py-4 px-6 text-gray-400">
+                      <td className="py-3.5 px-5 text-muted num">
                         {new Date(lead.created_at).toLocaleDateString()}
                       </td>
 
-                      <td className="py-4 px-6 text-right">
-                        <div className="flex items-center justify-end gap-2">
+                      <td className="py-3.5 px-5 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
                           <button
+                            type="button"
                             onClick={() => openNotesModal(lead)}
-                            className="p-1.5 rounded-lg text-gray-500 hover:text-[#4F7CFF] hover:bg-gray-100 transition-colors"
+                            className="p-2 rounded-[var(--radius-input)] text-muted hover:text-ink hover:bg-paper-2 transition-colors"
                             title="Notes and follow-up"
+                            aria-label={`Notes for ${lead.name}`}
                           >
-                            <Edit3 className="w-4 h-4" />
+                            <Edit3 className="w-4 h-4" aria-hidden="true" />
                           </button>
                           <button
+                            type="button"
                             onClick={() => handleDelete(lead.id)}
-                            className="p-1.5 rounded-lg text-gray-500 hover:text-red-500 hover:bg-gray-100 transition-colors"
+                            className="p-2 rounded-[var(--radius-input)] text-muted hover:text-error hover:bg-paper-2 transition-colors"
                             title="Delete lead"
+                            aria-label={`Delete ${lead.name}`}
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="w-4 h-4" aria-hidden="true" />
                           </button>
                         </div>
                       </td>
@@ -254,88 +248,95 @@ export const AdminLeads: React.FC = () => {
             </div>
           )}
         </div>
-
       </div>
 
       {/* Internal Notes Modal */}
       {selectedLead && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-lg bg-white rounded-3xl p-6 sm:p-8 space-y-5 shadow-2xl text-[#0B1020]">
+        <div className="fixed inset-0 z-[400] flex items-center justify-center p-3 sm:p-6 bg-ink/70" onClick={() => setSelectedLead(null)}>
+          <div
+            className="w-full max-w-lg stock-surface p-5 sm:p-8 space-y-5 max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="lead-modal-title"
+          >
             <div>
-              <span className="text-xs font-bold text-[#4F7CFF] uppercase tracking-wider block mb-1">
-                Advisory Internal Log
+              <span className="text-xs font-medium text-accent-2 block mb-1">
+                Advisory internal log
               </span>
-              <h3 className="text-xl font-bold text-[#0B1020]">{selectedLead.name}</h3>
-              <p className="text-xs text-gray-500">{selectedLead.email} · {selectedLead.program_of_interest}</p>
+              <h3 id="lead-modal-title" className="text-xl font-semibold text-ink">{selectedLead.name}</h3>
+              <p className="text-xs text-muted">{selectedLead.email} · {selectedLead.program_of_interest}</p>
             </div>
 
             {selectedLead.message && (
-              <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 text-xs text-gray-700 italic">
-                <span className="font-bold text-gray-500 not-italic block mb-1">Student's Initial Message:</span>
-                "{selectedLead.message}"
+              <div className="p-3.5 rounded-[var(--radius-input)] bg-paper-2 border border-rule text-xs text-ink-2">
+                <span className="font-semibold text-ink block mb-1">Student’s initial message</span>
+                “{selectedLead.message}”
               </div>
             )}
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Assigned Advisor
+                <label htmlFor="lead-advisor" className="block text-xs font-medium text-ink-2 mb-1">
+                  Assigned advisor
                 </label>
                 <input
+                  id="lead-advisor"
                   type="text"
-                  placeholder="e.g. Maya Lin"
+                  placeholder="Maya Lin"
                   value={assignedTo}
                   onChange={(e) => setAssignedTo(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs focus:border-[#4F7CFF] focus:outline-none"
+                  className="field-input min-h-[40px]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Scheduled Follow-up Date
+                <label htmlFor="lead-date" className="block text-xs font-medium text-ink-2 mb-1">
+                  Scheduled follow-up date
                 </label>
                 <input
+                  id="lead-date"
                   type="date"
                   value={followUpDate}
                   onChange={(e) => setFollowUpDate(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs focus:border-[#4F7CFF] focus:outline-none"
+                  className="field-input min-h-[40px]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Internal Notes & Conversation Summary
+                <label htmlFor="lead-notes" className="block text-xs font-medium text-ink-2 mb-1">
+                  Internal notes &amp; conversation summary
                 </label>
                 <textarea
+                  id="lead-notes"
                   rows={4}
                   placeholder="Record summary of consultation, prerequisites verified, student timeline..."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs focus:border-[#4F7CFF] focus:outline-none resize-none"
+                  className="field-input min-h-[6rem] resize-y"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-rule">
               <button
                 type="button"
                 onClick={() => setSelectedLead(null)}
-                className="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700 transition-colors"
+                className="btn-card btn-card-sm"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleSaveNotes}
-                className="px-5 py-2 rounded-xl bg-[#0B1020] hover:bg-gray-800 text-white font-bold text-xs transition-colors"
+                className="btn-ink btn-ink-sm"
               >
-                Save Record
+                Save record
               </button>
             </div>
           </div>
         </div>
       )}
-
     </div>
   );
 };

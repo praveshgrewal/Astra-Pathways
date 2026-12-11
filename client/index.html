@@ -1,22 +1,43 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="software" data-site-kind="software" data-radius="soft" data-motion="on">
   <head>
     <meta charset="UTF-8" />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
     <link rel="icon" type="image/png" href="/logo.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Astra Pathways | Practical EdTech & Career Learning Pathways</title>
-    <meta name="description" content="Build industry-relevant skills with practical projects, structured curricula, guided mentorship, and career support at Astra Pathways." />
-    <meta name="keywords" content="Astra Pathways, practical learning, industry skills, tech programs, career pathways, project-based education" />
-    <meta property="og:title" content="Astra Pathways | Practical EdTech & Career Learning Pathways" />
-    <meta property="og:description" content="Discover industry-relevant learning experiences designed to help you develop practical skills, work on meaningful projects, and navigate your professional journey." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Astra Pathways: Practical AI, Cloud &amp; Cybersecurity Programs</title>
+    <meta name="description" content="Live weekend technical labs, real portfolio systems, 1-on-1 mentor code reviews, and structured career preparation operated by Madyan Holdings." />
+    <meta name="keywords" content="Astra Pathways, AI and machine learning programs, cloud computing and DevOps, cybersecurity training, data science, applied AI engineer" />
+    <meta property="og:title" content="Astra Pathways: Practical AI, Cloud &amp; Cybersecurity Programs" />
+    <meta property="og:description" content="Build production-grade technical systems with live weekend classes, guided code reviews, and career support across five core engineering domains." />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#0B1020" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#F8F7F4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+    <script>
+      document.documentElement.classList.add('m-enter');
+      setTimeout(function () {
+        document.documentElement.classList.add('m-enter-done');
+      }, 1200);
+    </script>
   </head>
-  <body class="bg-[#F5F7FC] text-[#0B1020] antialiased selection:bg-[#4F7CFF] selection:text-white font-sans">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      window.hallmarkSlots = (m) => {
+        for (const [k, v] of Object.entries(m)) {
+          const s = document.querySelector(`[data-slot="${k}"]`);
+          if (!s) continue;
+          const im = new Image();
+          im.src = typeof v === 'string' ? v : v.src;
+          im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || '';
+          s.querySelectorAll(':scope > img').forEach((o) => o.remove());
+          s.prepend(im);
+        }
+      };
+    </script>
   </body>
 </html>

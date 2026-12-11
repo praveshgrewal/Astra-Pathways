@@ -1,1093 +1,703 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  Sparkles, ArrowRight, Code2, Brain, Database, Cloud, Shield, CheckCircle2,
-  Compass, Laptop, Users, Target, HelpCircle, ChevronDown, ChevronUp, Layers,
-  Terminal, BarChart3, Lock, Rocket, MessageSquare, Building2, Briefcase,
-  GraduationCap, Calendar, Clock, Award, FileCheck, BookOpen
+import {
+  ArrowUpRight, CheckCircle2, MessageSquare, Shield,
+  BookOpen, Briefcase, Terminal, AlertCircle
 } from 'lucide-react';
-import { PathwaysCanvas } from '../components/common/PathwaysCanvas';
 import { api } from '../services/api';
 import { Program, Blog, FAQ } from '../types';
+import { CurriculumWorkspaceFrame } from '../components/visuals/CurriculumWorkspaceFrame';
+import { EngineeringArtifactPreview } from '../components/visuals/EngineeringArtifactPreview';
 
 interface HomePageProps {
   onOpenAdvisorModal: (programTitle?: string) => void;
 }
 
+const DOMAIN_TITLES: Record<string, string> = {
+  'Artificial Intelligence and Machine Learning': 'Artificial Intelligence & Machine Learning',
+  'Data Science': 'Data Science & Business Analytics',
+  'Cybersecurity': 'Cybersecurity & Defensive Engineering',
+  'Cloud Computing and DevOps': 'Cloud Computing & DevOps Engineering',
+  'Applied AI Engineer': 'Applied AI Engineer',
+};
+
 export const HomePage: React.FC<HomePageProps> = ({ onOpenAdvisorModal }) => {
   const [featuredPrograms, setFeaturedPrograms] = useState<Program[]>([]);
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [faqs, setFaqs] = useState<FAQ[]>([]);
-  const [openFaq, setOpenFaq] = useState<string | null>('faq_1');
+  const [heroTrack, setHeroTrack] = useState<'learners' | 'scale'>('learners');
+  const [activeDomainFilter, setActiveDomainFilter] = useState<string>('Artificial Intelligence and Machine Learning');
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
-  useEffect(() => {
+  const loadHomepageData = useCallback(() => {
+    setLoading(true);
+    setLoadError('');
     Promise.all([
       api.getPrograms({ featured: true }),
       api.getBlogs(),
-      api.getFaqs()
-    ]).then(([progRes, blogRes, faqRes]) => {
-      if (progRes.success) setFeaturedPrograms(progRes.programs);
-      if (blogRes.success) setBlogs(blogRes.blogs.slice(0, 3));
-      if (faqRes.success) setFaqs(faqRes.faqs.slice(0, 6));
-    }).catch(err => {
-      console.error('Failed to load homepage data', err);
-    }).finally(() => {
-      setLoading(false);
-    });
+      api.getFaqs(),
+    ])
+      .then(([progRes, blogRes, faqRes]) => {
+        if (progRes.success) {
+          setFeaturedPrograms(progRes.programs);
+          const cats = Array.from(new Set(progRes.programs.map((p: Program) => p.category))) as string[];
+          if (cats.length > 0 && !cats.includes('Artificial Intelligence and Machine Learning')) {
+            setActiveDomainFilter(cats[0]);
+          }
+        } else {
+          setLoadError('Unable to load featured programs right now.');
+        }
+        if (blogRes.success) setBlogs(blogRes.blogs.slice(0, 3));
+        if (faqRes.success) setFaqs(faqRes.faqs.slice(0, 6));
+      })
+      .catch((err) => {
+        console.error('Failed to load homepage data', err);
+        setLoadError('Unable to reach the program catalog right now. Please try again.');
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, []);
 
-  const trustValues = [
-    {
-      title: 'Hands-On Practice',
-      desc: 'Learn by actually writing code and building websites and apps, not just watching videos.',
-      icon: Terminal,
-      color: '#4F7CFF'
-    },
-    {
-      title: 'Real-World Skills',
-      desc: 'Focus on modern tools and technologies that companies actually look for and use every day.',
-      icon: Layers,
-      color: '#8B5CF6'
-    },
-    {
-      title: 'Portfolio Projects',
-      desc: 'Graduate with real projects you built yourself to proudly show employers during interviews.',
-      icon: Laptop,
-      color: '#38BDF8'
-    },
-    {
-      title: 'Friendly Mentorship',
-      desc: 'Get personal help, code reviews, and quick answers to your questions whenever you are stuck.',
-      icon: Users,
-      color: '#818CF8'
-    },
-    {
-      title: 'Career Coaching',
-      desc: 'Get your resume polished, your LinkedIn profile optimized, and practice real technical interviews.',
-      icon: Compass,
-      color: '#A78BFA'
-    },
-    {
-      title: 'Job Search Support',
-      desc: 'Step-by-step guidance on finding job openings, applying to companies, and interview prep.',
-      icon: Target,
-      color: '#60A5FA'
-    }
-  ];
+  useEffect(() => {
+    loadHomepageData();
+  }, [loadHomepageData]);
 
   const learningSteps = [
-    { step: '01', title: 'Pick Your Path', desc: 'Choose the career track that fits your goals, with friendly advice from an academic advisor.' },
-    { step: '02', title: 'Learn the Basics', desc: 'Master core concepts step-by-step with simple explanations and clear practical examples.' },
-    { step: '03', title: 'Daily Coding Labs', desc: 'Practice coding in bite-sized interactive challenges to build strong muscle memory.' },
-    { step: '04', title: 'Build Real Apps', desc: 'Create full working applications you can test, run, and share with friends and employers.' },
-    { step: '05', title: 'Get Mentor Feedback', desc: 'Review your code with an experienced mentor who gives you actionable tips to improve.' },
-    { step: '06', title: 'Get Career Ready', desc: 'Polish your resume, practice live job interviews, and apply to opportunities with confidence.' }
+    {
+      step: '01',
+      title: 'Select your target engineering domain',
+      artifact: 'Track advisor call & syllabus fit',
+      desc: 'Review the Learner’s (6-9 months) or Skill-to-Scale (12-15 months) track with an academic advisor to align pacing and prerequisites.',
+    },
+    {
+      step: '02',
+      title: 'Build computing and syntax foundations',
+      artifact: 'Foundational systems & CLI setup',
+      desc: 'Start from core computer operations, Git version control, Linux command lines, and structured problem solving before touching frameworks.',
+    },
+    {
+      step: '03',
+      title: 'Write and debug during live weekend labs',
+      artifact: 'Sat & Sun sessions (1.5-2h)',
+      desc: 'Practice live coding alongside instructors every Saturday and Sunday, with full class recordings and written transcripts archived for lifetime access.',
+    },
+    {
+      step: '04',
+      title: 'Ship complete applications and APIs',
+      artifact: 'Deployed services & notebooks',
+      desc: 'Assemble production-grade backends, vector search services, CI/CD container pipelines, or defensive security monitors with automated test suites.',
+    },
+    {
+      step: '05',
+      title: 'Pass 1-on-1 practitioner pull-request reviews',
+      artifact: 'Code quality & security sign-off',
+      desc: 'Instructors inspect your GitHub commits, schema validation, error handling, and architecture choices with actionable written line feedback.',
+    },
+    {
+      step: '06',
+      title: 'Prepare your portfolio and interviews',
+      artifact: 'Resume, LinkedIn & mock drills',
+      desc: 'Refine technical resumes, structure repository READMEs, and rehearse whiteboard architecture and live coding challenges without empty claims.',
+    },
   ];
 
-  const sampleProjects = [
+  const featuredBuilds = [
     {
-      title: 'Modern Cloud Web App',
       program: 'Cloud Computing & DevOps',
-      desc: 'Deploy a live, high-speed website on the cloud using Docker containers and automated updates.',
-      tags: ['Docker', 'Cloud Hosting', 'GitHub'],
-      icon: Cloud
+      title: 'Containerized CI/CD Delivery Service',
+      desc: 'Multi-stage Docker builds, automated integration checks, and zero-downtime Kubernetes rollouts.',
+      categoryQuery: 'Cloud Computing and DevOps',
     },
     {
-      title: 'Customer Prediction AI',
-      program: 'AI & Machine Learning',
-      desc: 'Build an AI tool in Python that analyzes customer behavior and automatically answers questions.',
-      tags: ['Python', 'AI Models', 'FastAPI'],
-      icon: Brain
+      program: 'Applied AI Engineer',
+      title: 'Cited Document Retrieval Assistant',
+      desc: 'Chunked technical indexing pipeline with hybrid retrieval and typed schema verification in Python.',
+      categoryQuery: 'Applied AI Engineer',
     },
     {
-      title: 'Automated CI/CD & Cloud Infrastructure',
-      program: 'Cloud Computing & DevOps Engineering',
-      desc: 'Deploy resilient containerized web services with automated testing and Kubernetes deployment pipelines.',
-      tags: ['Docker', 'Kubernetes', 'GitHub Actions', 'AWS / GCP'],
-      icon: Code2
-    },
-    {
-      title: 'Website Defense & Security Lab',
       program: 'Cybersecurity Defense',
-      desc: 'Learn how ethical hackers find security flaws and how to fix vulnerabilities to keep websites safe.',
-      tags: ['Security Basics', 'Password Defense', 'Firewalls'],
-      icon: Shield
+      title: 'Application Security & Audit Lab',
+      desc: 'Signature-verified JWT checks, parameterized SQL enforcement, and structured access telemetry.',
+      categoryQuery: 'Cybersecurity',
     },
-    {
-      title: 'Company Growth Dashboard',
-      program: 'Data Science & Analytics',
-      desc: 'Turn messy business numbers into clean visual charts to show how a company can increase sales.',
-      tags: ['Python', 'Data Charts', 'Excel / SQL'],
-      icon: BarChart3
-    },
-    {
-      title: 'Smart Search Assistant',
-      program: 'Emerging Technologies',
-      desc: 'A search tool that reads hundreds of documents and answers questions in simple plain English.',
-      tags: ['Smart Search', 'Python', 'AI Tools'],
-      icon: Database
-    }
   ];
+
+  const domainCategories = Array.from(new Set(featuredPrograms.map((p) => p.category)));
+  const visibleDomains =
+    activeDomainFilter === 'All'
+      ? domainCategories
+      : domainCategories.filter((c) => c === activeDomainFilter);
+
+  const heroLedgerDomains =
+    domainCategories.length > 0
+      ? domainCategories
+      : [
+          'Artificial Intelligence and Machine Learning',
+          'Data Science',
+          'Cybersecurity',
+          'Cloud Computing and DevOps',
+          'Applied AI Engineer',
+        ];
 
   return (
-    <div className="space-y-0">
-      
-      {/* ================= HERO SECTION - Light & Bright ================= */}
-      <section className="relative min-h-[85vh] lg:min-h-[90vh] flex items-center justify-center bg-gradient-to-b from-blue-50/90 via-indigo-50/30 to-[#F5F7FC] text-slate-900 overflow-hidden pt-12 pb-20 border-b border-slate-200/80">
-        {/* Animated Canvas */}
-        <PathwaysCanvas />
+    <div>
+      {/* ================= SCREEN 1: HERO (Split Composition on Frost Daylight) ================= */}
+      <section className="desk-surface border-b border-rule py-10 lg:py-12 min-h-[calc(100svh-116px)] flex items-center">
+        <div className="container-shell">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left 5 columns: Concrete category H1, hard-fact subline, actions, institutional mark */}
+            <div className="lg:col-span-5 min-w-0 space-y-6">
+              <h1 className="text-ink">
+                <span className="hero-line-mask">
+                  <span>AI, Cloud &amp; Cybersecurity </span>
+                </span>
+                <span className="hero-line-mask hero-line-delay-1">
+                  <span>training for builders.</span>
+                </span>
+              </h1>
 
-        {/* Ambient Soft Glows */}
-        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-gradient-to-tr from-[#4F7CFF]/15 via-[#8B5CF6]/10 to-transparent blur-[120px] pointer-events-none" />
-        <div className="absolute bottom-0 right-0 w-[500px] h-[350px] bg-blue-100/60 blur-[140px] pointer-events-none" />
+              <p className="lead text-ink-2 hero-settle-1">
+                Live weekend labs across five domains with 1-on-1 code reviews and portfolios.
+              </p>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-          
-          {/* Co-branded Presentation Lockup: Madyan Holdings (Left) & Astra Pathways (Right) */}
-          <div className="inline-flex flex-col sm:flex-row items-center gap-3 sm:gap-4 px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl bg-white/95 border border-slate-200/90 backdrop-blur-xl mb-8 shadow-xl shadow-blue-500/5 hover:border-slate-300 transition-all animate-in fade-in duration-500">
-            {/* Left: Madyan Holdings Logo & Name */}
-            <div className="flex items-center gap-2.5">
-              <div className="h-10 sm:h-11 px-2.5 py-1 rounded-xl overflow-hidden bg-slate-50 border border-slate-200 flex items-center justify-center shadow-xs shrink-0">
-                <img 
-                  src="/madyan-holdings.png" 
-                  alt="Madyan Holdings Logo" 
-                  className="h-8 sm:h-9 w-auto object-contain rounded"
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1 hero-settle-2">
+                <Link to="/programs" className="btn-ink">
+                  <span>Browse training tracks</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => onOpenAdvisorModal()}
+                  className="btn-card"
+                >
+                  <MessageSquare className="w-4 h-4 text-accent-2" aria-hidden="true" />
+                  <span>Book advisor call</span>
+                </button>
+              </div>
+
+              <div className="inline-flex items-center gap-3 pt-2 text-xs text-muted hero-settle-3">
+                <img
+                  src="/madyan-holdings.png"
+                  alt="Madyan Holdings"
+                  className="h-5 w-auto object-contain rounded-[4px]"
+                  width={44}
+                  height={20}
                 />
-              </div>
-              <div className="flex flex-col text-left justify-center">
-                <span className="text-sm sm:text-base font-black text-slate-900 tracking-tight leading-tight">
-                  Madyan <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-amber-700">Holdings</span>
-                </span>
-                <span className="text-[9px] sm:text-[10px] text-amber-700 font-semibold tracking-wider uppercase">
-                  Operating Entity
-                </span>
+                <span>Astra Pathways, operated by Madyan Holdings</span>
               </div>
             </div>
 
-            {/* Middle Badge: Host & Introduce */}
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[10px] sm:text-xs font-bold text-blue-700">
-              <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping" />
-              <span>Operates & Introduces</span>
-            </div>
-
-            {/* Right: Astra Pathways Logo & Name */}
-            <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden bg-white border border-slate-200 flex items-center justify-center shadow-xs shrink-0">
-                <img src="/logo.png" alt="Astra Pathways Logo" className="w-full h-full object-cover" />
-              </div>
-              <div className="flex flex-col text-left justify-center">
-                <span className="text-sm sm:text-base font-black text-slate-900 tracking-tight leading-tight">
-                  Astra <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#4F7CFF] to-[#8B5CF6]">Pathways</span>
-                </span>
-                <span className="text-[9px] sm:text-[10px] text-[#4F7CFF] font-semibold tracking-wider uppercase">
-                  Practical Programs
-                </span>
-              </div>
+            {/* Right 7 columns: Live Interactive Curriculum Workspace */}
+            <div className="lg:col-span-7 min-w-0">
+              <CurriculumWorkspaceFrame
+                heroTrack={heroTrack}
+                onTrackChange={setHeroTrack}
+                domains={heroLedgerDomains}
+                domainTitles={DOMAIN_TITLES}
+                programs={featuredPrograms}
+              />
             </div>
           </div>
-
-          {/* Headline */}
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-slate-900 max-w-5xl mx-auto leading-[1.1] mb-6">
-            Learn Practical Tech Skills.{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#4F7CFF] via-[#8B5CF6] to-[#3B82F6]">
-              Shape Your Tomorrow.
-            </span>
-          </h1>
-
-          {/* Supporting Copy - Simple and Welcoming */}
-          <p className="text-base sm:text-lg md:text-xl text-slate-600 max-w-3xl mx-auto leading-relaxed mb-10 font-normal">
-            <span className="text-slate-900 font-bold">Madyan Holdings</span> operates <span className="text-slate-900 font-bold">Astra Pathways</span> — beginner-friendly tech programs designed for students, graduates, and career switchers. Build real projects, master in-demand tools, and get 1-on-1 guidance from friendly mentors.
-          </p>
-
-          {/* CTAs */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto">
-            <Link
-              to="/programs"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#4F7CFF] to-[#8B5CF6] text-white font-bold text-sm sm:text-base hover:opacity-95 transition-all shadow-lg shadow-[#4F7CFF]/25 hover:-translate-y-0.5"
-            >
-              <Sparkles className="w-4 h-4" />
-              Explore Programs
-            </Link>
-
-            <button
-              onClick={() => onOpenAdvisorModal()}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm sm:text-base border border-slate-300 shadow-sm transition-all hover:-translate-y-0.5"
-            >
-              <MessageSquare className="w-4 h-4 text-[#4F7CFF]" />
-              Talk to an Advisor
-            </button>
-          </div>
-
-          {/* Trust Highlights Strip */}
-          <div className="pt-16 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 text-center max-w-5xl mx-auto border-t border-slate-200 mt-16">
-            <div className="p-3">
-              <span className="block text-sm font-bold text-slate-900">Hands-On Practice</span>
-              <span className="text-xs text-slate-500">Real Coding Labs</span>
-            </div>
-            <div className="p-3">
-              <span className="block text-sm font-bold text-slate-900">Zero Fluff</span>
-              <span className="text-xs text-slate-500">In-Demand Skills</span>
-            </div>
-            <div className="p-3">
-              <span className="block text-sm font-bold text-slate-900">Friendly Mentors</span>
-              <span className="text-xs text-slate-500">Personal Reviews</span>
-            </div>
-            <div className="p-3">
-              <span className="block text-sm font-bold text-slate-900">Job Preparation</span>
-              <span className="text-xs text-slate-500">Resume & Mocks</span>
-            </div>
-            <div className="p-3">
-              <span className="block text-sm font-bold text-slate-900">Easy Online Portal</span>
-              <span className="text-xs text-slate-500">Track Progress</span>
-            </div>
-            <div className="p-3">
-              <span className="block text-sm font-bold text-slate-900">Honest Guidance</span>
-              <span className="text-xs text-slate-500">Transparent Terms</span>
-            </div>
-          </div>
-
         </div>
       </section>
 
-      {/* ================= OPERATED BY MADYAN HOLDINGS SECTION - Light Theme ================= */}
-      <section className="bg-gradient-to-b from-[#F5F7FC] via-white to-slate-50 text-slate-900 py-16 border-b border-slate-200/90 relative overflow-hidden">
-        {/* Ambient glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[300px] bg-gradient-to-r from-[#7C3AED]/10 via-transparent to-[#4F7CFF]/10 blur-[120px] pointer-events-none" />
+      {/* ================= SCREEN 2: TWO STRUCTURED TRACKS (Surface-Pairs) ================= */}
+      <section className="py-16 lg:py-24 bg-paper-2">
+        <div className="container-shell">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end mb-12">
+            <div className="lg:col-span-7">
+              <h2 className="text-ink">Two paced tracks across every domain</h2>
+            </div>
+            <div className="lg:col-span-5">
+              <p className="lead text-ink-2">
+                Choose weekend skill acquisition or add comprehensive career transition coaching and mock interview prep.
+              </p>
+            </div>
+          </div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="p-8 sm:p-12 rounded-3xl bg-white border border-slate-200/90 shadow-xl">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-              
-              {/* Dual Logo Card (Left: Madyan Holdings, Right: Astra Pathways) */}
-              <div className="lg:col-span-5 flex flex-col items-center sm:items-start text-center sm:text-left space-y-6">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                  Operating Company & Sponsor
-                </span>
-
-                {/* Both Logos in clear Left/Right presentation */}
-                <div className="w-full flex items-center justify-between sm:justify-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-200 shadow-sm">
-                  {/* Left: Madyan Holdings Logo */}
-                  <div className="flex flex-col items-center text-center">
-                    <div className="h-16 w-28 sm:w-32 rounded-xl overflow-hidden bg-white border border-slate-200 flex items-center justify-center shadow-xs p-1">
-                      <img 
-                        src="/madyan-holdings.png" 
-                        alt="Madyan Holdings" 
-                        className="h-full w-full object-contain rounded-lg" 
-                      />
-                    </div>
-                    <span className="block text-sm font-black text-slate-900 mt-2 uppercase tracking-wide">
-                      Madyan <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-amber-700">Holdings</span>
-                    </span>
-                    <span className="block text-[9px] text-amber-700 font-semibold tracking-widest uppercase">
-                      Crossroads of Commerce
-                    </span>
-                  </div>
-
-                  {/* Host Connector */}
-                  <div className="flex flex-col items-center justify-center px-1">
-                    <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-widest">operates</span>
-                    <div className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-blue-600 my-1 font-bold shadow-xs">
-                      &rarr;
-                    </div>
-                    <span className="text-[9px] text-purple-600 font-semibold uppercase">program</span>
-                  </div>
-
-                  {/* Right: Astra Pathways Logo */}
-                  <div className="flex flex-col items-center text-center">
-                    <div className="h-16 w-16 sm:w-20 rounded-xl overflow-hidden bg-white border border-slate-200 flex items-center justify-center shadow-xs p-1">
-                      <img 
-                        src="/logo.png" 
-                        alt="Astra Pathways" 
-                        className="h-full w-full object-contain rounded-lg" 
-                      />
-                    </div>
-                    <span className="block text-xs font-black text-slate-900 mt-2 uppercase tracking-wider">
-                      Astra Pathways
-                    </span>
-                    <span className="block text-[8px] text-blue-600 tracking-widest uppercase font-semibold">
-                      Practical EdTech
-                    </span>
-                  </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+            {/* Track 01: Learner's Program */}
+            <div className="bg-paper border border-rule rounded-[var(--radius-stock)] p-5 sm:p-9 flex flex-col justify-between min-w-0">
+              <div className="space-y-6">
+                <div className="flex items-center justify-between gap-3 pb-4 border-b border-rule">
+                  <span className="inline-flex items-center gap-2 text-sm font-medium text-ink">
+                    <BookOpen className="w-4 h-4 text-accent-2" aria-hidden="true" />
+                    <span>Track 01: Core Technical</span>
+                  </span>
+                  <span className="num text-xs font-medium text-ink bg-cotton px-3 py-1 rounded-[var(--radius-input)] border border-rule">
+                    6-9 Months
+                  </span>
                 </div>
 
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Astra Pathways is hosted and operated under Madyan Holdings, bringing industry-standard training and supportive mentorship directly to motivated learners.
-                </p>
-              </div>
-
-              {/* Informational Pillars */}
-              <div className="lg:col-span-7 space-y-6">
                 <div>
-                  <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                    Madyan Holdings Presents Astra Pathways
+                  <h3 className="text-2xl font-medium text-ink">
+                    1. Learner’s Program (6-9 Months)
                   </h3>
-                  <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-                    We designed Astra Pathways to make high-demand technology careers accessible to anyone. We cut out confusing academic jargon and replace it with practical projects, friendly guidance, and real-world tools that tech teams actually use.
+                  <p className="text-base text-ink-2 mt-2.5 leading-relaxed">
+                    Designed for beginners and working professionals building hands-on proficiency and earning technical certifications at a manageable weekend pace.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-blue-300 transition-all">
-                    <div className="text-[#4F7CFF] font-bold text-sm mb-1.5 flex items-center gap-1.5">
-                      <Building2 className="w-4 h-4" /> Trusted Organization
-                    </div>
-                    <p className="text-xs text-slate-600 leading-relaxed">
-                      Backed by Madyan Holdings, ensuring clear policies, prompt support, and transparent student protections.
-                    </p>
+                <dl className="divide-y divide-rule border-t border-b border-rule text-base m-0">
+                  <div className="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
+                    <dt className="text-sm font-medium text-muted">Schedule</dt>
+                    <dd className="sm:col-span-2 text-ink">Live Sat &amp; Sun (1.5-2 hrs), recordings included</dd>
                   </div>
-
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-purple-300 transition-all">
-                    <div className="text-[#8B5CF6] font-bold text-sm mb-1.5 flex items-center gap-1.5">
-                      <Briefcase className="w-4 h-4" /> Career-First Curriculum
-                    </div>
-                    <p className="text-xs text-slate-600 leading-relaxed">
-                      Every module is built around projects you can actually demonstrate to hiring managers and clients.
-                    </p>
+                  <div className="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
+                    <dt className="text-sm font-medium text-muted">Progression</dt>
+                    <dd className="sm:col-span-2 text-ink">Computer foundations through live lab systems</dd>
                   </div>
-                </div>
-
-                <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-slate-700">
-                  <span className="inline-flex items-center gap-1.5 font-medium">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                    Real Portfolio Projects
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 font-medium">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                    Dedicated 1-on-1 Mentors
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 font-medium">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                    Beginner-Friendly Modules
-                  </span>
-                </div>
+                  <div className="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
+                    <dt className="text-sm font-medium text-muted">Credentials</dt>
+                    <dd className="sm:col-span-2 text-ink">Lifetime curriculum access &amp; certification prep</dd>
+                  </div>
+                </dl>
               </div>
 
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ================= TRUST & VALUE SECTION ================= */}
-      <section className="py-20 bg-[#F5F7FC] text-[#0B1020]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs font-bold tracking-widest uppercase text-[#4F7CFF] bg-[#4F7CFF]/10 px-3 py-1 rounded-full">
-              Educational Foundations
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B1020] tracking-tight mt-3">
-              Built Around Practical Mastery
-            </h2>
-            <p className="text-gray-600 text-sm sm:text-base mt-3 leading-relaxed">
-              We anchor every program in verified pedagogical principles: hands-on implementation, continuous feedback loops, and transparent career readiness.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {trustValues.map((val, idx) => {
-              const Icon = val.icon;
-              return (
-                <div 
-                  key={idx}
-                  className="p-7 rounded-2xl bg-white border border-gray-200/80 shadow-sm hover:shadow-md transition-all hover:-translate-y-1 group"
+              <div className="pt-6 mt-6">
+                <button
+                  type="button"
+                  onClick={() => onOpenAdvisorModal("Learner's Program (6-9 Months)")}
+                  className="btn-card w-full justify-center whitespace-nowrap"
                 >
-                  <div 
-                    className="w-12 h-12 rounded-xl flex items-center justify-center mb-5 transition-transform group-hover:scale-105"
-                    style={{ backgroundColor: `${val.color}15`, color: val.color }}
-                  >
-                    <Icon className="w-6 h-6" />
-                  </div>
-                  <h3 className="text-lg font-bold text-[#0B1020] mb-2">{val.title}</h3>
-                  <p className="text-sm text-gray-600 leading-relaxed">{val.desc}</p>
+                  <span>Enquire for Learner’s</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Track 02: Skill-to-Scale Program */}
+            <div className="stock-surface border-t-2 border-t-accent p-5 sm:p-9 flex flex-col justify-between min-w-0">
+              <div className="space-y-6">
+                <div className="flex items-center justify-between gap-3 pb-4 border-b border-rule">
+                  <span className="inline-flex items-center gap-2 text-sm font-medium text-accent-2">
+                    <Briefcase className="w-4 h-4" aria-hidden="true" />
+                    <span>Track 02: Career Accelerator</span>
+                  </span>
+                  <span className="num text-xs font-medium text-accent-ink bg-accent px-3 py-1 rounded-[var(--radius-input)]">
+                    12-15 Months
+                  </span>
                 </div>
-              );
-            })}
+
+                <div>
+                  <h3 className="text-2xl font-medium text-ink">
+                    2. Skill-to-Scale Program (12-15 Months)
+                  </h3>
+                  <p className="text-base text-ink-2 mt-2.5 leading-relaxed">
+                    Built for career switchers seeking the complete technical roadmap paired with structured resume, GitHub, mock interview, and job-search support.
+                  </p>
+                </div>
+
+                <dl className="divide-y divide-rule border-t border-b border-rule text-base m-0">
+                  <div className="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
+                    <dt className="text-sm font-medium text-muted">Technical core</dt>
+                    <dd className="sm:col-span-2 text-ink">Full basic-to-advanced labs &amp; milestone PR reviews</dd>
+                  </div>
+                  <div className="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
+                    <dt className="text-sm font-medium text-muted">Career prep</dt>
+                    <dd className="sm:col-span-2 text-ink">Resume &amp; cover letter writing, GitHub &amp; LinkedIn polish</dd>
+                  </div>
+                  <div className="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
+                    <dt className="text-sm font-medium text-muted">Readiness</dt>
+                    <dd className="sm:col-span-2 text-ink">Mock coding &amp; system design drills + profile marketing</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div className="pt-6 mt-6">
+                <button
+                  type="button"
+                  onClick={() => onOpenAdvisorModal('Skill-to-Scale Program (12-15 Months)')}
+                  className="btn-ink w-full justify-center whitespace-nowrap"
+                >
+                  <span>Enquire: Skill-to-Scale</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ================= FEATURED PROGRAMS - Light Theme ================= */}
-      <section className="py-20 bg-slate-50 text-slate-900 relative border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-
-          {/* Recommended Structure for Your Program Offerings */}
-          <div className="mb-16">
-            <div className="text-center max-w-3xl mx-auto mb-10">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-100 text-indigo-700 mb-3 border border-indigo-200">
-                <GraduationCap className="w-3.5 h-3.5" />
-                Structured Career Pathways
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                Recommended Structure for Your Program Offerings
-              </h2>
-              <p className="text-sm sm:text-base text-slate-600 mt-3 leading-relaxed">
-                Choose between our foundational skill-building program or our comprehensive career-transition track across 5 high-demand domains.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-              
-              {/* 1. Learner's Program (6–9 Months) */}
-              <div className="bg-white rounded-3xl border-2 border-blue-200/80 p-7 sm:p-9 flex flex-col justify-between shadow-md hover:shadow-xl transition-all relative overflow-hidden group">
-                <div className="absolute top-0 right-0 bg-blue-500 text-white text-[11px] font-extrabold px-4 py-1.5 rounded-bl-2xl uppercase tracking-wider">
-                  6–9 Months Track
-                </div>
-
-                <div>
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold mb-4">
-                    <BookOpen className="w-4 h-4" />
-                    Track 01
-                  </div>
-
-                  <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-                    1. Learner's Program (6–9 Months)
-                  </h3>
-
-                  <div className="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                    <span className="font-bold text-slate-900">Best For:</span> Beginners and working professionals looking to build practical tech skills and earn industry certifications at a manageable pace.
-                  </div>
-
-                  <div className="space-y-4 mt-6">
-                    {/* Schedule & Format */}
-                    <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mt-0.5">
-                        <Calendar className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                          Schedule & Format
-                        </h4>
-                        <p className="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">
-                          Live weekend classes on <strong>Saturday & Sunday</strong> (1.5–2 hours per session), with <strong>recordings and transcripts</strong> included.
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Curriculum & Hands-On Practice */}
-                    <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5">
-                        <Layers className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                          Curriculum & Hands-On Practice
-                        </h4>
-                        <p className="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">
-                          Structured <strong>basic-to-advanced</strong> progression—starting with <strong>foundational computer operation sessions</strong>—paired with <strong>live projects, labs, and hands-on exercises</strong>.
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Ongoing Access & Credentials */}
-                    <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
-                        <Award className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                          Ongoing Access & Credentials
-                        </h4>
-                        <p className="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">
-                          <strong>Lifetime access</strong> to class recordings and study materials, plus <strong>certification support</strong>.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-6 border-t border-slate-100 mt-8">
-                  <button
-                    onClick={() => onOpenAdvisorModal("Learner's Program (6–9 Months)")}
-                    className="w-full py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2"
-                  >
-                    <span>Enquire for Learner's Program</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-
-              {/* 2. Skill-to-Scale Program (12–15 Months) */}
-              <div className="bg-gradient-to-b from-white via-indigo-50/20 to-purple-50/30 rounded-3xl border-2 border-indigo-400 p-7 sm:p-9 flex flex-col justify-between shadow-xl relative overflow-hidden group">
-                <div className="absolute top-0 right-0 bg-gradient-to-r from-[#4F7CFF] to-[#8B5CF6] text-white text-[11px] font-extrabold px-4 py-1.5 rounded-bl-2xl uppercase tracking-wider shadow-sm">
-                  12–15 Months Career Track
-                </div>
-
-                <div>
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-bold mb-4">
-                    <Briefcase className="w-4 h-4" />
-                    Track 02 — Comprehensive Career Accelerator
-                  </div>
-
-                  <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-                    2. Skill-to-Scale Program (12–15 Months)
-                  </h3>
-
-                  <div className="mt-4 p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                    <span className="font-bold text-slate-900">Best For:</span> Career switchers and job seekers who want the full technical roadmap plus structured job-readiness and career transition support.
-                  </div>
-
-                  <div className="space-y-4 mt-6">
-                    {/* Schedule & Format */}
-                    <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mt-0.5">
-                        <Calendar className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                          Schedule & Format
-                        </h4>
-                        <p className="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">
-                          Live weekend classes on <strong>Saturday & Sunday</strong> (1.5–2 hours per session), with <strong>recordings and transcripts</strong> included.
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Curriculum & Hands-On Practice */}
-                    <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5">
-                        <Layers className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                          Curriculum & Hands-On Practice
-                        </h4>
-                        <p className="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">
-                          Full <strong>basic-to-advanced</strong> technical training—starting with <strong>foundational computer operation sessions</strong>—backed by <strong>live projects, labs, and hands-on practice</strong>.
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Ongoing Access & Credentials */}
-                    <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
-                        <Award className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                          Ongoing Access & Credentials
-                        </h4>
-                        <p className="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">
-                          <strong>Lifetime access</strong> to class recordings and study materials, plus <strong>certification support</strong>.
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Career Transition Services */}
-                    <div className="p-4 rounded-2xl bg-white border border-purple-200/80 shadow-sm">
-                      <div className="flex items-center gap-2 mb-2 text-purple-700 font-bold text-xs uppercase tracking-wider">
-                        <FileCheck className="w-4 h-4" />
-                        Career Transition Services:
-                      </div>
-                      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-semibold text-slate-700">
-                        <li className="flex items-center gap-2">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                          <span>Resume & cover letter writing</span>
-                        </li>
-                        <li className="flex items-center gap-2">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                          <span>LinkedIn & GitHub profile optimization</span>
-                        </li>
-                        <li className="flex items-center gap-2">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                          <span>Mock interview drills & screening tests</span>
-                        </li>
-                        <li className="flex items-center gap-2">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                          <span>Profile marketing support</span>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-6 border-t border-indigo-100 mt-8">
-                  <button
-                    onClick={() => onOpenAdvisorModal("Skill-to-Scale Program (12–15 Months)")}
-                    className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#4F7CFF] to-[#8B5CF6] hover:opacity-95 text-white font-bold text-sm shadow-lg shadow-[#4F7CFF]/20 transition-all flex items-center justify-center gap-2"
-                  >
-                    <span>Enquire for Skill-to-Scale Program</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-
-            </div>
-          </div>
-
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
+      {/* ================= SCREEN 3: 5 CORE DOMAINS INTERACTIVE SHOWCASE ================= */}
+      <section className="py-24 lg:py-32 bg-paper">
+        <div className="container-shell">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
             <div>
-              <span className="text-xs font-bold tracking-widest uppercase text-purple-700 bg-purple-100/80 px-3 py-1 rounded-full border border-purple-200">
-                Explore What You Can Learn
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-3">
-                Featured Career Programs (5 Core Domains)
-              </h2>
-              <p className="text-slate-600 text-sm sm:text-base mt-2 max-w-xl">
-                Practical, beginner-friendly courses designed to teach you real-world tech skills step-by-step through guided projects.
+              <h2 className="text-ink">Five core engineering domains</h2>
+              <p className="lead text-ink-2 mt-2">
+                Select a discipline to inspect both paced tracks, project counts, and core stack.
               </p>
             </div>
-            <Link
-              to="/programs"
-              className="inline-flex items-center gap-2 text-sm font-bold text-[#4F7CFF] hover:text-[#8B5CF6] transition-colors"
-            >
-              View Full Program Catalog <ArrowRight className="w-4 h-4" />
+            <Link to="/programs" className="btn-card shrink-0 whitespace-nowrap">
+              <span>View full catalog</span>
             </Link>
           </div>
 
-          <div className="space-y-12">
-            {Array.from(new Set(featuredPrograms.map(p => p.category))).map((domainCategory) => {
-              const domainPrograms = featuredPrograms.filter(p => p.category === domainCategory);
-              const domainDisplayTitles: Record<string, string> = {
-                'Artificial Intelligence and Machine Learning': 'Artificial Intelligence & Machine Learning',
-                'Data Science': 'Data Science & Business Analytics',
-                'Cybersecurity': 'Cybersecurity & Defensive Engineering',
-                'Cloud Computing and DevOps': 'Cloud Computing & DevOps Engineering',
-                'Applied AI Engineer': 'Applied AI Engineer'
-              };
+          {domainCategories.length > 0 && (
+            <div className="flex sm:flex-wrap gap-2 mb-10 overflow-x-auto pb-2 sm:pb-0 -mx-1 px-1" role="tablist" aria-label="Filter programs by domain">
+              {domainCategories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeDomainFilter === cat}
+                  onClick={() => setActiveDomainFilter(cat)}
+                  className={`min-h-[42px] px-3.5 sm:px-4 py-2 rounded-[var(--radius-input)] text-sm font-medium text-center whitespace-nowrap shrink-0 transition-colors border ${
+                    activeDomainFilter === cat
+                      ? 'bg-accent text-accent-ink border-accent'
+                      : 'bg-cotton text-ink border-rule hover:bg-paper-2'
+                  }`}
+                >
+                  {DOMAIN_TITLES[cat] || cat}
+                </button>
+              ))}
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeDomainFilter === 'All'}
+                onClick={() => setActiveDomainFilter('All')}
+                className={`min-h-[42px] px-3.5 sm:px-4 py-2 rounded-[var(--radius-input)] text-sm font-medium text-center whitespace-nowrap shrink-0 transition-colors border ${
+                  activeDomainFilter === 'All'
+                    ? 'bg-accent text-accent-ink border-accent'
+                    : 'bg-cotton text-ink border-rule hover:bg-paper-2'
+                }`}
+              >
+                Show all 5 domains
+              </button>
+            </div>
+          )}
 
-              return (
-                <div key={domainCategory} className="space-y-5">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200">
-                    <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900">
-                      {domainDisplayTitles[domainCategory] || domainCategory}
-                    </h3>
-                    <span className="text-xs font-bold text-[#4F7CFF] bg-blue-50 px-3 py-1 rounded-full border border-blue-200 self-start sm:self-auto">
-                      2 Programs Available (6–9 Mo & 12–15 Mo)
-                    </span>
-                  </div>
+          {loading ? (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {[1, 2].map((n) => (
+                <div key={n} className="h-72 rounded-[var(--radius-stock)] bg-cotton border border-rule animate-pulse" />
+              ))}
+            </div>
+          ) : loadError ? (
+            <div className="stock-surface p-8 text-center max-w-lg mx-auto" role="alert">
+              <AlertCircle className="w-9 h-9 text-error mx-auto mb-3" aria-hidden="true" />
+              <h3 className="text-lg font-medium text-ink">Unable to load domains</h3>
+              <p className="text-sm text-ink-2 mt-1.5 mb-5">{loadError}</p>
+              <button type="button" onClick={loadHomepageData} className="btn-ink btn-ink-sm">
+                Retry loading programs
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-10">
+              {visibleDomains.map((domainCategory) => {
+                const domainPrograms = featuredPrograms.filter((p) => p.category === domainCategory);
+                return (
+                  <div key={domainCategory} className="space-y-5">
+                    {activeDomainFilter === 'All' && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-rule">
+                        <h3 className="text-xl font-medium text-ink">
+                          {DOMAIN_TITLES[domainCategory] || domainCategory}
+                        </h3>
+                        <span className="num text-xs text-muted">2 tracks available</span>
+                      </div>
+                    )}
 
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    {domainPrograms.map((prog) => {
-                      const isSkillToScale = prog.level.toLowerCase().includes('skill-to-scale') || prog.id.includes('skill-to-scale');
-                      return (
-                        <div 
-                          key={prog.id}
-                          className={`rounded-2xl p-6 flex flex-col justify-between transition-all duration-300 hover:shadow-xl shadow-sm group ${
-                            isSkillToScale
-                              ? 'bg-gradient-to-b from-white via-indigo-50/20 to-purple-50/30 border-2 border-indigo-300 hover:border-indigo-500'
-                              : 'bg-white border-2 border-blue-200/80 hover:border-[#4F7CFF]'
-                          }`}
-                        >
-                          <div>
-                            <div className="flex items-center justify-between gap-2 mb-4">
-                              <span className={`text-[11px] font-bold px-3 py-1 rounded-full border ${
-                                isSkillToScale
-                                  ? 'bg-indigo-100 text-indigo-800 border-indigo-200'
-                                  : 'bg-blue-50 text-[#4F7CFF] border-blue-100'
-                              }`}>
-                                {isSkillToScale ? '2. Skill-to-Scale Program (12–15 Months)' : "1. Learner's Program (6–9 Months)"}
-                              </span>
-                              <span className="text-[11px] font-medium text-slate-500">
-                                Sat & Sun Live
-                              </span>
-                            </div>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                      {domainPrograms.map((prog) => {
+                        const isSkillToScale =
+                          prog.level.toLowerCase().includes('skill-to-scale') ||
+                          prog.id.includes('skill-to-scale');
+                        return (
+                          <article
+                            key={prog.id}
+                            className={`stock-surface p-6 sm:p-8 flex flex-col justify-between ${
+                              isSkillToScale ? 'border-t-2 border-t-accent' : ''
+                            }`}
+                          >
+                            <div>
+                              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                <span
+                                  className={`num text-xs font-medium px-2.5 py-1 rounded-[var(--radius-input)] border ${
+                                    isSkillToScale
+                                      ? 'bg-accent/10 text-accent-2 border-accent/25'
+                                      : 'bg-paper-2 text-ink border-rule'
+                                  }`}
+                                >
+                                  {isSkillToScale ? 'Skill-to-Scale (12-15 mo)' : 'Learner’s (6-9 mo)'}
+                                </span>
+                                <span className="num text-xs text-muted">
+                                  {prog.curriculum_modules.length} modules, {prog.sample_projects.length} projects
+                                </span>
+                              </div>
 
-                            <h4 className="text-xl font-bold text-slate-900 mb-2.5 group-hover:text-[#4F7CFF] transition-colors">
-                              {prog.title}
-                            </h4>
+                              <h3 className="text-xl font-medium text-ink mb-2.5 leading-snug">
+                                <Link
+                                  to={`/programs/${prog.id}`}
+                                  className="no-underline hover:text-accent-2 transition-colors"
+                                >
+                                  {prog.title}
+                                </Link>
+                              </h3>
 
-                            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-5 line-clamp-3">
-                              {prog.short_description}
-                            </p>
+                              <p className="text-base text-ink-2 leading-relaxed mb-5 line-clamp-2">
+                                {prog.short_description}
+                              </p>
 
-                            {/* Skills badges */}
-                            <div className="mb-5">
-                              <span className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-2">
-                                Tools You Will Master:
-                              </span>
-                              <div className="flex flex-wrap gap-1.5">
-                                {prog.skills_covered.slice(0, 5).map((skill, sIdx) => (
-                                  <span key={sIdx} className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+                              {prog.curriculum_modules.length > 0 && (
+                                <div className="pt-3 pb-4 mb-4 border-t border-b border-rule space-y-1.5 text-sm text-ink-2">
+                                  {prog.curriculum_modules.slice(0, 2).map((mod, mIdx) => (
+                                    <div key={mIdx} className="flex items-baseline gap-2.5 truncate">
+                                      <span className="num text-xs font-medium text-accent-2 shrink-0">0{mIdx + 1}</span>
+                                      <span className="truncate">{mod.title}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+
+                              <div className="flex flex-wrap gap-1.5 mb-5">
+                                {prog.skills_covered.slice(0, 4).map((skill, sIdx) => (
+                                  <span
+                                    key={sIdx}
+                                    className="text-xs px-2.5 py-1 rounded-[var(--radius-input)] bg-paper-2 text-ink-2 border border-rule"
+                                  >
                                     {skill}
                                   </span>
                                 ))}
                               </div>
                             </div>
 
-                            {/* Highlights */}
-                            <div className="space-y-1.5 py-3 border-t border-slate-100 text-xs text-slate-600">
-                              <div className="flex items-center gap-2">
-                                <CheckCircle2 className="w-3.5 h-3.5 text-[#4F7CFF] shrink-0" />
-                                <span>{prog.curriculum_modules.length} Guided Learning Modules & Foundational Computer Ops</span>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <CheckCircle2 className="w-3.5 h-3.5 text-[#8B5CF6] shrink-0" />
-                                <span>{prog.sample_projects.length} Real Portfolio Projects + Recordings & Transcripts</span>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                                <span>
-                                  {isSkillToScale
-                                    ? 'Lifetime Access, Certification & Career Transition Services'
-                                    : 'Lifetime Access & Industry Certification Support'}
-                                </span>
-                              </div>
+                            <div className="pt-5 border-t border-rule grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              <Link
+                                to={`/programs/${prog.id}`}
+                                className="btn-card btn-card-sm justify-center whitespace-nowrap"
+                              >
+                                View syllabus
+                              </Link>
+                              <button
+                                type="button"
+                                onClick={() => onOpenAdvisorModal(prog.title)}
+                                className="btn-ink btn-ink-sm justify-center whitespace-nowrap"
+                              >
+                                Enquire now
+                              </button>
                             </div>
-                          </div>
-
-                          <div className="pt-6 border-t border-slate-100 grid grid-cols-2 gap-3 mt-6">
-                            <Link
-                              to={`/programs/${prog.id}`}
-                              className="text-center py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-xs border border-slate-200 transition-colors"
-                            >
-                              View Curriculum
-                            </Link>
-                            <button
-                              onClick={() => onOpenAdvisorModal(prog.title)}
-                              className="text-center py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#4F7CFF] to-[#8B5CF6] text-white font-bold text-xs hover:opacity-95 transition-all shadow-md shadow-[#4F7CFF]/20"
-                            >
-                              Enquire Now
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
-
-            {/* Custom Track Banner Card */}
-            <div className="rounded-2xl bg-gradient-to-br from-purple-50/70 via-white to-blue-50/70 border-2 border-dashed border-purple-200 hover:border-purple-400 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 transition-all duration-300 hover:shadow-xl shadow-sm group">
-              <div className="max-w-2xl">
-                <div className="flex items-center gap-3 mb-3">
-                  <span className="text-[11px] font-semibold text-purple-700 bg-purple-100 px-2.5 py-1 rounded-md border border-purple-200 flex items-center gap-1.5">
-                    <Sparkles className="w-3 h-3 text-purple-600" />
-                    Custom & Team Training
-                  </span>
-                  <span className="text-[11px] font-medium text-emerald-600">
-                    Flexible Pacing
-                  </span>
-                </div>
-
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 mb-2 group-hover:text-purple-700 transition-colors">
-                  Custom & Career Switcher Tracks
-                </h3>
-
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
-                  Looking to switch into tech from another field, or need a customized syllabus for your team? Our advisors create tailored study plans matching your background across all 5 core domains.
-                </p>
-
-                <div className="flex flex-wrap gap-1.5">
-                  {['Beginner Onboarding', 'Personalized Pace', '1-on-1 Mentorship', 'Custom Projects', 'Career Coaching'].map((skill, sIdx) => (
-                    <span key={sIdx} className="text-[10px] font-medium px-2.5 py-1 rounded bg-white text-purple-700 border border-purple-200">
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0 min-w-[210px]">
-                <Link
-                  to="/programs"
-                  className="text-center py-2.5 px-5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-semibold text-xs border border-slate-200 transition-colors"
-                >
-                  All Curricula
-                </Link>
-                <button
-                  onClick={() => onOpenAdvisorModal('Custom & Corporate Track')}
-                  className="text-center py-2.5 px-5 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#4F7CFF] text-white font-bold text-xs hover:opacity-95 transition-all shadow-md shadow-[#8B5CF6]/20"
-                >
-                  Request Custom Track
-                </button>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* ================= WHY ASTRA PATHWAYS ================= */}
-      <section className="py-20 bg-white text-[#0B1020]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            
-            <div className="space-y-6">
-              <span className="text-xs font-bold tracking-widest uppercase text-[#8B5CF6] bg-[#8B5CF6]/10 px-3 py-1 rounded-full">
-                Our Educational Philosophy
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B1020] tracking-tight leading-tight">
-                Why Choose Astra Pathways for Your Technical Development?
-              </h2>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
-                Traditional education frequently over-emphasizes abstract memorization, while casual tutorials fail to prepare learners for production codebases. Astra Pathways bridges this gap through rigorous, deliberate practice and clear pathways.
-              </p>
-
-              <div className="space-y-4 pt-2">
-                {[
-                  { title: 'Skills-First Education', desc: 'Curricula engineered backwards from real engineering job competencies, focusing on what developers actually do daily.' },
-                  { title: 'Structured Progression', desc: 'No guessing what to learn next. Clear modules advance progressively from foundations to complex architectures.' },
-                  { title: 'Actionable Feedback', desc: 'Experienced practitioners review your code milestone submissions, highlighting edge cases and security best practices.' },
-                  { title: 'Transparent Support', desc: 'Realistic, honest career guidance and placement assistance without exaggerated promises or marketing tricks.' }
-                ].map((item, idx) => (
-                  <div key={idx} className="flex items-start gap-3.5">
-                    <div className="w-6 h-6 rounded-full bg-[#4F7CFF]/15 text-[#4F7CFF] flex items-center justify-center shrink-0 mt-0.5">
-                      <CheckCircle2 className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <h4 className="text-sm font-bold text-[#0B1020]">{item.title}</h4>
-                      <p className="text-xs text-gray-600 leading-relaxed mt-0.5">{item.desc}</p>
+                          </article>
+                        );
+                      })}
                     </div>
                   </div>
-                ))}
-              </div>
-            </div>
+                );
+              })}
 
-            {/* Visual Card Graphic */}
-            <div className="relative">
-              <div className="p-8 rounded-3xl bg-[#0B1020] text-white shadow-2xl border border-white/10 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-[#4F7CFF]/10 rounded-full blur-3xl pointer-events-none" />
-                
-                <div className="flex items-center gap-3 pb-6 border-b border-white/10">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-[#4F7CFF] to-[#8B5CF6] flex items-center justify-center">
-                    <Rocket className="w-5 h-5 text-white" />
-                  </div>
-                  <div>
-                    <h4 className="text-base font-bold text-white">The Astra Competency Standard</h4>
-                    <span className="text-xs text-gray-400">Holistic Engineering Readiness</span>
-                  </div>
-                </div>
-
-                <div className="space-y-4 py-6">
-                  <div className="p-4 rounded-xl bg-white/5 border border-white/5">
-                    <div className="flex items-center justify-between text-xs mb-1.5 font-medium">
-                      <span>Practical Architecture Proficiency</span>
-                      <span className="text-[#4F7CFF] font-bold">Comprehensive</span>
-                    </div>
-                    <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
-                      <div className="w-[90%] h-full bg-gradient-to-r from-[#4F7CFF] to-[#8B5CF6]" />
-                    </div>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-white/5 border border-white/5">
-                    <div className="flex items-center justify-between text-xs mb-1.5 font-medium">
-                      <span>Code Quality & Testing Standards</span>
-                      <span className="text-[#8B5CF6] font-bold">Rigorous</span>
-                    </div>
-                    <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
-                      <div className="w-[85%] h-full bg-gradient-to-r from-[#4F7CFF] to-[#8B5CF6]" />
-                    </div>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-white/5 border border-white/5">
-                    <div className="flex items-center justify-between text-xs mb-1.5 font-medium">
-                      <span>Technical Presentation & Interviews</span>
-                      <span className="text-emerald-400 font-bold">Guided</span>
-                    </div>
-                    <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
-                      <div className="w-[95%] h-full bg-gradient-to-r from-[#4F7CFF] to-emerald-400]" />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs text-gray-400">
-                  <span>Continuous Lab Diagnostics</span>
-                  <span className="text-gray-300 font-semibold">Active Enrollment</span>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* ================= LEARNING JOURNEY ================= */}
-      <section className="py-20 bg-[#F5F7FC] text-[#0B1020]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs font-bold tracking-widest uppercase text-[#4F7CFF] bg-[#4F7CFF]/10 px-3 py-1 rounded-full">
-              Structured Roadmap
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B1020] tracking-tight mt-3">
-              The Astra Learning Journey
-            </h2>
-            <p className="text-gray-600 text-sm sm:text-base mt-3">
-              A transparent, six-step journey transforming technical ambition into demonstrable capability.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {learningSteps.map((item, idx) => (
-              <div 
-                key={idx}
-                className="p-6 rounded-2xl bg-white border border-gray-200/80 shadow-sm hover:shadow-md transition-all relative overflow-hidden group"
-              >
-                <span className="text-4xl font-black text-gray-100 group-hover:text-[#4F7CFF]/15 transition-colors absolute top-4 right-4 select-none">
-                  {item.step}
-                </span>
-                <span className="inline-block text-xs font-bold text-[#4F7CFF] mb-2 uppercase tracking-wider">
-                  Phase {item.step}
-                </span>
-                <h3 className="text-lg font-bold text-[#0B1020] mb-2 relative z-10">
-                  {item.title}
-                </h3>
-                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed relative z-10">
-                  {item.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ================= PRACTICAL PROJECTS SECTION ================= */}
-      {/* ================= PRACTICAL PROJECTS SECTION - Light Theme ================= */}
-      <section className="py-20 bg-white text-slate-900 border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs font-bold tracking-widest uppercase text-blue-700 bg-blue-100/80 px-3 py-1 rounded-full border border-blue-200">
-              Build Real Things
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-3">
-              Sample Projects You Will Build
-            </h2>
-            <p className="text-slate-600 text-sm sm:text-base mt-3 leading-relaxed">
-              Every course is built around real, portfolio-ready projects. You will create apps, websites, and data dashboards that you can show to employers.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {sampleProjects.map((proj, idx) => {
-              const Icon = proj.icon;
-              return (
-                <div 
-                  key={idx}
-                  className="p-6 rounded-2xl bg-slate-50 border border-slate-200/90 hover:border-[#4F7CFF]/50 transition-all hover:-translate-y-1 shadow-xs hover:shadow-md"
-                >
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-10 h-10 rounded-xl bg-blue-100 text-[#4F7CFF] flex items-center justify-center">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <span className="block text-[11px] font-semibold text-purple-700">
-                        {proj.program}
-                      </span>
-                      <h3 className="text-base font-bold text-slate-900 leading-tight">
-                        {proj.title}
-                      </h3>
-                    </div>
-                  </div>
-
-                  <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                    {proj.desc}
+              {/* Custom & Career Switcher Track */}
+              <div className="stock-surface p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div className="max-w-2xl space-y-2">
+                  <h3 className="text-xl font-medium text-ink">
+                    Custom and corporate team study plans
+                  </h3>
+                  <p className="text-base text-ink-2 leading-relaxed">
+                    Switching from a non-technical field or onboarding an engineering cohort? Work with our curriculum leads to configure pacing across any of the 5 core domains.
                   </p>
-
-                  <div className="flex flex-wrap gap-1.5 pt-3 border-t border-slate-200/80">
-                    {proj.tags.map((tag, tIdx) => (
-                      <span key={tIdx} className="text-[10px] font-medium px-2 py-0.5 rounded bg-white text-slate-700 border border-slate-200 shadow-xs">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
                 </div>
-              );
-            })}
+
+                <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0 w-full lg:w-auto lg:min-w-[220px]">
+                  <button
+                    type="button"
+                    onClick={() => onOpenAdvisorModal('Custom & Corporate Track')}
+                    className="btn-ink btn-ink-sm justify-center"
+                  >
+                    Request custom track
+                  </button>
+                  <Link to="/programs" className="btn-card btn-card-sm justify-center">
+                    Compare all tracks
+                  </Link>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ================= SCREEN 4: ENGINEERING ARTIFACTS (Single Contrast Dark Band) ================= */}
+      <section className="py-16 lg:py-24 board-surface">
+        <div className="container-shell space-y-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+            <div className="lg:col-span-7">
+              <h2 className="text-board-type">
+                Built software, reviewed line by line
+              </h2>
+            </div>
+            <div className="lg:col-span-5">
+              <p className="lead text-board-muted">
+                Inspect real deployment architectures and mentor pull-request feedback workflows you practice inside every cohort.
+              </p>
+            </div>
+          </div>
+
+          <EngineeringArtifactPreview />
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6 border-t border-board-rule">
+            {featuredBuilds.map((item) => (
+              <Link
+                key={item.title}
+                to={`/programs?category=${encodeURIComponent(item.categoryQuery)}`}
+                className="group no-underline p-5 rounded-[var(--radius-card)] bg-board-2/70 hover:bg-board-2 border border-board-rule hover:border-board-rule-2 transition-colors flex flex-col justify-between space-y-3"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-board-muted">{item.program}</span>
+                    <ArrowUpRight className="w-4 h-4 text-board-muted group-hover:text-board-type transition-colors" aria-hidden="true" />
+                  </div>
+                  <h3 className="text-lg font-medium text-board-type">{item.title}</h3>
+                  <p className="text-base text-board-muted leading-relaxed">{item.desc}</p>
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ================= CAREER SUPPORT SECTION ================= */}
-      <section className="py-20 bg-slate-50/50 text-[#0B1020] border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mx-auto text-center mb-14">
-            <span className="text-xs font-bold tracking-widest uppercase text-[#4F7CFF] bg-[#4F7CFF]/10 px-3 py-1 rounded-full">
-              Career Readiness
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B1020] tracking-tight mt-3">
-              Friendly Career & Placement Support
-            </h2>
-            <p className="text-gray-600 text-sm sm:text-base mt-3 leading-relaxed">
-              We help you prepare for job opportunities with personal resume feedback, mock coding interviews, and guided company outreach.
-            </p>
+      {/* ================= SCREEN 5: 6-STEP LEARNING JOURNEY (Pinned Chapters Split) ================= */}
+      <section className="py-24 lg:py-32 bg-paper">
+        <div className="container-shell">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-5">
+              <h2 className="text-ink">From fundamentals to deployed work in six steps</h2>
+              <p className="lead text-ink-2">
+                No passive video binges. Every weekend builds sequentially toward inspected repositories and portfolio defense.
+              </p>
+              <div className="pt-2">
+                <Link to="/learning-approach" className="btn-card btn-card-sm whitespace-nowrap">
+                  <span>Explore methodology</span>
+                </Link>
+              </div>
+            </div>
+
+            <ol className="lg:col-span-7 divide-y divide-rule border-t border-b border-rule list-none p-0 m-0">
+              {learningSteps.map((item) => (
+                <li key={item.step} className="py-6 sm:py-7 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-start">
+                  <div className="sm:col-span-4">
+                    <span className="num text-2xl font-semibold text-accent-2 block leading-none">{item.step}</span>
+                    <span className="text-xs font-medium text-muted block mt-1.5">{item.artifact}</span>
+                  </div>
+                  <div className="sm:col-span-8 space-y-1.5">
+                    <h3 className="text-lg font-medium text-ink">{item.title}</h3>
+                    <p className="text-base text-ink-2 leading-relaxed">{item.desc}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      {/* ================= SCREEN 6: CAREER SUPPORT & POLICY DISCLOSURE ================= */}
+      <section className="py-16 lg:py-24 bg-paper-2">
+        <div className="container-shell space-y-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+            <div className="lg:col-span-6">
+              <h2 className="text-ink">Structured career &amp; interview preparation</h2>
+            </div>
+            <div className="lg:col-span-6">
+              <p className="lead text-ink-2">
+                Skill-to-Scale tracks and advisory support convert completed technical work into clear hiring-ready profiles.
+              </p>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {[
-              { title: 'Resume Development', desc: 'Craft a clean, professional resume that clearly highlights your projects and practical skills.' },
-              { title: 'LinkedIn & GitHub Polish', desc: 'Set up your profiles so recruiters and tech teams can easily see what you can build.' },
-              { title: 'Mock Tech Interviews', desc: 'Practice answering real coding challenges and interview questions with supportive mentors.' },
-              { title: 'Placement Assistance', desc: 'Get personal guidance on finding open roles, applying to companies, and handling offers.' }
+              { title: 'Technical resume audit', desc: 'Translate architectures, API deliverables, and capstone metrics into clean ATS-ready engineering resumes.' },
+              { title: 'GitHub & LinkedIn structure', desc: 'Clean commit histories, deployment previews, and README documentation hiring engineers inspect first.' },
+              { title: 'Mock interview simulations', desc: 'Timed algorithmic problem solving, debugging sessions, and architectural trade-off defense.' },
+              { title: 'Guided job-search outreach', desc: 'Organized role evaluation, application tailoring, and honest offer preparation without false promises.' },
             ].map((support, idx) => (
-              <div key={idx} className="p-6 rounded-2xl bg-white border border-gray-200/80 shadow-xs">
-                <h3 className="text-base font-bold text-[#0B1020] mb-2">{support.title}</h3>
-                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">{support.desc}</p>
+              <div key={support.title} className="pt-5 border-t border-rule space-y-2">
+                <span className="num text-xs font-medium text-accent-2 block">0{idx + 1}</span>
+                <h3 className="text-lg font-medium text-ink">{support.title}</h3>
+                <p className="text-base text-ink-2 leading-relaxed">{support.desc}</p>
               </div>
             ))}
           </div>
 
-          {/* Mandatory Transparent Disclaimer Box - Light Theme */}
-          <div className="p-6 sm:p-8 rounded-2xl bg-blue-50/70 text-slate-800 border border-blue-200/90 max-w-4xl mx-auto shadow-xs">
-            <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-xl bg-white text-[#4F7CFF] border border-blue-200 flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
-                <Shield className="w-5 h-5" />
-              </div>
-              <div className="space-y-2">
-                <h4 className="text-base font-bold text-slate-900">Our Placement Assistance Policy</h4>
-                <p className="text-xs sm:text-sm leading-relaxed text-slate-700">
+          {/* Real Criteria Rubric + Verbatim Institutional Transparency Statement (Aligned to full wrap) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div className="lg:col-span-7 stock-surface p-6 sm:p-8 flex items-start gap-4">
+              <Shield className="w-5 h-5 text-accent-2 shrink-0 mt-1" aria-hidden="true" />
+              <div className="space-y-2.5">
+                <h3 className="text-lg font-medium text-ink">Our Placement Assistance Policy</h3>
+                <p className="text-base leading-relaxed text-ink-2">
                   “We support learners in preparing for career opportunities through structured guidance, interview preparation, resume support, and placement assistance. Employment outcomes depend on individual skills, preparation, eligibility, and employer requirements.”
                 </p>
-                <p className="text-[11px] text-slate-500">
-                  Madyan Holdings and Astra Pathways never make exaggerated claims or fake job guarantees. We focus on giving you high-quality, practical skills and honest mentorship.
+                <p className="text-sm text-muted">
+                  Madyan Holdings and Astra Pathways never advertise fabricated guarantees or artificial employment percentages.
                 </p>
               </div>
             </div>
-          </div>
 
+            <div className="lg:col-span-5 stock-surface border-t-2 border-t-accent p-6 sm:p-8 space-y-3">
+              <div className="flex items-center gap-2 text-sm font-medium text-accent-2">
+                <Terminal className="w-4 h-4" aria-hidden="true" />
+                <span>Evaluation rubric used in every review</span>
+              </div>
+              <ul className="divide-y divide-rule border-t border-b border-rule text-base text-ink-2 list-none p-0 m-0">
+                <li className="py-2.5 flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-success shrink-0" aria-hidden="true" />
+                  <span>Typed inputs, boundary guards &amp; error paths</span>
+                </li>
+                <li className="py-2.5 flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-success shrink-0" aria-hidden="true" />
+                  <span>Modular architecture &amp; schema trade-offs</span>
+                </li>
+                <li className="py-2.5 flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-success shrink-0" aria-hidden="true" />
+                  <span>Reproducible tests &amp; live README documentation</span>
+                </li>
+              </ul>
+              <Link to="/career-support" className="inline-flex items-center gap-1.5 text-sm font-medium text-ink link-draw pt-1">
+                <span>View career services details</span>
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* ================= BLOGS & RESOURCES PREVIEW ================= */}
+      {/* ================= SCREEN 7: FACULTY GUIDES ================= */}
       {blogs.length > 0 && (
-        <section className="py-20 bg-[#F5F7FC] text-[#0B1020]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+        <section className="py-20 lg:py-28 bg-paper">
+          <div className="container-shell">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
               <div>
-                <span className="text-xs font-bold tracking-widest uppercase text-[#4F7CFF] bg-[#4F7CFF]/10 px-3 py-1 rounded-full">
-                  Educational Insights
-                </span>
-                <h2 className="text-3xl font-extrabold text-[#0B1020] tracking-tight mt-3">
-                  Articles & Learning Resources
-                </h2>
+                <h2 className="text-ink">Faculty guides &amp; technical articles</h2>
+                <p className="lead text-ink-2 mt-2">
+                  Architecture tutorials and career roadmaps authored by Astra instructors.
+                </p>
               </div>
-              <Link
-                to="/resources"
-                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#4F7CFF] hover:text-[#8B5CF6] transition-colors"
-              >
-                Explore All Articles <ArrowRight className="w-4 h-4" />
+              <Link to="/resources" className="btn-card btn-card-sm shrink-0 whitespace-nowrap">
+                <span>Browse all articles</span>
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {blogs.map((b) => (
-                <article 
-                  key={b.id}
-                  className="rounded-2xl bg-white border border-gray-200/80 shadow-sm overflow-hidden flex flex-col justify-between hover:shadow-md transition-all group"
-                >
-                  <div className="p-6">
-                    <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
-                      <span className="font-semibold text-[#4F7CFF]">{b.category}</span>
-                      <span>{b.read_time}</span>
+                <article key={b.id} className="stock-surface border-t-2 border-t-accent flex flex-col justify-between p-6 sm:p-7">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between text-xs text-muted">
+                      <span className="font-medium text-accent-2">{b.category}</span>
+                      <span className="num">{b.read_time}</span>
                     </div>
-
-                    <h3 className="text-lg font-bold text-[#0B1020] mb-2.5 group-hover:text-[#4F7CFF] transition-colors leading-snug">
-                      <Link to={`/resources/${b.slug}`}>
+                    <h3 className="text-lg font-medium text-ink leading-snug">
+                      <Link to={`/resources/${b.slug}`} className="no-underline hover:text-accent-2 transition-colors">
                         {b.title}
                       </Link>
                     </h3>
-
-                    <p className="text-xs sm:text-sm text-gray-600 line-clamp-3 leading-relaxed mb-4">
+                    <p className="text-base text-ink-2 line-clamp-3 leading-relaxed">
                       {b.summary}
                     </p>
                   </div>
 
-                  <div className="px-6 py-4 bg-gray-50/50 border-t border-gray-100 flex items-center justify-between text-xs">
-                    <span className="text-gray-500 font-medium">{b.author_name}</span>
+                  <div className="pt-5 mt-6 border-t border-rule flex items-center justify-between text-sm">
+                    <span className="text-muted">{b.author_name}</span>
                     <Link
                       to={`/resources/${b.slug}`}
-                      className="font-bold text-[#4F7CFF] group-hover:text-[#8B5CF6] flex items-center gap-1"
+                      className="font-medium text-accent-2 link-draw inline-flex items-center gap-1 whitespace-nowrap"
                     >
-                      Read Guide <ArrowRight className="w-3.5 h-3.5" />
+                      <span>Read guide</span>
                     </Link>
                   </div>
                 </article>
@@ -1097,96 +707,59 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAdvisorModal }) => {
         </section>
       )}
 
-      {/* ================= FAQ SECTION ================= */}
-      <section className="py-20 bg-white text-[#0B1020]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14">
-            <span className="text-xs font-bold tracking-widest uppercase text-[#4F7CFF] bg-[#4F7CFF]/10 px-3 py-1 rounded-full">
-              Common Inquiries
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B1020] tracking-tight mt-3">
-              Frequently Asked Questions
-            </h2>
-            <p className="text-gray-600 text-sm sm:text-base mt-2">
-              Clear answers to help you navigate your educational decisions.
-            </p>
-          </div>
+      {/* ================= SCREEN 8: OPEN FAQ & CLOSING ACTION ================= */}
+      <section className="py-16 lg:py-24 bg-paper-2 border-t border-rule space-y-16">
+        <div className="container-shell">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div className="lg:col-span-4 space-y-4">
+              <h2 className="text-ink">Common questions, answered openly</h2>
+              <p className="text-base text-ink-2 leading-relaxed">
+                Key policies, schedules, and prerequisite expectations before enrolling.
+              </p>
+              <Link
+                to="/faq"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-accent-2 link-draw"
+              >
+                <span>Search complete FAQ archive</span>
+              </Link>
+            </div>
 
-          <div className="space-y-4">
-            {faqs.map((faq) => {
-              const isOpen = openFaq === faq.id;
-              return (
-                <div 
-                  key={faq.id}
-                  className="rounded-2xl border border-gray-200 overflow-hidden transition-all"
-                >
-                  <button
-                    onClick={() => setOpenFaq(isOpen ? null : faq.id)}
-                    className="w-full text-left p-5 flex items-center justify-between gap-4 font-bold text-base text-[#0B1020] hover:text-[#4F7CFF] transition-colors"
-                    aria-expanded={isOpen}
-                  >
-                    <span>{faq.question}</span>
-                    {isOpen ? (
-                      <ChevronUp className="w-5 h-5 text-[#4F7CFF] shrink-0" />
-                    ) : (
-                      <ChevronDown className="w-5 h-5 text-gray-400 shrink-0" />
-                    )}
-                  </button>
-                  {isOpen && (
-                    <div className="px-5 pb-5 pt-1 text-sm text-gray-600 leading-relaxed border-t border-gray-100 bg-gray-50/50">
-                      {faq.answer}
-                    </div>
-                  )}
+            <dl className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-8 m-0">
+              {faqs.map((faq) => (
+                <div key={faq.id} className="pt-4 border-t border-rule space-y-2">
+                  <dt className="text-base font-medium text-ink">{faq.question}</dt>
+                  <dd className="text-base text-ink-2 leading-relaxed m-0">{faq.answer}</dd>
                 </div>
-              );
-            })}
+              ))}
+            </dl>
           </div>
+        </div>
 
-          <div className="text-center mt-10">
-            <Link
-              to="/faq"
-              className="text-sm font-bold text-[#4F7CFF] hover:text-[#8B5CF6] transition-colors inline-flex items-center gap-1.5"
-            >
-              Browse complete FAQ knowledgebase <ArrowRight className="w-4 h-4" />
-            </Link>
+        {/* Clean Aligned Close Row before Dark Footer */}
+        <div className="container-shell pt-8">
+          <div className="stock-surface border-l-4 border-l-accent p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-2xl">
+              <h2 className="text-ink">Ready to choose your engineering track?</h2>
+              <p className="lead text-ink-2">
+                Inspect full module syllabi or talk through prerequisites with an Astra academic advisor.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 shrink-0">
+              <Link to="/programs" className="btn-ink whitespace-nowrap">
+                <span>Browse training tracks</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => onOpenAdvisorModal()}
+                className="btn-card whitespace-nowrap"
+              >
+                <MessageSquare className="w-4 h-4 text-accent-2" aria-hidden="true" />
+                <span>Book advisor call</span>
+              </button>
+            </div>
           </div>
         </div>
       </section>
-
-      {/* ================= FINAL CTA - Light & Inspiring ================= */}
-      <section className="py-24 bg-gradient-to-b from-blue-50/80 via-indigo-50/30 to-white text-slate-900 text-center relative overflow-hidden border-t border-slate-200">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold bg-white text-[#4F7CFF] border border-blue-200 shadow-xs mb-6">
-            <Sparkles className="w-3.5 h-3.5 text-[#4F7CFF]" />
-            Your Tech Career Starts Today
-          </span>
-
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-6 max-w-3xl mx-auto leading-tight">
-            Ready to Build Real Skills with Astra Pathways?
-          </h2>
-
-          <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed mb-10">
-            Take the first step toward an exciting tech career. Explore our beginner-friendly courses or chat with a friendly advisor to find the perfect track for you.
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto">
-            <Link
-              to="/programs"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#4F7CFF] to-[#8B5CF6] text-white font-bold text-sm sm:text-base hover:opacity-95 shadow-lg shadow-[#4F7CFF]/25 transition-all hover:-translate-y-0.5"
-            >
-              Explore Programs
-            </Link>
-
-            <button
-              onClick={() => onOpenAdvisorModal()}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm sm:text-base border border-slate-300 shadow-xs transition-all hover:-translate-y-0.5"
-            >
-              Talk to an Advisor
-            </button>
-          </div>
-        </div>
-      </section>
-
     </div>
   );
 };

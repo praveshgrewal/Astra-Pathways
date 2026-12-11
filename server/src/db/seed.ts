@@ -31,48 +31,93 @@ export const programsData = [
       'Prepare for industry certifications with guided practice assessments'
     ]),
     skills_covered: JSON.stringify([
-      'Foundational Computer Ops', 'Python Programming', 'NumPy & Pandas', 'Machine Learning Basics', 'Predictive Modeling', 'FastAPI', 'Certification Readiness'
+      'Foundational Computer Ops', 'Python & CLI', 'NumPy & Pandas', 'Supervised & Unsupervised ML', 'Feature Engineering & PCA', 'FastAPI & Docker Serving', 'Certification Readiness'
     ]),
     tools_technologies: JSON.stringify([
-      'Python 3.12', 'Jupyter Notebooks', 'Scikit-Learn', 'Pandas', 'FastAPI', 'Git & GitHub'
+      'Python 3.12', 'NumPy & Pandas', 'Scikit-Learn', 'PyTorch Intro', 'FastAPI & Pydantic', 'Docker', 'Streamlit / Gradio', 'Git & GitHub'
     ]),
     curriculum_modules: JSON.stringify([
       {
-        title: 'Module 1: Foundational Computer Operations & Python Basics',
-        description: 'Start from essential computer workflows, terminal navigation, and Python fundamentals.',
-        topics: ['Foundational Computer Operation Sessions', 'Setting Up Python & Jupyter Notebooks', 'Writing Clean Python Scripts', 'Working with Files, Folders & Git Basics']
+        title: 'MOD 01: Foundational Computer Operations & Python Launchpad',
+        description: 'Weeks 1–5 (5 Weeks) • 35 Hours — Zero-prerequisite onboarding into modern OS, terminal navigation, IDE workflows, GitHub version control, and beginner Python programming.',
+        topics: [
+          'Computer Operations Essentials: OS file architecture, terminal basics, package and environment setup',
+          'Command Line & Git Basics: Version control discipline, commits, and GitHub repositories',
+          'Python Fundamentals: Variables, control flow, functions, file handling, and error safety',
+          'Clean Coding Habits: Modular scripts, logging, and reproducible workflows',
+          'Hands-On Lab: Set up isolated Python workspace, 3 CLI utilities, and CSV Expense Classifier script'
+        ]
       },
       {
-        title: 'Module 2: Data Exploration & Cleaning with Python',
-        description: 'Inspect tables, fix incomplete datasets, and build clear visual charts.',
-        topics: ['Working with Tables using Pandas', 'Handling Missing Values & Outliers', 'Exploratory Data Analysis', 'Creating Clear Visuals with Seaborn']
+        title: 'MOD 02: Scientific Python, Data Preprocessing & Visual Intuition',
+        description: 'Weeks 6–10 (5 Weeks) • 38 Hours — Transform raw, messy business records into clean numerical matrices ready for machine learning algorithms.',
+        topics: [
+          'NumPy Array Computing: Vectorized math, indexing, and matrix operations',
+          'Pandas Data Manipulation: Cleaning missing records, merges, groupings, and reshaping',
+          'Visual Pattern Discovery: Diagnostic distributions, correlation checks, and exploratory plots',
+          'Applied ML Math Intuition: Linear algebra, probability, and distance metrics intuition',
+          'Hands-On Lab: Clean noisy 50,000-row US housing/retail dataset and compute engineered features'
+        ]
       },
       {
-        title: 'Module 3: Core Machine Learning Models',
-        description: 'Learn how supervised algorithms find patterns and predict real outcomes.',
-        topics: ['Supervised Learning Concepts', 'Linear & Logistic Regression', 'Decision Trees & Random Forests', 'Model Accuracy Testing & Validation']
+        title: 'MOD 03: Supervised Machine Learning — Regression & Classification',
+        description: 'Weeks 11–17 (7 Weeks) • 52 Hours — Predictive modeling: splitting data cleanly, preventing data leakage, training regression and classification models, and scoring business impact.',
+        topics: [
+          'ML Workflow & Leakage Prevention: Train/validation/test splits, cross-validation, preprocessing pipelines',
+          'Regression Algorithms: Linear, Ridge/Lasso regularization, tree regression, and RMSE/MAE metrics',
+          'Classification Algorithms: Logistic regression, Decision Trees, Random Forests, and ROC-AUC scoring',
+          'Imbalanced Data Handling: Stratified sampling, precision/recall tradeoffs, and threshold tuning',
+          'Hands-On Lab: End-to-end Scikit-Learn pipeline predicting customer subscription churn with cross-validated ROC-AUC'
+        ]
       },
       {
-        title: 'Module 4: Pattern Discovery & Neural Network Intro',
-        description: 'Group unlabeled data, build basic neural networks, and explore pre-trained AI.',
-        topics: ['Customer Clustering & Segmentation', 'Anomaly Detection Basics', 'Introduction to Neural Networks', 'Using Pre-trained AI Models']
+        title: 'MOD 04: Unsupervised Learning, Clustering & Feature Engineering',
+        description: 'Weeks 18–22 (5 Weeks) • 38 Hours — Discover hidden structure without labels: customer segmentation, anomaly detection, dimensionality reduction, and high-signal feature design.',
+        topics: [
+          'Clustering Techniques: K-Means, hierarchical clustering, and DBSCAN segmentation',
+          'Anomaly & Outlier Detection: Isolation Forests and z-score outlier diagnostics',
+          'Dimensionality Reduction: Principal Component Analysis (PCA) for high-dimensional feature spaces',
+          'Domain Feature Engineering: Target encoding, cyclical date features, and RFM behavior signals',
+          'Hands-On Lab: Segment an e-commerce customer base using K-Means and PCA'
+        ]
       },
       {
-        title: 'Module 5: Live Capstone Lab & Certification Prep',
-        description: 'Publish a working AI service and complete certification readiness workshops.',
-        topics: ['Saving & Serving Models with FastAPI', 'Building an Interactive Demo', 'Live Lab Walkthrough & Review', 'Industry Certification Exam Support']
+        title: 'MOD 05: Introduction to Neural Networks & Model Serving with FastAPI',
+        description: 'Weeks 23–28 (6 Weeks) • 45 Hours — Bridge foundational neural networks with modern software engineering by packaging trained models into validated REST APIs.',
+        topics: [
+          'Neural Network Building Blocks: Perceptrons, activations, loss functions, and backpropagation',
+          'Intro to PyTorch Tensors: Autograd mechanics, datasets, and feedforward training loops',
+          'Serving Models via FastAPI: Pydantic schema validation, /predict endpoints, and OpenAPI docs',
+          'Intro to Container Packaging: Packaging ML APIs reliably with Docker',
+          'Hands-On Lab: Serialize churn predictor and expose validated /predict FastAPI endpoint in Docker'
+        ]
+      },
+      {
+        title: "MOD 06: Learner's Industry Capstone & Entry-Level Certification Prep",
+        description: 'Weeks 29–34 (6 Weeks) • 42 Hours — Synthesize Pathway A skills into a polished capstone project and build readiness for Azure AI-900 & AWS AI Practitioner credentials.',
+        topics: [
+          'End-to-End Capstone Build: Clean pipeline, trained ML model, FastAPI backend & Streamlit/Gradio UI',
+          'Responsible & Ethical AI: Bias auditing, transparency, and model card documentation',
+          'Certification Practice Labs: Guided drills for Azure AI Fundamentals (AI-900) & AWS AI Practitioner (AIF-C01)',
+          'Hands-On Lab: Complete ML app with interactive UI, documented GitHub repo, and 5-min walkthrough'
+        ]
       }
     ]),
     sample_projects: JSON.stringify([
       {
-        title: 'Customer Trend & Retention Predictor',
-        description: 'A practical model that identifies which customers are likely to cancel a subscription, helping teams intervene early.',
-        tags: ['Python', 'Scikit-Learn', 'Pandas', 'FastAPI']
+        title: 'Retail Data Cleaner & Visual Diagnostic Toolkit',
+        description: 'Automated Pandas/NumPy cleaning utility and exploratory chart suite transforming noisy raw retail records into ML-ready datasets.',
+        tags: ['Python', 'NumPy', 'Pandas', 'Visualization']
       },
       {
-        title: 'Smart Product Categorization Assistant',
-        description: 'An automated classification tool that reads product descriptions and assigns accurate catalog tags.',
-        tags: ['Python', 'Text Analysis', 'Classification']
+        title: 'Customer Churn & Retention Prediction Engine',
+        description: 'End-to-end Scikit-Learn classification pipeline handling imbalanced classes with cross-validated ROC-AUC scoring and RFM features.',
+        tags: ['Scikit-Learn', 'Classification', 'Cross-Validation', 'Feature Engineering']
+      },
+      {
+        title: 'Real-Time Credit Risk Scoring Microservice',
+        description: 'Serialized risk model exposed via a schema-validated FastAPI /predict endpoint packaged in Docker with an interactive demo interface.',
+        tags: ['FastAPI', 'Pydantic', 'Docker', 'ML Serving']
       }
     ]),
     learning_methodology: 'Live weekend classes (Saturday & Sunday, 1.5–2 hours/session) with recordings & transcripts, starting with foundational computer operation sessions paired with live projects, labs, and hands-on exercises.',
@@ -110,48 +155,87 @@ export const programsData = [
       'Pass technical screening tests and behavioral interviews through structured mock interview drills'
     ]),
     skills_covered: JSON.stringify([
-      'Python & Software Engineering', 'Supervised & Unsupervised ML', 'Deep Learning & PyTorch', 'Generative AI & LLMs / RAG', 'MLOps & Docker', 'FastAPI Production APIs', 'Interview & Career Readiness'
+      'Python & Software Engineering', 'XGBoost / LightGBM & SHAP', 'Deep Learning & PyTorch', 'Computer Vision & NLP Transformers', 'MLflow & Drift MLOps', 'FastAPI & AWS Deployment', 'Career Transition Services'
     ]),
     tools_technologies: JSON.stringify([
-      'Python 3.12', 'Scikit-Learn', 'PyTorch', 'Hugging Face / LLMs', 'FastAPI', 'Docker', 'GitHub'
+      'Python 3.12', 'Scikit-Learn', 'XGBoost / LightGBM / Optuna', 'PyTorch', 'Hugging Face & ONNX', 'MLflow & Evidently AI', 'FastAPI & Docker', 'AWS SageMaker / GitHub'
     ]),
     curriculum_modules: JSON.stringify([
       {
-        title: 'Module 1: Foundational Computer Operations & Engineering Setup',
-        description: 'Establish rock-solid computer operations, command-line workflows, Git versioning, and Python fundamentals.',
-        topics: ['Foundational Computer Operation Sessions', 'Terminal & Environment Management', 'Python Programming Mastery', 'Git & GitHub Portfolio Workflows']
+        title: 'MOD 01–03: Accelerated Foundations: Computer Ops, Python Engineering & Classical ML',
+        description: 'Months 1–4 (16 Weeks) • 115 Hours — Beginner onboarding (Foundational Computer Operations, CLI, Git), clean Python software design, NumPy/Pandas, and complete Scikit-Learn supervised and unsupervised modeling.',
+        topics: [
+          'Computer Ops & Modular Python: Terminal workflows, OOP software design, pytest, and structured logging',
+          'Feature Engineering & Pipelines: Reproducible preprocessing pipelines with NumPy, Pandas, and Scikit-Learn',
+          'Core ML & Clustering: Supervised regression/classification, K-Means/DBSCAN segmentation, and PCA'
+        ]
       },
       {
-        title: 'Module 2: Applied Statistics, Data Engineering & Classical ML',
-        description: 'Build reliable data pipelines and train high-accuracy supervised and unsupervised models.',
-        topics: ['NumPy, Pandas & SQL Data Prep', 'Feature Engineering & Cross-Validation', 'Regression, Classification & Ensembles', 'Hyperparameter Tuning & Model Evaluation']
+        title: 'MOD 04: Gradient Boosting, Hyperparameter Optimization & Model Explainability',
+        description: 'Months 5–6 (8 Weeks) • 62 Hours — Master enterprise tabular machine learning algorithms, automated tuning, and explainable model auditing.',
+        topics: [
+          'Advanced Tree Ensembles: XGBoost, LightGBM, and CatBoost for tabular scoring systems',
+          'Automated Tuning: Hyperparameter search with Optuna and nested cross-validation',
+          'Explainable AI (XAI): Global and local prediction explanations using SHAP'
+        ]
       },
       {
-        title: 'Module 3: Deep Learning, Neural Networks & NLP',
-        description: 'Architect neural networks for computer vision, text understanding, and sequence modeling.',
-        topics: ['Neural Network Architectures in PyTorch', 'Natural Language Processing & Embeddings', 'Transfer Learning & Fine-Tuning', 'Evaluation Metrics & Error Analysis']
+        title: 'MOD 05: Deep Learning Engineering with PyTorch',
+        description: 'Months 7–8 (8 Weeks) • 65 Hours — Architect and debug custom deep neural networks in PyTorch: autograd, training loops, regularization, and GPU acceleration.',
+        topics: [
+          'PyTorch Core & Training Loops: Tensors, custom Datasets/DataLoaders, autograd, and optimizers',
+          'Stabilizing Deep Nets: BatchNorm, LayerNorm, residual connections, and Automatic Mixed Precision (AMP)',
+          'Debugging Neural Models: Diagnosing vanishing gradients, overfitting curves, and loss convergence'
+        ]
       },
       {
-        title: 'Module 4: Generative AI, RAG Systems & Production MLOps',
-        description: 'Build LLM-powered applications, vector search pipelines, and containerized APIs deployed to the cloud.',
-        topics: ['Prompt Engineering & LLM APIs', 'Retrieval-Augmented Generation (RAG)', 'Containerizing AI Services with Docker', 'Deploying & Monitoring FastAPI Endpoints']
+        title: 'MOD 06: Computer Vision & Classical/Transformer NLP Modeling',
+        description: 'Months 9–10 (9 Weeks) • 70 Hours — Build transfer-learning vision classifiers, fine-tune transformer encoders for text & NER, and compress models for production latency.',
+        topics: [
+          'Computer Vision Pipelines: Transfer learning with ResNet, ConvNeXt, and Vision Transformers (ViT)',
+          'NLP & Transformer Encoders: Fine-tuning BERT and DeBERTa via Hugging Face for classification & NER',
+          'Model Compression Basics: Exporting models to ONNX Runtime and applying quantization'
+        ]
       },
       {
-        title: 'Module 5: Career Transition Services & Job-Readiness Accelerator',
-        description: 'Intensive job-readiness phase designed to showcase your projects and convert interviews.',
-        topics: ['Resume & Cover Letter Writing Workshops', 'LinkedIn & GitHub Profile Optimization', 'Mock Interview Drills & Technical Screening Tests', 'Targeted Profile Marketing & Certification Support']
+        title: 'MOD 07: Production MLOps, Experiment Tracking & Cloud Deployment',
+        description: 'Months 11–12 (8 Weeks) • 62 Hours — Operationalize ML pipelines with experiment lineage, model registries, drift monitoring, and containerized AWS serving.',
+        topics: [
+          'MLflow Lifecycle: Experiment tracking, parameter/artifact logging, and model registry staging',
+          'Data & Concept Drift: Evidently AI monitoring, PSI/KS drift checks, and canary traffic routing',
+          'Scalable Cloud Serving: FastAPI endpoints, Docker containers, GitHub Actions CI/CD, and AWS SageMaker'
+        ]
+      },
+      {
+        title: 'MOD 08: Capstone Portfolio Studio, AWS ML Prep & Career Transition',
+        description: 'Months 13–15 (10 Weeks) • 66 Hours — Deliver a flagship multi-service ML capstone, complete AWS ML (MLA-C01) / Azure AI-102 drills, and graduate with Career Transition Services.',
+        topics: [
+          'Production Capstone Architecture: End-to-end training, tracking, drift telemetry, and containerized API',
+          'Vendor Cert Readiness: Practice scenarios for AWS ML Engineer (MLA-C01) & Azure AI-102',
+          'US Career Transition Services: Resume & cover letter writing, LinkedIn & GitHub optimization, mock interviews & profile marketing'
+        ]
       }
     ]),
     sample_projects: JSON.stringify([
       {
-        title: 'Enterprise Document RAG & Knowledge Assistant',
-        description: 'A production-ready Retrieval-Augmented Generation AI application containerized with Docker and served over FastAPI.',
-        tags: ['Python', 'LLMs / RAG', 'FastAPI', 'Docker']
+        title: 'Explainable Healthcare Readmission & Triage Predictor',
+        description: 'Gradient-boosted tabular risk model tuned with Optuna and audited with SHAP feature explanations for clinical decision support.',
+        tags: ['XGBoost', 'LightGBM', 'Optuna', 'SHAP']
       },
       {
-        title: 'End-to-End Customer Churn & Revenue Prediction Platform',
-        description: 'Complete ML training pipeline with automated evaluation, drift checks, and interactive analytics reporting.',
-        tags: ['Scikit-Learn', 'PyTorch', 'MLOps', 'SQL']
+        title: 'Visual Quality Inspection Classifier (CNN + ONNX)',
+        description: 'Transfer-learned PyTorch ResNet/ViT defect detector exported and benchmarked via quantized ONNX Runtime for low-latency inference.',
+        tags: ['PyTorch', 'ResNet / ViT', 'Computer Vision', 'ONNX']
+      },
+      {
+        title: 'Financial News Sentiment & Entity Classifier',
+        description: 'Fine-tuned Hugging Face DeBERTa transformer extracting market sentiment and named entities behind an API endpoint.',
+        tags: ['Hugging Face', 'DeBERTa', 'NLP', 'PyTorch']
+      },
+      {
+        title: 'Full-Lifecycle MLOps Dynamic Pricing & Demand Platform',
+        description: 'Production ML pipeline tracked in MLflow with Evidently AI drift alerts, FastAPI/Docker serving, and automated GitHub Actions deployment.',
+        tags: ['MLflow', 'Evidently AI', 'FastAPI', 'AWS / Docker']
       }
     ]),
     learning_methodology: 'Live weekend classes (Saturday & Sunday, 1.5–2 hours/session) with recordings & transcripts, full basic-to-advanced curriculum starting with foundational computer operation sessions, backed by live projects, labs, and structured career transition coaching.',
@@ -193,43 +277,87 @@ export const programsData = [
       'Design executive-ready visual dashboards and earn industry certifications'
     ]),
     skills_covered: JSON.stringify([
-      'Foundational Computer Ops', 'SQL Queries', 'Python for Analytics', 'Pandas', 'Data Cleaning', 'BI Dashboards', 'Certification Support'
+      'Foundational Computer Ops', 'Excel & Power Query Modeling', 'PostgreSQL & CTEs', 'Python & Pandas EDA', 'Applied Statistics & A/B Tests', 'Power BI & Tableau Dashboards', 'PL-300 Certification Readiness'
     ]),
     tools_technologies: JSON.stringify([
-      'PostgreSQL', 'Python', 'Pandas', 'Jupyter', 'Tableau / Looker Studio'
+      'Excel / Power Query', 'PostgreSQL', 'Python & Pandas', 'Seaborn & Plotly', 'Power BI (DAX)', 'Tableau'
     ]),
     curriculum_modules: JSON.stringify([
       {
-        title: 'Module 1: Foundational Computer Operations & Spreadsheet Mastery',
-        description: 'Start with core computer workflows, structured file handling, and modern analytical spreadsheet techniques.',
-        topics: ['Foundational Computer Operation Sessions', 'Data Formatting & Pivot Tables', 'Analytical Formulas & Business KPIs', 'Preparing Clean Datasets']
+        title: 'MOD 01: Foundational Computer Operations & Business Spreadsheet Modeling',
+        description: 'Weeks 1–5 (5 Weeks) • 34 Hours — Zero-background onboarding into digital file workflows, spreadsheet logic, KPI math, and structured analytical thinking.',
+        topics: [
+          'Computer Operations Basics: File organization, CSV/XLSX formats, cloud workspaces, and version discipline',
+          'Business Spreadsheet Fluency: XLOOKUP, INDEX/MATCH, dynamic PivotTables, and conditional KPI formulas',
+          'Power Query Foundations: Automating repeatable table cleanup steps without manual copy-paste',
+          'Business Metrics 101: Revenue, Gross Margin, CAC, LTV, and customer churn mechanics'
+        ]
       },
       {
-        title: 'Module 2: Practical SQL for Business Databases',
-        description: 'Pull, filter, join, and summarize exact company data directly from relational databases.',
-        topics: ['Connecting to PostgreSQL Databases', 'Filtering, Sorting & Grouping', 'Combining Tables with JOINs', 'Summary Reports & KPIs']
+        title: 'MOD 02: Practical SQL for Relational Business Databases',
+        description: 'Weeks 6–12 (7 Weeks) • 50 Hours — Write accurate SQL queries to extract, join, and summarize company database records cleanly.',
+        topics: [
+          'Relational Database Basics: Primary/foreign keys, entity schemas, and PostgreSQL databases',
+          'Filtering & Aggregations: SELECT, WHERE, GROUP BY, HAVING, and CASE WHEN logic',
+          'Multi-Table Joins: INNER, LEFT, and SELF joins across orders, customers, and billing tables',
+          'SQL Subqueries & Date Math: Readable CTEs, cohort date truncation, and period summaries'
+        ]
       },
       {
-        title: 'Module 3: Python Data Cleaning & Exploratory Analysis',
-        description: 'Use Python and Pandas to clean real-world spreadsheets and uncover actionable business trends.',
-        topics: ['Reading CSV & Excel Files in Python', 'Fixing Missing & Duplicate Records', 'Time-Series & Trend Breakdowns', 'Visual Charts with Matplotlib & Seaborn']
+        title: 'MOD 03: Python & Pandas for Automated Data Preparation',
+        description: 'Weeks 13–18 (6 Weeks) • 44 Hours — Move beyond manual spreadsheets using Python and Pandas to clean datasets, detect anomalies, and automate analysis.',
+        topics: [
+          'Beginner Python for Analysts: Variables, collections, functions, and clean Jupyter notebooks',
+          'Pandas DataFrames: Reading CSV/Excel tables, handling missing values, deduplication, and merges',
+          'Connecting Python to SQL: Querying PostgreSQL directly from Python scripts',
+          'Exploratory Charts: Visualizing distributions, trends, and anomalies with Seaborn & Plotly'
+        ]
       },
       {
-        title: 'Module 4: Applied Statistics, Dashboards & Certification Prep',
-        description: 'Build interactive visual dashboards and prepare for industry analytics certifications.',
-        topics: ['Averages, Distributions & A/B Testing', 'Interactive Dashboard Design Principles', 'Executive Storytelling with Data', 'Industry Certification Readiness']
+        title: 'MOD 04: Applied Business Statistics & A/B Experiment Basics',
+        description: 'Weeks 19–23 (5 Weeks) • 36 Hours — Separate genuine performance shifts from random noise using practical business statistics.',
+        topics: [
+          'Descriptive & Diagnostic Stats: Mean vs. median skew, standard deviation, percentiles, and IQR',
+          'Probability & Confidence: Sampling variation, confidence intervals, and p-value intuition',
+          'A/B Testing Basics: Null hypotheses, conversion lift validation, and avoiding early stopping errors',
+          'Correlation vs. Causation: Spotting confounding variables before presenting recommendations'
+        ]
+      },
+      {
+        title: 'MOD 05: Interactive BI Dashboards — Power BI & Tableau',
+        description: 'Weeks 24–29 (6 Weeks) • 44 Hours — Design self-service executive dashboards backed by star schemas, interactive slicers, and clear visual storytelling.',
+        topics: [
+          'Visual Design & Chart Choice: Matching bars, lines, scatter plots, and KPI cards to business questions',
+          'Power BI Modeling & Intro DAX: Star-schema relationships, CALCULATE, and YoY growth measures',
+          'Tableau Interactive Views: Calculated fields, parameters, filters, and drilldown actions',
+          'Executive Storytelling: Translating dashboard metrics into actionable leadership takeaways'
+        ]
+      },
+      {
+        title: 'MOD 06: Analytics Capstone & Entry-Level Certification Prep',
+        description: 'Weeks 30–34 (5 Weeks) • 36 Hours — Complete an end-to-end SQL-to-Dashboard analytics capstone and build readiness for Microsoft PL-300.',
+        topics: [
+          'End-to-End Business Case: Live SQL extraction, Python cleaning, and interactive BI dashboard',
+          'SQL Interview Drills: Timed practical query challenges modeled on US Junior Analyst screens',
+          'Certification Review: Guided exam prep for Microsoft Power BI Data Analyst (PL-300)'
+        ]
       }
     ]),
     sample_projects: JSON.stringify([
       {
-        title: 'Store Sales & Customer Loyalty Dashboard',
-        description: 'An interactive sales dashboard displaying monthly revenue, top products, and repeat customer trends.',
-        tags: ['SQL', 'Python', 'Dashboards', 'Analytics']
+        title: 'US E-Commerce Finance & Margin Workbook',
+        description: 'Automated Excel & Power Query workbook tracking gross margin, category profitability, and CAC/LTV KPIs.',
+        tags: ['Excel', 'Power Query', 'PivotTables', 'KPI Math']
       },
       {
-        title: 'Website Experiment & Conversion Review',
-        description: 'An analytical study comparing two product variants using A/B testing to identify conversion drivers.',
-        tags: ['A/B Testing', 'Pandas', 'Storytelling']
+        title: 'SaaS Subscription Cohort & Retention SQL Audit',
+        description: 'PostgreSQL CTE and cohort query audit diagnosing monthly churn drivers paired with automated Python EDA visuals.',
+        tags: ['PostgreSQL', 'SQL CTEs', 'Python', 'Pandas']
+      },
+      {
+        title: 'Executive Revenue & Supply Chain BI Dashboard',
+        description: 'Interactive multi-page Power BI & Tableau dashboard backed by star-schema modeling and DAX time-intelligence measures.',
+        tags: ['Power BI', 'Tableau', 'DAX', 'Data Storytelling']
       }
     ]),
     learning_methodology: 'Live weekend classes (Saturday & Sunday, 1.5–2 hours/session) with recordings & transcripts, basic-to-advanced progression starting with foundational computer operation sessions, and hands-on dataset labs.',
@@ -267,48 +395,89 @@ export const programsData = [
       'Ace analytics screening tests and case-study interviews via mock drills and career coaching'
     ]),
     skills_covered: JSON.stringify([
-      'Advanced SQL & Data Modeling', 'Python & Statistical Modeling', 'Predictive Forecasting', 'Tableau / Power BI / Looker', 'A/B Experimentation', 'GitHub Analytics Portfolio', 'Career Transition Services'
+      'Advanced SQL & Window Functions', 'Dimensional Modeling & dbt', 'Experimentation & Causal Impact', 'Time-Series Forecasting & CLV', 'Enterprise Power BI (DAX) & Tableau', 'Cloud Data Warehouses', 'Career Transition Services'
     ]),
     tools_technologies: JSON.stringify([
-      'PostgreSQL', 'Python', 'Pandas & Scikit-Learn', 'Power BI / Tableau', 'Jupyter', 'GitHub'
+      'PostgreSQL / Snowflake / BigQuery', 'dbt', 'Python & SciPy / Prophet', 'Power BI (Advanced DAX)', 'Tableau (LOD)', 'GitHub'
     ]),
     curriculum_modules: JSON.stringify([
       {
-        title: 'Module 1: Foundational Computer Operations & Analytics Toolkit',
-        description: 'Master digital foundations, spreadsheet modeling, GitHub workflows, and structured problem solving.',
-        topics: ['Foundational Computer Operation Sessions', 'Advanced Excel & Financial/Business KPIs', 'Version Control & Portfolio Setup', 'Business Metrics Frameworks']
+        title: 'MOD 01–03: Foundations: Computer Ops, Excel Modeling, Core SQL & Python Analytics',
+        description: 'Months 1–4 (16 Weeks) • 115 Hours — Complete beginner ramp from Foundational Computer Operations through Excel automation, relational SQL joins, and Python Pandas analytics.',
+        topics: [
+          'Computer Ops & Excel BI: File hygiene, Power Query automation, financial/revenue KPI modeling',
+          'Core SQL & Joins: Relational PostgreSQL queries, aggregations, CTEs, and cohort date math',
+          'Python EDA Workflows: Pandas cleaning pipelines, SQL queries from Python, and exploratory charts'
+        ]
       },
       {
-        title: 'Module 2: Advanced SQL, Window Functions & Data Warehousing',
-        description: 'Write production analytical queries using CTEs, window functions, and star-schema data models.',
-        topics: ['Relational Schema & Joins', 'CTEs & Window Functions', 'Query Optimization for Large Tables', 'Cohort & Retention Queries']
+        title: 'MOD 04: Advanced SQL, Window Functions & Analytics Engineering (dbt)',
+        description: 'Months 5–6 (9 Weeks) • 68 Hours — Master senior analytical SQL and modern data-stack engineering with Kimball star schemas, dbt transformations, and cloud warehouses.',
+        topics: [
+          'Window Functions Mastery: ROW_NUMBER, RANK, LAG/LEAD, and rolling 7/30-day revenue calculations',
+          'Dimensional Data Modeling: Kimball fact/dimension star schemas and SCD Type 2 history tables',
+          'Analytics Engineering with dbt: Modular SQL models, schema YAML tests, and lineage documentation',
+          'Cloud Warehouse Concepts: Columnar storage, partitioning, and query cost hygiene in Snowflake / BigQuery'
+        ]
       },
       {
-        title: 'Module 3: Python Statistics, Experimentation & Predictive Modeling',
-        description: 'Conduct statistical inference, forecasting, and machine learning predictions for revenue & growth.',
-        topics: ['Pandas & NumPy Data Pipelines', 'Hypothesis Testing & A/B Experiment Design', 'Forecasting & Regression Models', 'Customer Segmentation Clustering']
+        title: 'MOD 05: Statistical Inference, Experimentation & Causal Impact',
+        description: 'Months 7–8 (8 Weeks) • 60 Hours — Design rigorous product and marketing experiments with power sizing, statistical tests, variance reduction, and causal baselines.',
+        topics: [
+          'Experimental Design: Minimum Detectable Effect (MDE), power analysis, and peeking pitfalls',
+          "Parametric & Non-Parametric Tests: Welch's t-test, Chi-Square, Mann-Whitney U, and CUPED variance reduction",
+          'Product Funnel & Guardrails: Primary success metrics balanced against latency and churn guardrails',
+          'Quasi-Experimental Basics: Difference-in-Differences (DiD) impact analysis for non-randomized rollouts'
+        ]
       },
       {
-        title: 'Module 4: Enterprise BI Dashboards & Data Storytelling',
-        description: 'Deliver production BI dashboards connected to live queries with executive presentations.',
-        topics: ['Dashboard UX & KPI Design', 'Calculated Fields & Dynamic Filters', 'Automated Data Refresh Pipelines', 'Stakeholder Presentation Capstones']
+        title: 'MOD 06: Business Forecasting, Segmentation & Churn Econometrics',
+        description: 'Months 9–10 (8 Weeks) • 62 Hours — Build predictive commercial models for revenue forecasting, Customer Lifetime Value (CLV), retention survival, and pricing elasticity.',
+        topics: [
+          'Time-Series Forecasting: Trend/seasonality decomposition, ARIMA/SARIMAX, Prophet, and backtesting',
+          'Customer Lifetime Value (CLV): Probabilistic CLV, cohort survival analysis, and RFM segmentation',
+          'Pricing & Elasticity Basics: Modeling price sensitivity and promotional ROI safely'
+        ]
       },
       {
-        title: 'Module 5: Career Transition Services & Interview Accelerator',
-        description: 'Complete job-readiness services tailored for Data Analyst, BI, and Data Science roles.',
-        topics: ['Resume & Cover Letter Writing', 'LinkedIn & GitHub Profile Optimization', 'SQL/Python Screening Tests & Mock Case Interviews', 'Profile Marketing & Certification Support']
+        title: 'MOD 07: Enterprise BI Engineering — Advanced DAX, Governance & Tableau',
+        description: 'Months 11–12 (8 Weeks) • 60 Hours — Architect governed enterprise semantic layers with advanced DAX patterns, Row-Level Security, and Tableau LOD calculations.',
+        topics: [
+          'Advanced DAX Modeling: Evaluation context, CALCULATE, iterators, and time-intelligence formulas',
+          'Enterprise Governance: Row-Level Security (RLS), incremental refresh, and semantic layer optimization',
+          'Advanced Tableau Design: FIXED/INCLUDE/EXCLUDE LOD expressions and dynamic parameter controls'
+        ]
+      },
+      {
+        title: 'MOD 08: Analytics Capstone, Vendor Certs & US Career Transition Services',
+        description: 'Months 13–15 (9 Weeks) • 65 Hours — Deliver an enterprise dbt-to-BI capstone, complete PL-300/Tableau/SnowPro prep, and finish US Career Transition Services.',
+        topics: [
+          'Full-Stack Analytics Capstone: Cloud SQL/dbt warehouse → Python forecasting → executive BI readout',
+          'Certification Prep Workshops: Exam drills for Microsoft PL-300, Tableau, and Snowflake SnowPro Core',
+          'Career Transition Accelerator: Resume & cover letter writing, LinkedIn/GitHub optimization, SQL/case mock interviews & profile marketing'
+        ]
       }
     ]),
     sample_projects: JSON.stringify([
       {
-        title: 'Multi-Region Revenue Forecasting & Executive BI Suite',
-        description: 'End-to-end SQL warehouse pipeline feeding a forecasting model and interactive multi-tab BI dashboard.',
-        tags: ['SQL', 'Python', 'Forecasting', 'BI Dashboard']
+        title: 'Modern Data Stack Warehouse with dbt & Automated Quality Tests',
+        description: 'Dimensional Kimball star-schema warehouse built in dbt with window-function marts, YAML freshness tests, and documentation lineage.',
+        tags: ['dbt', 'SQL', 'Snowflake / PostgreSQL', 'Data Modeling']
       },
       {
-        title: 'Product Funnel & Experimentation Case Study',
-        description: 'Full statistical analysis of user onboarding funnels with SQL retention cohorts and A/B test validation.',
-        tags: ['A/B Testing', 'PostgreSQL', 'Pandas', 'Storytelling']
+        title: 'Growth Experimentation & Causal Funnel Audit',
+        description: 'Statistical evaluation of onboarding funnels using power sizing, CUPED variance reduction, and Difference-in-Differences modeling.',
+        tags: ['A/B Testing', 'SciPy', 'CUPED / DiD', 'Python']
+      },
+      {
+        title: 'Multi-Region Revenue Forecasting & What-If Scenario Model',
+        description: 'SARIMAX and Prophet backtested revenue forecasting pipeline feeding interactive executive scenario dashboards.',
+        tags: ['Prophet', 'SARIMAX', 'Pandas', 'Power BI']
+      },
+      {
+        title: 'Enterprise Customer 360 & CLV Intelligence Platform',
+        description: 'End-to-end dbt-to-BI platform combining probabilistic CLV survival scoring, Advanced DAX time intelligence, and RLS governance.',
+        tags: ['CLV', 'Advanced DAX', 'Tableau / Power BI', 'RLS']
       }
     ]),
     learning_methodology: 'Live weekend classes (Saturday & Sunday, 1.5–2 hours/session) with recordings & transcripts, full basic-to-advanced technical curriculum starting with foundational computer operation sessions, backed by live projects, labs, and structured career transition services.',
@@ -350,43 +519,93 @@ export const programsData = [
       'Analyze security logs, respond to incidents, and prepare for industry certifications'
     ]),
     skills_covered: JSON.stringify([
-      'Foundational Computer Ops', 'Networking & Traffic Analysis', 'Web Security (OWASP)', 'Encryption & Identity', 'Log Analysis', 'Certification Support'
+      'Foundational Computer Ops & Linux', 'Packet Forensics (Wireshark / Nmap)', 'OWASP Top 10 Remediation', 'PKI, TLS & Identity MFA', 'Log Analysis & Intro SIEM', 'NIST Incident Lifecycle', 'CompTIA Security+ Readiness'
     ]),
     tools_technologies: JSON.stringify([
-      'Wireshark', 'Linux Terminal', 'Nmap', 'Burp Suite Basics', 'OpenSSL'
+      'Linux Terminal', 'Wireshark & tcpdump', 'Nmap', 'Burp Suite Community & OWASP ZAP', 'OpenSSL', 'Wazuh / Splunk Intro', 'GitHub'
     ]),
     curriculum_modules: JSON.stringify([
       {
-        title: 'Module 1: Foundational Computer Operations & OS Security Basics',
-        description: 'Build core system fluency, Linux command-line basics, and safe virtual lab hygiene.',
-        topics: ['Foundational Computer Operation Sessions', 'Windows & Linux User Permissions', 'Command Terminal Essentials', 'Virtual Lab Setup & Safety']
+        title: 'MOD 01: Foundational Computer Operations & Operating System Security Basics',
+        description: 'Weeks 1–5 (5 Weeks) • 35 Hours — Zero-prerequisite start covering computer architecture basics, Linux/Windows user permissions, virtual lab setup, and defensive system hygiene.',
+        topics: [
+          'Computer Operations Essentials: Filesystems, processes, services, ports, and safe virtual machine lab setup',
+          'Linux Terminal Essentials: Navigation, chmod/chown least-privilege permissions, users & sudo',
+          'Windows & Active Directory Intro: Registry/services awareness, user groups, and Event Viewer basics',
+          'Security Principles (CIA Triad): Confidentiality, Integrity, Availability, defense-in-depth, least privilege',
+          'Hands-On Lab: Locked-down Linux lab account with SSH key-only access and UFW host firewall'
+        ]
       },
       {
-        title: 'Module 2: Network Protocols & Packet Inspection',
-        description: 'Understand how internet traffic travels and use Wireshark to detect unusual activity.',
-        topics: ['IP, TCP, DNS & HTTP Fundamentals', 'Inspecting Packets with Wireshark', 'Firewalls & Safe Network Zones', 'Recognizing Port Scanning with Nmap']
+        title: 'MOD 02: Networking Foundations & Packet Traffic Inspection',
+        description: 'Weeks 6–12 (7 Weeks) • 50 Hours — Inspect corporate network traffic and use Wireshark and Nmap to uncover unauthorized port scanning and data exfiltration.',
+        topics: [
+          'TCP/IP & DNS Mechanics: IP addressing, subnets, TCP 3-way handshake, DNS lookups, HTTP/HTTPS headers',
+          'Packet Forensics with Wireshark: Display filters, following TCP streams, spotting plaintext creds & beacons',
+          'Network Discovery & Attack Surface: Ethical Nmap auditing of open ports, services, and exposure',
+          'Perimeter & Firewall Defense: Stateful firewalls, NAT, DMZ segmentation, and VPN tunnel basics',
+          'Hands-On Lab: Multi-host PCAP investigation tracing brute-force logins and stolen file transfers'
+        ]
       },
       {
-        title: 'Module 3: Web Vulnerabilities, Encryption & Identity Defense',
-        description: 'Identify common web flaws and protect user logins, passwords, and communications.',
-        topics: ['SQL Injection & XSS Defense', 'Password Salting, Hashing & MFA', 'SSL/TLS Certificates & Encryption', 'HTTP Security Headers']
+        title: 'MOD 03: Web Application Vulnerabilities & OWASP Remediation',
+        description: 'Weeks 13–18 (6 Weeks) • 44 Hours — Understand prevalent web vulnerabilities and engineer exact parameterized code fixes and HTTP security headers.',
+        topics: [
+          'Injection & Input Flaws: SQL Injection mechanics, parameterized queries, and command injection prevention',
+          'Client-Side & Session Risks: Cross-Site Scripting (XSS), CSRF tokens, HttpOnly/SameSite cookies',
+          'Broken Access Control (IDOR): Server-side authorization checks, SSRF basics, and API rate limiting',
+          'Defensive Inspection Tools: Intercepting HTTP requests in Burp Suite Community & CSP/HSTS headers',
+          'Hands-On Lab: Audit vulnerable demo portal in Burp Suite and submit verified OWASP Top 10 patches'
+        ]
       },
       {
-        title: 'Module 4: Incident Monitoring & Certification Readiness',
-        description: 'Read system logs, document security incidents, and prepare for foundational security certifications.',
-        topics: ['Analyzing Auth & Server Logs', 'Incident Containment & Reporting', 'Security Hygiene Checklists', 'Certification Practice Assessments']
+        title: 'MOD 04: Cryptography, Passwords & Identity Security',
+        description: 'Weeks 19–23 (5 Weeks) • 36 Hours — Master modern password hashing, TLS certificate chains, symmetric/asymmetric cryptography, and multi-factor identity protection.',
+        topics: [
+          'Password & Hash Defense: Salting, bcrypt/Argon2 adaptive hashing vs. weak MD5/SHA1',
+          'Symmetric & Asymmetric Crypto: AES-GCM encryption, RSA/ECC key pairs, and digital signatures',
+          'PKI, SSL/TLS & Certificates: HTTPS handshakes, Certificate Authorities, inspecting certs with OpenSSL',
+          'Authentication & MFA: Phishing-resistant MFA (FIDO2/WebAuthn), RBAC, and SSO/OAuth2 basics',
+          'Hands-On Lab: Generate internal root CA & TLS certificate chain with OpenSSL and audit auth hashing'
+        ]
+      },
+      {
+        title: 'MOD 05: Log Analysis, Intro SIEM & Incident Response Basics',
+        description: 'Weeks 24–29 (6 Weeks) • 42 Hours — Step into Tier-1 SOC triage: parse authentication/server logs, inspect phishing headers, and execute NIST incident workflows.',
+        topics: [
+          'Security Telemetry & Logs: Parsing Linux auth.log, Nginx access logs, and Windows security events',
+          'Intro to SIEM Alert Triage: Searching Wazuh/Splunk indexed logs, filtering false positives, IP correlation',
+          'Phishing & Social Engineering: Email header inspection (SPF/DKIM/DMARC) and malicious attachment triage',
+          'NIST Incident Lifecycle: Preparation → Detection → Containment → Eradication → Recovery & tickets',
+          'Hands-On Lab: Triage simulated phishing and credential compromise incident from raw telemetry logs'
+        ]
+      },
+      {
+        title: 'MOD 06: Defensive Security Capstone & CompTIA Security+ Readiness',
+        description: 'Weeks 30–34 (5 Weeks) • 38 Hours — Synthesize packet, log, and web-defense skills into an audit capstone aligned directly to CompTIA Security+ (SY0-701).',
+        topics: [
+          'Full Audit & Forensics Capstone: Network PCAP trace + web audit remediation report + executive summary',
+          'GRC & Risk Fundamentals: NIST CSF 2.0 overview, SOC 2 / HIPAA awareness, CVSS scoring',
+          'Security+ Exam Readiness: Timed scenario drills across Threats, Architecture, Operations & Governance',
+          'Hands-On Lab: Timed Security+ simulation & sanitized Blue-Team investigation portfolio on GitHub'
+        ]
       }
     ]),
     sample_projects: JSON.stringify([
       {
-        title: 'Network Traffic Investigation & Report',
-        description: 'Analyze recorded network packet captures to trace unauthorized transfers and write a clear remediation summary.',
-        tags: ['Wireshark', 'Network Defense', 'Investigation']
+        title: 'Linux Host Hardening & Attack-Surface Baseline',
+        description: 'SSH key-only hardening, least-privilege permissions, UFW firewall policy, and automated before/after Nmap exposure verification.',
+        tags: ['Linux', 'SSH', 'UFW', 'Nmap']
       },
       {
-        title: 'Web Application Security Audit & Fix Lab',
-        description: 'Inspect a demo web application, identify key OWASP gaps, and document defensive code patches.',
-        tags: ['Web Security', 'OWASP', 'Remediation']
+        title: 'PCAP Network Intrusion Investigation Report',
+        description: 'Deep packet forensic timeline tracing unauthorized port scanning, cleartext leaks, and lateral movement inside recorded traffic.',
+        tags: ['Wireshark', 'tcpdump', 'OpenSSL', 'Forensics']
+      },
+      {
+        title: 'Web Application Vulnerability Audit & Patch Guide',
+        description: 'Hands-on audit identifying SQLi, XSS, and weak session headers in a test application with verified remediation code.',
+        tags: ['Burp Suite', 'OWASP ZAP', 'AppSec', 'Remediation']
       }
     ]),
     learning_methodology: 'Live weekend classes (Saturday & Sunday, 1.5–2 hours/session) with recordings & transcripts, structured basic-to-advanced labs starting with foundational computer operation sessions.',
@@ -424,48 +643,87 @@ export const programsData = [
       'Excel in security interviews, technical screening tests, and profile branding'
     ]),
     skills_covered: JSON.stringify([
-      'Network Forensics', 'SOC Operations & SIEM', 'OWASP AppSec Remediation', 'Cloud & IAM Security', 'Incident Response Playbooks', 'Threat Hunting', 'Career Transition Services'
+      'Linux Hardening & Packet Forensics', 'Zero-Trust Auth & OWASP API Security', 'SIEM & Sigma Detection Engineering', 'MITRE ATT&CK Threat Hunting', 'Cloud IAM & Container Security (Trivy / Prowler)', 'CySA+ / BTL1 Prep', 'Career Transition Services'
     ]),
     tools_technologies: JSON.stringify([
-      'Wireshark', 'Linux Hardening', 'Nmap & Burp Suite', 'SIEM / Splunk / Wazuh Concepts', 'OpenSSL', 'Cloud IAM'
+      'Linux & Wireshark / Nmap', 'Burp Suite & Semgrep / Trivy', 'Splunk / Wazuh / Elastic SIEM & Sigma', 'MITRE ATT&CK Navigator & YARA', 'AWS CloudTrail / IAM & Prowler', 'GitHub'
     ]),
     curriculum_modules: JSON.stringify([
       {
-        title: 'Module 1: Foundational Computer Operations, Linux & Networking Core',
-        description: 'Establish computer operation fundamentals, Linux administration, and TCP/IP networking.',
-        topics: ['Foundational Computer Operation Sessions', 'Linux File Systems, Services & Firewalls', 'TCP/IP, DNS, Routing & Subnets', 'Packet Captures with Wireshark']
+        title: 'MOD 01–03: Foundations: Computer Ops, Linux Hardening, Forensics & AppSec Core',
+        description: 'Months 1–4 (16 Weeks) • 115 Hours — Complete beginner ramp starting with Foundational Computer Operations, Linux administration, Wireshark/Nmap packet forensics, and OWASP Top 10 remediation.',
+        topics: [
+          'Computer Ops & Linux Hardening: System filesystems, auditd logging, SSH/firewall lockdowns, Bash scripting',
+          'Network Protocol Forensics: TCP/UDP/DNS analysis, Wireshark & tcpdump filtering, suspicious C2 beaconing',
+          'AppSec & TLS Foundations: SQLi/XSS/IDOR remediation, OpenSSL PKI, bcrypt/Argon2 auth controls'
+        ]
       },
       {
-        title: 'Module 2: Defensive Web Security, Cryptography & IAM',
-        description: 'Defend modern applications against exploitation and enforce zero-trust identity controls.',
-        topics: ['OWASP Top 10 Exploitation & Patching', 'Auth, OAuth2, JWT & MFA Security', 'PKI, TLS & Cryptographic Best Practices', 'API Security & Rate Limiting']
+        title: 'MOD 04: Advanced Identity, Zero-Trust Auth & API Security Engineering',
+        description: 'Months 5–6 (8 Weeks) • 60 Hours — Defend modern cloud-native APIs and enterprise single-sign-on flows against token abuse, privilege escalation, and BOLA.',
+        topics: [
+          'Modern Auth Protocols: OAuth 2.0, OpenID Connect (OIDC), JWT validation pitfalls, and SAML security',
+          'OWASP API Security Top 10: Broken Object Level Authorization (BOLA), mass assignment, SSRF, schema checks',
+          'Automated Security Gates: SAST (Semgrep), Trivy dependency/CVE scanning, and secret-leak checks in GitHub CI'
+        ]
       },
       {
-        title: 'Module 3: SOC Operations, SIEM Monitoring & Threat Detection',
-        description: 'Detect intrusions across endpoints and networks using structured SOC triage workflows.',
-        topics: ['SIEM Log Ingestion & Correlation Rules', 'Alert Triage & False-Positive Filtering', 'Endpoint Detection & Malware Indicators', 'MITRE ATT&CK Defensive Mapping']
+        title: 'MOD 05: SOC Operations, SIEM Engineering & Detection Rules',
+        description: 'Months 7–9 (10 Weeks) • 75 Hours — Operate enterprise SIEM stacks (Splunk / Wazuh / Elastic): ingest telemetry, tune alerts, and author Sigma detection rules.',
+        topics: [
+          'Telemetry Ingestion: Sysmon Windows telemetry, Linux auditd, Zeek network metadata, and log normalization',
+          'SIEM Querying & Dashboards: SPL / KQL search syntax, correlation alerts, visualizing brute-force & lateral movement',
+          'Detection-as-Code (Sigma): Authoring vendor-agnostic Sigma rules, reducing false positives & alert enrichment'
+        ]
       },
       {
-        title: 'Module 4: Incident Response, Cloud Security & Compliance',
-        description: 'Execute containment playbooks and harden cloud infrastructure configurations.',
-        topics: ['Incident Containment & Forensics Reports', 'Cloud IAM & Security Group Hardening', 'Container & Secrets Scanning', 'Security Governance & Risk Audits']
+        title: 'MOD 06: MITRE ATT&CK Threat Hunting & Endpoint Incident Response',
+        description: 'Months 10–11 (9 Weeks) • 68 Hours — Move from reactive alert triage to proactive hypothesis-driven threat hunting mapped across the MITRE ATT&CK matrix.',
+        topics: [
+          'MITRE ATT&CK Mapping: Persistence, credential dumping, lateral movement, and C2 TTP analysis',
+          'Threat Hunting Playbooks: Hypothesis formulation, process-tree inspection (LOLBins), and memory triage basics',
+          'Containment & Post-Incident Review: Host isolation, artifact preservation, root-cause timelines & executive briefs'
+        ]
       },
       {
-        title: 'Module 5: Career Transition Services & Security Interview Accelerator',
-        description: 'Comprehensive job-readiness support tailored to cybersecurity hiring workflows.',
-        topics: ['Resume & Cover Letter Writing', 'LinkedIn & GitHub Security Portfolio Optimization', 'SOC Scenario Mock Interviews & Screening Tests', 'Profile Marketing & Certification Support']
+        title: 'MOD 07: Cloud Security Posture, Container Defense & IAM Governance',
+        description: 'Months 12–13 (8 Weeks) • 62 Hours — Secure AWS/Cloud workloads, IAM roles, S3 policies, and Kubernetes/Docker containers against modern cloud misconfigurations.',
+        topics: [
+          'Cloud IAM Hardening: Least-privilege JSON policies, cross-account roles, preventing privilege escalation',
+          'Cloud Telemetry & Posture (CSPM): AWS CloudTrail auditing, VPC Flow Logs, GuardDuty & Prowler/ScoutSuite scans',
+          'Container & Secret Security: Scanning images for CVEs (Trivy), non-root containers, KMS & secrets vaults'
+        ]
+      },
+      {
+        title: 'MOD 08: Blue-Team Capstone, CySA+ / BTL1 Prep & Career Transition',
+        description: 'Months 14–15 (9 Weeks) • 60 Hours — Deliver an end-to-end SOC + Cloud Defense capstone, prepare for CompTIA CySA+ / BTL1 credentials, and complete US Career Transition Services.',
+        topics: [
+          'SOC & Cloud Defense Capstone: Multi-stage attack simulation → SIEM Sigma detections → cloud audit → executive briefing',
+          'Advanced Cert Prep: Exam scenario drills for CompTIA CySA+ (CS0-003) and Security Blue Team Level 1 (BTL1)',
+          'US Career Transition Services: Resume & cover letter writing, LinkedIn & GitHub portfolio polish, live SOC triage mock interviews & profile marketing'
+        ]
       }
     ]),
     sample_projects: JSON.stringify([
       {
-        title: 'SOC Incident Triage & Threat Detection Lab',
-        description: 'Investigate a simulated multi-stage intrusion using SIEM alerts and Wireshark logs, producing an executive incident report.',
-        tags: ['SIEM', 'Wireshark', 'Incident Response', 'MITRE ATT&CK']
+        title: 'Zero-Trust API & Automated DevSecOps Scanner Suite',
+        description: 'Secured REST API implementing OAuth2/JWT hardening and BOLA authorization checks paired with Semgrep SAST and Trivy CI gates.',
+        tags: ['Burp Suite', 'Semgrep', 'Trivy', 'GitHub Actions']
       },
       {
-        title: 'Hardened Cloud & Web Application Security Audit',
-        description: 'Perform vulnerability scanning, patch OWASP weaknesses, and implement automated security checks and IAM rules.',
-        tags: ['AppSec', 'Cloud IAM', 'Linux', 'Audit']
+        title: 'Enterprise SIEM Telemetry & Custom Sigma Rule Pack',
+        description: 'Wazuh/Elastic SIEM ingestion pipeline monitoring Linux/Windows endpoints with 5 custom low-noise Sigma detection rules.',
+        tags: ['Wazuh / Elastic SIEM', 'Sysmon', 'Sigma', 'SOC']
+      },
+      {
+        title: 'MITRE ATT&CK Multi-Stage Threat Hunt & Forensics Case',
+        description: 'Full investigation tracing initial phishing payload, credential access, and C2 traffic mapped to ATT&CK Navigator.',
+        tags: ['Wireshark', 'SIEM', 'MITRE ATT&CK', 'YARA']
+      },
+      {
+        title: 'Cloud IAM & Container Security Posture Audit Platform',
+        description: 'Capstone auditing CloudTrail logs, IAM least-privilege JSON policies, S3 rules, and Docker image CVEs with automated remediation.',
+        tags: ['AWS CloudTrail', 'IAM', 'Prowler', 'Trivy']
       }
     ]),
     learning_methodology: 'Live weekend classes (Saturday & Sunday, 1.5–2 hours/session) with recordings & transcripts, full basic-to-advanced defensive engineering labs starting with foundational computer operation sessions, plus career transition coaching.',
@@ -507,43 +765,86 @@ export const programsData = [
       'Monitor system health and prepare for entry-level Cloud & DevOps certifications'
     ]),
     skills_covered: JSON.stringify([
-      'Foundational Computer Ops', 'Linux Commands', 'Docker Containers', 'GitHub Actions CI/CD', 'Cloud Fundamentals', 'Terraform Basics', 'Certification Support'
+      'Foundational Computer Ops & Linux', 'Docker & Compose Containers', 'GitHub Actions CI/CD', 'AWS Cloud & VPC Networking', 'Terraform IaC Intro', 'Health Monitoring & Rollbacks', 'AWS CLF-C02 Readiness'
     ]),
     tools_technologies: JSON.stringify([
-      'Linux', 'Docker', 'GitHub Actions', 'Terraform', 'Nginx', 'Cloud Virtual Machines'
+      'Linux CLI & Bash', 'Docker & Docker Compose', 'GitHub Actions', 'AWS (EC2/VPC/S3/IAM)', 'Terraform Basics', 'Nginx & OpenSSL', 'Prometheus / Grafana Intro'
     ]),
     curriculum_modules: JSON.stringify([
       {
-        title: 'Module 1: Foundational Computer Operations & Linux Terminal',
-        description: 'Start from core computer workflows and build confidence navigating Linux servers.',
-        topics: ['Foundational Computer Operation Sessions', 'Linux File System & Permissions', 'SSH Keys & Remote Server Access', 'Shell Scripting Essentials']
+        title: 'MOD 01: Foundational Computer Operations & Linux System Essentials',
+        description: 'Weeks 1–5 (5 Weeks) • 36 Hours — Zero-prerequisite ramp covering computer architecture fundamentals, terminal fluency, Linux administration, and SSH server access.',
+        topics: [
+          'Computer Operations Essentials: OS processes, memory, storage paths, IP/DNS basics, local vs. cloud servers',
+          'Linux Command Line Mastery: Filesystem navigation, grep/awk/sed pipelines, systemd services, journalctl logs',
+          'Permissions & Remote Access: Users, groups, chmod/chown, generating Ed25519 SSH keys safely',
+          'Bash Scripting Basics: Variables, loops, cron scheduled backups, exit codes for automation'
+        ]
       },
       {
-        title: 'Module 2: Containerization with Docker',
-        description: 'Package software consistently so applications run cleanly everywhere.',
-        topics: ['Containers vs. Virtual Machines', 'Writing Clean Dockerfiles', 'Managing Images & Volumes', 'Multi-Container Stacks with Docker Compose']
+        title: 'MOD 02: Containerization Mastery with Docker & Compose',
+        description: 'Weeks 6–11 (6 Weeks) • 44 Hours — Package applications cleanly into lightweight, portable Docker containers and multi-service Compose stacks.',
+        topics: [
+          'Containers vs. Virtual Machines: Namespaces, cgroups, image layers, and registries (Docker Hub / GHCR)',
+          'Production Dockerfiles: FROM, COPY, RUN layer caching, and multi-stage builds shrinking image sizes',
+          'Networking & Storage: Bridge networks, port mapping, bind mounts vs. persistent Docker volumes',
+          'Multi-Container Stacks: Orchestrating app + PostgreSQL database + reverse proxy via docker compose.yml'
+        ]
       },
       {
-        title: 'Module 3: Automated CI/CD with GitHub Actions',
-        description: 'Automate testing, building, and deploying updates on every code push.',
-        topics: ['Git Branching & Pull Request Flows', 'Building GitHub Actions Workflows', 'Automated Testing & Linting Checks', 'Continuous Deployment to Cloud Servers']
+        title: 'MOD 03: Version Control Workflows & Automated CI/CD (GitHub Actions)',
+        description: 'Weeks 12–17 (6 Weeks) • 44 Hours — Automate software testing, container image builds, and continuous server releases whenever engineers merge code.',
+        topics: [
+          'Collaborative Git Flows: Feature branches, pull requests, semantic tags, resolving merge conflicts',
+          'GitHub Actions Pipelines: YAML workflows, triggers, matrix jobs, and GitHub Secrets management',
+          'Continuous Integration: Automated linting, unit testing, and pushing tagged Docker images on merge',
+          'Continuous Deployment: Automated deployments over SSH/registries with fast rollback tags'
+        ]
       },
       {
-        title: 'Module 4: Cloud Networking, Monitoring & Certification Prep',
-        description: 'Configure virtual networks, reverse proxies, server alerts, and certification practice.',
-        topics: ['VPCs, Subnets & Firewall Rules', 'Nginx Reverse Proxy & Free SSL', 'Intro to Terraform Infrastructure Files', 'Cloud Certification Exam Support']
+        title: 'MOD 04: AWS Cloud Infrastructure, Networking & Intro Terraform',
+        description: 'Weeks 18–24 (7 Weeks) • 52 Hours — Launch, network, and automate core AWS cloud environments using architectural fundamentals and declarative Terraform HCL.',
+        topics: [
+          'AWS Core Services: EC2 compute, S3 object storage, RDS managed databases, IAM roles & policies',
+          'Cloud Networking (VPC): Public vs. private subnets, Internet Gateways, Route Tables, Security Groups',
+          "Reverse Proxy & HTTPS: Nginx reverse proxy routing and automated Let's Encrypt SSL TLS",
+          'Terraform Intro (IaC): Defining cloud VMs, security groups, and S3 buckets declaratively in HCL'
+        ]
+      },
+      {
+        title: 'MOD 05: Server Health Monitoring, Logging & Incident Basics',
+        description: 'Weeks 25–29 (5 Weeks) • 36 Hours — Maintain 24/7 uptime by collecting metrics, inspecting container logs, configuring alerts, and executing safe rollbacks.',
+        topics: [
+          'System & Container Telemetry: Tracking CPU, memory, disk I/O, HTTP 5xx rates, and docker logs',
+          'Uptime & Alerting Basics: Healthcheck endpoints (/healthz), uptime monitors, Slack/email alerts',
+          'Safe Rollbacks & Backups: Database snapshot schedules and rapid rollback to known-good container tags'
+        ]
+      },
+      {
+        title: 'MOD 06: Cloud Capstone & AWS Cloud Practitioner Readiness',
+        description: 'Weeks 30–34 (5 Weeks) • 38 Hours — Complete a full CI/CD-to-Cloud capstone deployment and prepare for AWS Certified Cloud Practitioner (CLF-C02).',
+        topics: [
+          'End-to-End Cloud Capstone: Terraform-provisioned VM + Nginx HTTPS + GitHub Actions CI/CD + health dashboard',
+          'Cloud Economics & FinOps: Right-sizing compute instances, S3 lifecycle tiers, and billing alarms',
+          'Certification Prep Drills: Exam scenarios for AWS Certified Cloud Practitioner (CLF-C02) & Linux Essentials'
+        ]
       }
     ]),
     sample_projects: JSON.stringify([
       {
-        title: 'Automated Web Deployment Pipeline',
-        description: 'A GitHub Actions pipeline that automatically runs tests, builds a Docker image, and deploys to a cloud VM.',
-        tags: ['GitHub Actions', 'Docker', 'CI/CD', 'Linux']
+        title: 'Automated Linux Server Maintenance & Backup Toolkit',
+        description: 'Bash automation utility configuring host hygiene, disk-threshold alerts, and cron-scheduled encrypted backups on Linux VMs.',
+        tags: ['Linux', 'Bash', 'Cron', 'SSH']
       },
       {
-        title: 'Hardened Cloud Server with SSL & Monitoring',
-        description: 'A cloud server hosting a containerized service behind Nginx HTTPS with automated health alerts.',
-        tags: ['Cloud', 'Linux', 'Nginx', 'Monitoring']
+        title: 'Multi-Stage Dockerized App + Automated GitHub Actions Pipeline',
+        description: 'Slim multi-stage containerized web + PostgreSQL application automatically built, tested, and published to GHCR on PR merge.',
+        tags: ['Docker', 'Docker Compose', 'GitHub Actions', 'CI/CD']
+      },
+      {
+        title: 'Terraform-Provisioned Secure HTTPS Cloud Deployment',
+        description: 'AWS cloud VM and security group declared cleanly in Terraform serving a containerized app behind Nginx TLS with uptime checks.',
+        tags: ['Terraform', 'AWS', 'Nginx TLS', 'Monitoring']
       }
     ]),
     learning_methodology: 'Live weekend classes (Saturday & Sunday, 1.5–2 hours/session) with recordings & transcripts, structured basic-to-advanced labs starting with foundational computer operation sessions.',
@@ -581,48 +882,89 @@ export const programsData = [
       'Clear technical DevOps screening tests, architecture whiteboards, and hiring interviews'
     ]),
     skills_covered: JSON.stringify([
-      'Linux & Networking', 'Docker & Kubernetes', 'Terraform (IaC)', 'AWS / Cloud Architecture', 'CI/CD Automation', 'Observability & SRE', 'Career Transition Services'
+      'Linux & Docker CI/CD Core', 'Multi-AZ AWS & Modular Terraform', 'Kubernetes & Helm Orchestration', 'ArgoCD GitOps & DevSecOps', 'SRE Observability (Prometheus / Grafana)', 'AWS SAA-C03 & CKA Prep', 'Career Transition Services'
     ]),
     tools_technologies: JSON.stringify([
-      'Docker', 'Kubernetes', 'Terraform', 'GitHub Actions', 'AWS / Cloud VMs', 'Prometheus & Grafana'
+      'Linux, Bash & Python', 'Docker & GitHub Actions (OIDC)', 'AWS (VPC/ALB/RDS/IAM)', 'Terraform', 'Kubernetes & Helm', 'ArgoCD, Trivy & Checkov', 'Prometheus, Grafana & Loki'
     ]),
     curriculum_modules: JSON.stringify([
       {
-        title: 'Module 1: Foundational Computer Operations, Linux & Networking',
-        description: 'Master operating system workflows, bash scripting, process management, and cloud networking.',
-        topics: ['Foundational Computer Operation Sessions', 'Linux Administration & Shell Scripting', 'DNS, TCP/IP, Load Balancing & TLS', 'Git Workflows & SSH Hardening']
+        title: 'MOD 01–03: Foundations: Computer Ops, Linux Systems, Docker & CI/CD Core',
+        description: 'Months 1–4 (16 Weeks) • 115 Hours — Complete beginner ramp from Foundational Computer Operations through Linux administration, Bash/Python ops automation, multi-stage Docker builds, and GitHub Actions CI.',
+        topics: [
+          'Computer Ops & Linux Admin: Processes, systemd, networking CLI (ss, dig, curl), Bash & Python ops scripting',
+          'Production Containers: Multi-stage Dockerfiles, Compose stacks, non-root container hardening',
+          'CI/CD Pipelines: Automated test gates, container builds, semantic versioning via GitHub Actions'
+        ]
       },
       {
-        title: 'Module 2: Containers & Production Kubernetes Orchestration',
-        description: 'Build optimized multi-stage Docker images and deploy workloads on Kubernetes clusters.',
-        topics: ['Production Dockerfile Optimization', 'Kubernetes Pods, Deployments & Services', 'Ingress Controllers & ConfigMaps/Secrets', 'Auto-Scaling & Rolling Updates']
+        title: 'MOD 04: AWS Production Cloud Architecture & Modular Terraform (IaC)',
+        description: 'Months 5–7 (10 Weeks) • 76 Hours — Architect fault-tolerant multi-AZ AWS networks and manage them declaratively with reusable Terraform modules and remote state.',
+        topics: [
+          'Multi-AZ AWS Architecture: VPC design, NAT Gateways, Application Load Balancers (ALB), Auto Scaling, RDS Multi-AZ',
+          'IAM & Secrets Management: Least-privilege IAM roles, OIDC keyless GitHub-to-AWS auth, AWS Secrets Manager',
+          'Production Terraform: Remote S3 state locking, reusable modules, workspaces (dev/staging/prod), plan/apply CI',
+          'AWS SAA-C03 Alignment: Well-Architected Framework pillars (reliability, security, performance, cost)'
+        ]
       },
       {
-        title: 'Module 3: Infrastructure as Code (Terraform) & Cloud Architecture',
-        description: 'Automate cloud VPCs, compute clusters, managed databases, and IAM permissions via code.',
-        topics: ['Terraform Modules, State & Workspaces', 'Designing Fault-Tolerant Cloud VPCs', 'IAM Least-Privilege & Secrets Management', 'Cloud Cost & Security Optimization']
+        title: 'MOD 05: Kubernetes Container Orchestration & Helm Packaging',
+        description: 'Months 8–10 (10 Weeks) • 76 Hours — Master Kubernetes orchestration: workloads, service networking, auto-scaling, persistent storage, and parameterized Helm charts.',
+        topics: [
+          'Kubernetes Core Architecture: Control plane vs. worker nodes, Pods, ReplicaSets, Deployments, rolling updates',
+          'Traffic, Config & Storage: Services (ClusterIP/NodePort/LB), Ingress controllers, ConfigMaps, Secrets, PVCs',
+          'Resilience & Auto-Scaling: Liveness/readiness probes, ResourceRequests/Limits, HorizontalPodAutoscaler (HPA)',
+          'Helm & Managed K8s: Parameterized Helm charts and EKS/GKE production cluster design'
+        ]
       },
       {
-        title: 'Module 4: CI/CD Pipelines & Observability (Monitoring / Logging)',
-        description: 'Create end-to-end delivery automation with metrics, alerts, and incident recovery.',
-        topics: ['Multi-Stage CI/CD with Automated Security Scans', 'Blue-Green & Canary Releases', 'Metrics & Dashboards with Prometheus & Grafana', 'Log Aggregation & SLO Alerting']
+        title: 'MOD 06: GitOps Delivery, Progressive Rollouts & DevSecOps',
+        description: 'Months 11–12 (7 Weeks) • 55 Hours — Adopt declarative GitOps pipelines where Git drives cluster deployments, paired with progressive rollouts and supply-chain security.',
+        topics: [
+          'GitOps with ArgoCD: Pull-based continuous sync, drift detection, and instant Git-revert rollbacks',
+          'Progressive Delivery: Blue-Green & Canary deployment strategies minimizing production blast radius',
+          'Supply Chain Security: Container CVE scanning (Trivy) and IaC policy linting (tfsec/Checkov) in CI'
+        ]
       },
       {
-        title: 'Module 5: Career Transition Services & DevOps Interview Accelerator',
-        description: 'Dedicated career coaching to position your cloud portfolio and pass engineering interviews.',
-        topics: ['Resume & Cover Letter Writing', 'LinkedIn & GitHub Architecture Showcase Optimization', 'Technical Screening Tests & Mock System Design Interviews', 'Profile Marketing & Certification Support']
+        title: 'MOD 07: SRE Observability — Prometheus, Grafana, Logs & Incident Runbooks',
+        description: 'Months 13 (5 Weeks) • 45 Hours — Engineer full-stack observability across metrics, logs, and traces while defining Site Reliability Engineering (SRE) SLOs.',
+        topics: [
+          'Metrics & Alerting: Prometheus scraping, PromQL queries, and Alertmanager routing rules',
+          'Dashboards & Logs: Grafana Golden Signals dashboards (Latency, Traffic, Errors, Saturation) & Loki logs',
+          'SRE Reliability Practices: SLIs, SLOs, error budgets, on-call incident runbooks, and blameless postmortems'
+        ]
+      },
+      {
+        title: 'MOD 08: Cloud/DevOps Capstone, CKA/SAA-C03 Prep & Career Transition',
+        description: 'Months 14–15 (9 Weeks) • 78 Hours — Build a flagship Terraform + Kubernetes + Observability capstone, prepare for AWS SAA-C03 & CKA, and complete US Career Transition Services.',
+        topics: [
+          'Production DevOps Capstone: Terraform multi-tier infra → GitOps K8s deploy → Prometheus/Grafana → outage drill',
+          'Certification Prep Workshops: Timed kubectl drills (CKA) & architecture scenarios (AWS SAA-C03 / Terraform)',
+          'US Career Transition Services: Resume & cover letter writing, LinkedIn & GitHub showcase, live architecture mock interviews & profile marketing'
+        ]
       }
     ]),
     sample_projects: JSON.stringify([
       {
-        title: 'Terraform + Kubernetes Production Cluster Deployment',
-        description: 'Provision cloud VPC infrastructure with Terraform and deploy auto-scaling microservices on Kubernetes with CI/CD.',
-        tags: ['Terraform', 'Kubernetes', 'GitHub Actions', 'Cloud']
+        title: 'Multi-AZ AWS Infrastructure Platform via Modular Terraform',
+        description: 'Reusable Terraform modules provisioning private/public VPC subnets, ALB, Auto Scaling compute, S3 remote state, and GitHub OIDC auth.',
+        tags: ['Terraform', 'AWS Multi-AZ', 'GitHub OIDC', 'IaC']
       },
       {
-        title: 'Full-Observability DevOps Pipeline with Monitoring Alerts',
-        description: 'Containerized service stack monitored by Prometheus & Grafana dashboards with automated pipeline verification.',
-        tags: ['Docker', 'Prometheus', 'Grafana', 'CI/CD']
+        title: 'Kubernetes Microservices Cluster with Custom Helm & HPA',
+        description: 'Containerized API + Redis/PostgreSQL microservices deployed via custom Helm charts with Ingress TLS and HPA autoscaling.',
+        tags: ['Kubernetes', 'Helm', 'NGINX Ingress', 'HPA']
+      },
+      {
+        title: 'Automated ArgoCD GitOps Pipeline with DevSecOps Gates',
+        description: 'Git-triggered CI pipeline running Trivy CVE and Checkov IaC scans before ArgoCD auto-syncs declarative manifests.',
+        tags: ['ArgoCD', 'GitHub Actions', 'Trivy', 'Checkov']
+      },
+      {
+        title: 'Full-Observability Cloud & SRE Production Platform',
+        description: 'Capstone uniting Terraform infrastructure, Kubernetes microservices, Prometheus/Grafana Golden Signals dashboards, and SLO runbooks.',
+        tags: ['Prometheus', 'Grafana', 'Loki', 'SRE / Kubernetes']
       }
     ]),
     learning_methodology: 'Live weekend classes (Saturday & Sunday, 1.5–2 hours/session) with recordings & transcripts, full basic-to-advanced cloud & DevOps labs starting with foundational computer operation sessions, plus career transition coaching.',
@@ -664,43 +1006,84 @@ export const programsData = [
       'Earn industry certifications with guided prep and lifetime access to class recordings'
     ]),
     skills_covered: JSON.stringify([
-      'Foundational Computer Ops', 'Python & FastAPI', 'Prompt & Context Engineering', 'LLM APIs', 'RAG & Vector Search', 'AI Workflow Agents', 'Certification Readiness'
+      'Foundational Computer Ops & FastAPI', 'Structured Prompts & Tool Calling', 'RAG & Vector Search (pgvector / Qdrant)', 'Single-Flow AI Agents & SSE', 'Golden Eval Sets & Guardrails', 'Docker Compose Packaging', 'AIF-C01 / AI-900 Readiness'
     ]),
     tools_technologies: JSON.stringify([
-      'Python 3.12', 'FastAPI', 'OpenAI / Gemini APIs', 'Vector DBs', 'Docker Basics', 'GitHub'
+      'Python 3.12', 'FastAPI & Pydantic', 'Gemini / OpenAI APIs', 'pgvector / Qdrant', 'PyMuPDF & Streamlit / Gradio', 'pytest & Docker Compose', 'GitHub'
     ]),
     curriculum_modules: JSON.stringify([
       {
-        title: 'Module 1: Foundational Computer Operations & Python API Basics',
-        description: 'Establish computer operation workflows, terminal essentials, Python scripting, and GitHub versioning.',
-        topics: ['Foundational Computer Operation Sessions', 'Terminal Navigation & Environment Setup', 'Python Foundations & HTTP Requests', 'Building Your First FastAPI Endpoint']
+        title: 'MOD 01: Foundational Computer Operations & Python API Launchpad',
+        description: 'Weeks 1–5 (5 Weeks) • 35 Hours — Zero-prerequisite start covering computer operations, terminal workflows, .env API secrets hygiene, GitHub, and Python FastAPI.',
+        topics: [
+          'Computer Operations & API Safety: OS file workflows, .env credential hygiene, and JSON data formats',
+          'Python Fundamentals: Functions, dictionaries, try/except error handling, HTTP requests with httpx',
+          'FastAPI Quickstart: Clean REST endpoints, Pydantic validation models, interactive Swagger UI',
+          'Git & GitHub Discipline: Clean repositories, .gitignore safeguards, and clear AI documentation'
+        ]
       },
       {
-        title: 'Module 2: Prompt Engineering & Structured LLM Applications',
-        description: 'Build reliable LLM backends with schema-validated JSON responses and streaming UIs.',
-        topics: ['System Prompts & Context Design', 'Structured Outputs & Tool Calling', 'Calling Foundation Model APIs in Python', 'Handling Rate Limits & Errors Cleanly']
+        title: 'MOD 02: Foundation Model APIs, Prompt & Context Engineering',
+        description: 'Weeks 6–11 (6 Weeks) • 44 Hours — Move beyond casual chat prompts to deterministic engineering: system instructions, strict JSON schemas, and validated tool calling.',
+        topics: [
+          'LLM Mechanics for Builders: Tokens, context windows, temperature, latency vs. cost tradeoffs',
+          'Structured Prompt Engineering: System vs. developer vs. user roles, few-shot rubrics, chain-of-thought clarity',
+          'Guaranteed JSON Schemas: Enforcing Pydantic response contracts so downstream software never crashes',
+          'Function / Tool Calling: Allowing LLMs to invoke validated Python lookup and triage functions safely'
+        ]
       },
       {
-        title: 'Module 3: Retrieval-Augmented Generation (RAG) & Vector Search',
-        description: 'Connect AI models to custom documents so answers stay accurate and grounded.',
-        topics: ['Document Chunking & Text Embeddings', 'Storing & Querying Vector Databases', 'Building Grounded Q&A Assistants', 'Reducing Hallucinations with Citations']
+        title: 'MOD 03: Retrieval-Augmented Generation (RAG) & Vector Search',
+        description: 'Weeks 12–18 (7 Weeks) • 52 Hours — Eliminate hallucinations by indexing private PDFs, policies, and handbooks into vector databases for citation-backed answers.',
+        topics: [
+          'Document Ingestion & Chunking: Parsing PDF/Markdown/HTML cleanly, chunk sizing, overlap & metadata preservation',
+          'Embeddings & Vector Databases: Semantic vector representations; storing & querying in pgvector / Qdrant',
+          'Grounded Generation: Instructing models to answer solely from retrieved chunks with explicit source citations',
+          "Handling Unanswerable Queries: Returning reliable 'Not found in docs' fallbacks instead of guessing"
+        ]
       },
       {
-        title: 'Module 4: AI Agents, Evaluation & Certification Prep',
-        description: 'Create multi-step tool-using agents and prepare for Applied AI industry certifications.',
-        topics: ['Building Tool-Using AI Workflows', 'Testing Answer Quality & Latency', 'Deploying Live Demo Apps', 'Industry Certification Exam Support']
+        title: 'MOD 04: Single-Flow AI Agents & Interactive User Interfaces',
+        description: 'Weeks 19–24 (6 Weeks) • 44 Hours — Build practical multi-step AI workflows combining knowledge lookup tools, conversation memory, and streaming web demos.',
+        topics: [
+          'Agentic Workflow Patterns: Conditional routing, bounded tool-use loops, and max-step safeguards',
+          'Conversational Memory Basics: Session history windows and summarizing multi-turn context cleanly',
+          'Streaming & Frontend Demos: Server-Sent Events (SSE) token streaming and interactive Streamlit/Gradio UIs'
+        ]
+      },
+      {
+        title: 'MOD 05: Quality Testing, Safety Basics & Docker Packaging',
+        description: 'Weeks 25–29 (5 Weeks) • 35 Hours — Ensure AI applications behave reliably and safely via golden evaluation suites, cost logging, and Docker containers.',
+        topics: [
+          'Golden Evaluation Sets: Automated pytest scoring across 30+ real Q&A scenarios before changing prompts',
+          'Basic Guardrails & Cost Control: Prompt-injection detection, PII redaction basics, token usage logging',
+          'Docker Packaging: Containerizing FastAPI AI backends with vector databases via Docker Compose'
+        ]
+      },
+      {
+        title: 'MOD 06: Applied AI Capstone & Entry-Level AI Certification Prep',
+        description: 'Weeks 30–34 (5 Weeks) • 36 Hours — Ship a live documented Applied AI capstone and build domain readiness for AWS AIF-C01 & Azure AI-900.',
+        topics: [
+          'End-to-End Applied AI Capstone: Ingestion pipeline + grounded RAG + tool agent + streaming UI + golden tests',
+          'Certification Prep Drills: Guided review for AWS Certified AI Practitioner (AIF-C01) & Azure AI-900'
+        ]
       }
     ]),
     sample_projects: JSON.stringify([
       {
-        title: 'Company Knowledge Base RAG Assistant',
-        description: 'An AI assistant that indexes PDFs and handbooks into a vector database to answer questions with exact page citations.',
-        tags: ['Python', 'RAG', 'Vector DB', 'FastAPI']
+        title: 'Structured JSON Customer Support Triage API',
+        description: 'FastAPI service transforming unstructured customer emails into strict Pydantic JSON routing payloads with fallback handling.',
+        tags: ['Python 3.12', 'FastAPI', 'Pydantic', 'LLM Tool Calling']
       },
       {
-        title: 'Automated Support Triage & Tool Agent',
-        description: 'An LLM workflow that classifies customer tickets, drafts structured replies, and triggers API lookups safely.',
-        tags: ['LLM APIs', 'Tool Calling', 'Agents', 'Python']
+        title: 'Citation-Grounded Enterprise Handbook RAG Assistant',
+        description: 'PDF ingestion & vector search assistant indexing company handbooks and returning accurate answers with verified page citations.',
+        tags: ['pgvector / Qdrant', 'Embeddings', 'RAG', 'FastAPI']
+      },
+      {
+        title: 'Containerized Tool-Using AI Research Copilot',
+        description: 'Dockerized streaming AI agent combining knowledge retrieval, structured lookup tools, and an interactive Streamlit web interface.',
+        tags: ['FastAPI SSE', 'Docker Compose', 'Streamlit', 'AI Agents']
       }
     ]),
     learning_methodology: 'Live weekend classes (Saturday & Sunday, 1.5–2 hours/session) with recordings & transcripts, structured basic-to-advanced labs starting with foundational computer operation sessions.',
@@ -738,48 +1121,90 @@ export const programsData = [
       'Deploy scalable Dockerized AI backends and convert Applied AI technical interviews cleanly'
     ]),
     skills_covered: JSON.stringify([
-      'Production LLM Systems', 'Hybrid RAG & Reranking', 'Multi-Agent Orchestration', 'AI Evals & Guardrails', 'FastAPI & Docker Cloud Deploy', 'Tracing & Observability', 'Career Transition Services'
+      'Async FastAPI & LLM Gateways', 'Enterprise Hybrid RAG & Reranking', 'LangGraph Multi-Agent & MCP', 'RAGAS Evals & Tracing (LangSmith)', 'Guardrails & Prompt-Injection Defense', 'Redis Semantic Caching & Cloud Deploy', 'Career Transition Services'
     ]),
     tools_technologies: JSON.stringify([
-      'Python 3.12', 'Gemini / OpenAI APIs', 'FastAPI', 'pgvector / Qdrant', 'LangGraph', 'Docker & Cloud VMs', 'GitHub'
+      'Python 3.12 & Async FastAPI', 'Gemini / OpenAI / Anthropic APIs', 'PostgreSQL + pgvector / Qdrant / BM25', 'LangGraph & MCP', 'RAGAS / DeepEval & LangSmith / Arize', 'Presidio & Redis Cache', 'Docker & AWS'
     ]),
     curriculum_modules: JSON.stringify([
       {
-        title: 'Module 1: Foundational Computer Operations, Linux & Software Engineering Core',
-        description: 'Build solid computer operation habits, terminal mastery, Git collaboration, and asynchronous Python backends.',
-        topics: ['Foundational Computer Operation Sessions', 'Linux CLI & Environment Management', 'Async Python, Pydantic & Type Safety', 'FastAPI Production Services']
+        title: 'MOD 01–03: Foundations: Computer Ops, Async FastAPI, Structured LLMs & Core RAG',
+        description: 'Months 1–4 (16 Weeks) • 115 Hours — Zero-to-ready foundation covering Computer Ops, async Python/FastAPI, Pydantic schema enforcement, tool calling, and baseline vector RAG.',
+        topics: [
+          'Computer Ops & Async Python: OS/CLI fluency, async httpx/asyncio, Pydantic v2, API secret & retry resilience',
+          'LLM Gateway Patterns: Structured JSON contracts, multi-provider fallbacks, and SSE token streaming',
+          'Core Vector RAG: Document parsing, chunking, embeddings, and pgvector / Qdrant indexing with citations'
+        ]
       },
       {
-        title: 'Module 2: Foundation Model APIs, Tool Use & Context Engineering',
-        description: 'Engineer resilient LLM gateways with structured schemas, function calling, caching, and fallback routing.',
-        topics: ['Prompt Architecture & Context Windows', 'Deterministic JSON & Function Calling', 'Streaming Responses & Model Routing', 'Token Budgeting & Latency Optimization']
+        title: 'MOD 04: Enterprise Hybrid RAG, Reranking & Complex Document Ingestion',
+        description: 'Months 5–6 (9 Weeks) • 68 Hours — Solve complex enterprise retrieval: multi-column PDF tables, exact SKUs, hybrid dense+BM25 fusion, cross-encoder reranking, and RBAC security.',
+        topics: [
+          'Layout-Aware Ingestion: Extracting complex PDF tables/charts via Docling/PyMuPDF and contextual enrichment',
+          'Hybrid Retrieval (Dense + BM25): Reciprocal Rank Fusion (RRF) uniting semantic vectors and exact lexical match',
+          'Two-Stage Reranking: Cross-encoder rerankers boosting top-k precision before LLM context synthesis',
+          'Access-Controlled RAG: Metadata filtering by tenant and user role (RBAC) preventing cross-team leaks'
+        ]
       },
       {
-        title: 'Module 3: Production Hybrid RAG, Indexing & Semantic Search',
-        description: 'Build high-precision enterprise retrieval systems with hybrid search, metadata filters, and reranking.',
-        topics: ['Advanced Ingestion for PDFs, Tables & Code', 'Vector Databases (pgvector / Qdrant)', 'Hybrid Search (Dense + BM25) & Rerankers', 'Grounded Citations & Access-Controlled Search']
+        title: 'MOD 05: Stateful Multi-Agent Orchestration (LangGraph) & MCP',
+        description: 'Months 7–9 (10 Weeks) • 76 Hours — Architect reliable, bounded multi-agent state machines with human-in-the-loop approvals, persistent memory, and Model Context Protocol (MCP) tools.',
+        topics: [
+          'LangGraph State Machines: Nodes, conditional edges, typed state schemas, supervisor/worker delegation',
+          'Human-in-the-Loop (HITL): PostgreSQL state checkpoints before high-risk email or database actions',
+          'Tool Standards & MCP: Designing clean, idempotent tool contracts aligned with Model Context Protocol concepts',
+          'Long-Term Agent Memory: Episodic and semantic preference persistence across multi-session workflows'
+        ]
       },
       {
-        title: 'Module 4: Multi-Agent Orchestration, Evals, Guardrails & Cloud Deploy',
-        description: 'Orchestrate stateful AI agents backed by automated eval harnesses, guardrails, observability, and Docker CI/CD.',
-        topics: ['Stateful Multi-Agent Graphs (LangGraph)', 'Automated LLM-as-a-Judge Evaluation Suites', 'Prompt Injection Defense & PII Guardrails', 'Tracing, Docker Containerization & Cloud Deploy']
+        title: 'MOD 06: Automated LLM Evals, Tracing & Safety Guardrails',
+        description: 'Months 10–11 (9 Weeks) • 68 Hours — Turn prompt iteration into engineering discipline with RAGAS eval harnesses, distributed tracing, and active security guardrails.',
+        topics: [
+          'RAGAS & Eval Frameworks: Measuring Context Recall, Context Precision, Faithfulness, and Answer Relevance',
+          'LLM-as-a-Judge CI Gates: Automated regression suites in GitHub Actions blocking drops below threshold',
+          'AI Tracing & Cost Telemetry: End-to-end span tracing in LangSmith / Arize Phoenix (latency, tokens, errors)',
+          'Guardrails & Prompt Defense: Input/output PII redaction (Presidio), prompt-injection defense & topical bounds'
+        ]
       },
       {
-        title: 'Module 5: Career Transition Services & Applied AI Interview Accelerator',
-        description: 'Complete job-readiness services tailored for Applied AI Engineer and AI Product Engineer hiring.',
-        topics: ['Resume & Cover Letter Writing', 'LinkedIn & GitHub AI Portfolio Optimization', 'AI System Design & Technical Screening Drills', 'Profile Marketing & Certification Support']
+        title: 'MOD 07: Production AI Deployment, Caching, Optimization & Cloud Scale',
+        description: 'Months 12–13 (7 Weeks) • 55 Hours — Optimize unit economics and p95 latency at scale using Redis semantic caching, smart model routing, async workers, and Docker cloud deployment.',
+        topics: [
+          'Latency & Cost Engineering: Semantic caching with Redis and routing tasks across mini vs. frontier models',
+          'Async Background Pipelines: Decoupling heavy document indexing from user-facing FastAPI request threads',
+          'Cloud Container Deployment: Docker multi-stage builds, health checks, secret vaults, and cloud deployment'
+        ]
+      },
+      {
+        title: 'MOD 08: Applied AI Capstone Studio, GenAI Certs & Career Transition',
+        description: 'Months 14–15 (9 Weeks) • 63 Hours — Ship a flagship evaluated multi-agent & hybrid RAG platform, complete GenAI cert prep (AWS GenAI / Azure AI-102), and finish US Career Transition Services.',
+        topics: [
+          'Flagship Applied AI Capstone: Hybrid RAG + LangGraph multi-agent + RAGAS CI evals + guardrails + Docker deploy',
+          'US GenAI Cert Readiness: Aligned engineering prep for AWS Certified Generative AI & Azure AI-102',
+          'US Career Transition Services: Resume & cover letter writing, LinkedIn & GitHub showcase, AI system-design mock interviews & profile marketing'
+        ]
       }
     ]),
     sample_projects: JSON.stringify([
       {
-        title: 'Production Multi-Agent Research & Operations Copilot',
-        description: 'Stateful multi-agent system with hybrid RAG search, human-in-the-loop approval gates, tracing, and Dockerized FastAPI deployment.',
-        tags: ['LangGraph', 'Hybrid RAG', 'FastAPI', 'Docker']
+        title: 'Enterprise Hybrid RAG Engine with Reranking & Tenant RBAC',
+        description: 'Combines pgvector dense search, BM25 lexical matching, cross-encoder rerankers, and tenant RBAC filtering achieving >20% Precision@5 lift.',
+        tags: ['pgvector', 'BM25 Hybrid', 'Rerankers', 'FastAPI']
       },
       {
-        title: 'LLM Evaluation Harness & Guardrailed Gateway',
-        description: 'Automated test suite measuring groundedness, latency, and injection safety across model versions before CI/CD release.',
-        tags: ['AI Evals', 'Guardrails', 'Python', 'CI/CD']
+        title: 'Stateful Multi-Agent Operations Copilot with Human Approval',
+        description: 'LangGraph supervisor-worker state machine with MCP tool contracts, PostgreSQL checkpoints, and human-in-the-loop pause/resume approval.',
+        tags: ['LangGraph', 'MCP', 'PostgreSQL Checkpoints', 'Pydantic']
+      },
+      {
+        title: 'Automated RAGAS CI Evaluation & Prompt-Safety Guardrail Suite',
+        description: 'GitHub Actions CI pipeline grading faithfulness and context recall paired with Arize/LangSmith tracing and PII/injection guardrails.',
+        tags: ['RAGAS / DeepEval', 'LangSmith / Arize', 'Guardrails', 'GitHub Actions']
+      },
+      {
+        title: 'Production Multi-Agent Knowledge & Workflow Platform',
+        description: 'Flagship capstone merging Hybrid RAG, LangGraph agents, Redis semantic caching, safety guardrails, and containerized FastAPI cloud serving.',
+        tags: ['FastAPI', 'LangGraph', 'Redis Cache', 'Docker']
       }
     ]),
     learning_methodology: 'Live weekend classes (Saturday & Sunday, 1.5–2 hours/session) with recordings & transcripts, full basic-to-advanced Applied AI engineering labs starting with foundational computer operation sessions, plus career transition coaching.',

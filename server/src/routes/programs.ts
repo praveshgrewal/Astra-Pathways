@@ -1,8 +1,40 @@
 import { Router } from 'express';
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
 import { db } from '../db/index.js';
 import { authenticateToken, requireAdmin, AuthRequest } from '../middleware/auth.js';
 
 const router = Router();
+
+const LEGACY_PROGRAM_ALIASES: Record<string, string> = {
+  'ai-and-machine-learning': 'ai-and-machine-learning-learners',
+  'data-science-and-analytics': 'data-science-and-analytics-learners',
+  'cybersecurity-fundamentals': 'cybersecurity-fundamentals-learners',
+  'cloud-computing-and-devops': 'cloud-computing-and-devops-learners',
+  'applied-ai-engineer': 'applied-ai-engineer-learners'
+};
+
+const CATEGORY_CURRICULUM_FILES: Record<string, string> = {
+  'Artificial Intelligence and Machine Learning': '01_AI_and_Machine_Learning_Curriculum.pdf',
+  'Data Science': '02_Data_Science_and_Business_Analytics_Curriculum.pdf',
+  'Cybersecurity': '03_Cybersecurity_and_Defensive_Engineering_Curriculum.pdf',
+  'Cloud Computing and DevOps': '04_Cloud_Computing_and_DevOps_Engineering_Curriculum.pdf',
+  'Applied AI Engineer': '05_Applied_AI_Engineer_Curriculum.pdf'
+};
+
+function resolveCurriculaDir(): string | null {
+  const candidates = [
+    path.resolve(process.cwd(), 'Astra_Pathways_Curricula'),
+    path.resolve(process.cwd(), '..', 'Astra_Pathways_Curricula'),
+    path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../Astra_Pathways_Curricula'),
+    path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../Astra_Pathways_Curricula')
+  ];
+  for (const dir of candidates) {
+    if (fs.existsSync(dir)) return dir;
+  }
+  return null;
+}
 
 function formatProgram(row: any) {
   if (!row) return null;
@@ -71,16 +103,39 @@ router.get('/meta/categories', (req, res) => {
   });
 });
 
+// GET /api/programs/:id/syllabus - Download official curriculum PDF
+router.get('/:id/syllabus', (req, res) => {
+  const lookupId = LEGACY_PROGRAM_ALIASES[req.params.id] || req.params.id;
+  const program = db.prepare('SELECT id, category, title FROM programs WHERE id = ?').get(lookupId) as any;
+  if (!program) {
+    res.status(404).json({ success: false, message: 'Program not found' });
+    return;
+  }
+
+  const filename = CATEGORY_CURRICULUM_FILES[program.category];
+  const curriculaDir = resolveCurriculaDir();
+  if (!filename || !curriculaDir) {
+    res.status(404).json({ success: false, message: 'Curriculum PDF not found for this program' });
+    return;
+  }
+
+  const filePath = path.join(curriculaDir, filename);
+  if (!fs.existsSync(filePath)) {
+    res.status(404).json({ success: false, message: 'Curriculum PDF file is missing' });
+    return;
+  }
+
+  res.setHeader('Content-Type', 'application/pdf');
+  res.download(filePath, filename, (err) => {
+    if (err && !res.headersSent) {
+      res.status(500).json({ success: false, message: 'Failed to download curriculum PDF' });
+    }
+  });
+});
+
 // GET /api/programs/:id
 router.get('/:id', (req, res) => {
-  const legacyAliases: Record<string, string> = {
-    'ai-and-machine-learning': 'ai-and-machine-learning-learners',
-    'data-science-and-analytics': 'data-science-and-analytics-learners',
-    'cybersecurity-fundamentals': 'cybersecurity-fundamentals-learners',
-    'cloud-computing-and-devops': 'cloud-computing-and-devops-learners',
-    'applied-ai-engineer': 'applied-ai-engineer-learners'
-  };
-  const lookupId = legacyAliases[req.params.id] || req.params.id;
+  const lookupId = LEGACY_PROGRAM_ALIASES[req.params.id] || req.params.id;
   const program = db.prepare('SELECT * FROM programs WHERE id = ?').get(lookupId);
   if (!program) {
     res.status(404).json({ success: false, message: 'Program not found' });

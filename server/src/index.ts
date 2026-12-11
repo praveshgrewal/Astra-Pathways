@@ -41,8 +41,15 @@ try {
     const dualCount = db.prepare(
       "SELECT COUNT(*) as count FROM programs WHERE id LIKE '%-learners' OR id LIKE '%-skill-to-scale'"
     ).get() as { count: number };
-    if ((hasLegacyOrMissingDual && hasLegacyOrMissingDual.count > 0) || (dualCount && dualCount.count < 10)) {
-      console.log('🔄 Synchronizing dual-track programs (Learner\'s & Skill-to-Scale per course)...');
+    const outdatedCurriculum = db.prepare(
+      'SELECT COUNT(*) as count FROM programs WHERE (id LIKE \'%-learners\' OR id LIKE \'%-skill-to-scale\') AND curriculum_modules NOT LIKE \'%"MOD 01%\''
+    ).get() as { count: number };
+    if (
+      (hasLegacyOrMissingDual && hasLegacyOrMissingDual.count > 0) ||
+      (dualCount && dualCount.count < 10) ||
+      (outdatedCurriculum && outdatedCurriculum.count > 0)
+    ) {
+      console.log('🔄 Synchronizing dual-track programs (Learner\'s & Skill-to-Scale official curricula)...');
       ensureDualTrackPrograms();
     }
   }

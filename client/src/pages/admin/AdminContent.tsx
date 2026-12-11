@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  FileText, Sparkles, Plus, Edit, Trash2, ArrowLeft, 
-  HelpCircle, Megaphone, Eye, EyeOff, Save, X 
-} from 'lucide-react';
+import { FileText, Plus, Edit, Trash2, ArrowLeft, HelpCircle, Megaphone } from 'lucide-react';
 import { api } from '../../services/api';
 import { Blog, FAQ, Announcement } from '../../types';
 
@@ -14,7 +11,6 @@ export const AdminContent: React.FC = () => {
   const [faqs, setFaqs] = useState<FAQ[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Modal states
   const [editingAnnouncement, setEditingAnnouncement] = useState<any | null>(null);
   const [editingBlog, setEditingBlog] = useState<any | null>(null);
   const [editingFaq, setEditingFaq] = useState<any | null>(null);
@@ -37,7 +33,19 @@ export const AdminContent: React.FC = () => {
     fetchContent();
   }, []);
 
-  // Announcements CRUD
+  useEffect(() => {
+    if (!editingAnnouncement && !editingBlog && !editingFaq) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setEditingAnnouncement(null);
+        setEditingBlog(null);
+        setEditingFaq(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [editingAnnouncement, editingBlog, editingFaq]);
+
   const handleToggleAnnActive = async (ann: Announcement) => {
     try {
       await api.updateAnnouncement(ann.id, { is_active: !ann.is_active });
@@ -63,7 +71,6 @@ export const AdminContent: React.FC = () => {
     }
   };
 
-  // Blog CRUD
   const handleDeleteBlog = async (id: string) => {
     if (!window.confirm('Delete this article?')) return;
     try {
@@ -95,7 +102,6 @@ export const AdminContent: React.FC = () => {
     }
   };
 
-  // FAQ CRUD
   const handleDeleteFaq = async (id: string) => {
     if (!window.confirm('Delete this FAQ entry?')) return;
     try {
@@ -123,288 +129,321 @@ export const AdminContent: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F7FC] text-[#0B1020] pb-24 font-sans">
-      
-      {/* Header */}
-      <section className="bg-[#0B1020] text-white py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Link to="/admin/dashboard" className="text-xs text-gray-400 hover:text-white flex items-center gap-1.5 mb-2">
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to Dashboard
+    <div className="min-h-screen bg-paper text-ink pb-24">
+      <section className="board-surface py-12">
+        <div className="container-shell">
+          <Link to="/admin/dashboard" className="text-xs text-board-muted hover:text-board-type flex items-center gap-1.5 mb-2 no-underline">
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Back to dashboard</span>
           </Link>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
-            Content & Knowledgebase Management
+          <h1 className="text-2xl sm:text-3xl font-semibold text-board-type">
+            Content &amp; knowledgebase management
           </h1>
-          <p className="text-xs text-gray-400 mt-1">
+          <p className="text-sm text-board-muted mt-1">
             Maintain top announcement banners, educational articles, and FAQ knowledgebase.
           </p>
         </div>
       </section>
 
-      {/* Main Tabs */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-6">
-        
-        <div className="flex border-b border-gray-200">
+      <div className="container-shell pt-8 space-y-6">
+        <div className="flex border-b border-rule overflow-x-auto" role="tablist">
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'announcements'}
             onClick={() => setActiveTab('announcements')}
-            className={`py-3 px-6 text-xs font-bold border-b-2 flex items-center gap-2 transition-all ${
+            className={`py-3 px-5 text-xs font-medium border-b-2 flex items-center gap-2 whitespace-nowrap transition-colors ${
               activeTab === 'announcements'
-                ? 'border-[#4F7CFF] text-[#4F7CFF]'
-                : 'border-transparent text-gray-500 hover:text-[#0B1020]'
+                ? 'border-accent-2 text-ink'
+                : 'border-transparent text-muted hover:text-ink'
             }`}
           >
-            <Megaphone className="w-4 h-4" /> Announcements Bar
+            <Megaphone className="w-4 h-4" aria-hidden="true" />
+            <span>Announcements bar</span>
           </button>
 
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'blogs'}
             onClick={() => setActiveTab('blogs')}
-            className={`py-3 px-6 text-xs font-bold border-b-2 flex items-center gap-2 transition-all ${
+            className={`py-3 px-5 text-xs font-medium border-b-2 flex items-center gap-2 whitespace-nowrap transition-colors ${
               activeTab === 'blogs'
-                ? 'border-[#4F7CFF] text-[#4F7CFF]'
-                : 'border-transparent text-gray-500 hover:text-[#0B1020]'
+                ? 'border-accent-2 text-ink'
+                : 'border-transparent text-muted hover:text-ink'
             }`}
           >
-            <FileText className="w-4 h-4" /> Educational Articles
+            <FileText className="w-4 h-4" aria-hidden="true" />
+            <span>Educational articles</span>
           </button>
 
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'faqs'}
             onClick={() => setActiveTab('faqs')}
-            className={`py-3 px-6 text-xs font-bold border-b-2 flex items-center gap-2 transition-all ${
+            className={`py-3 px-5 text-xs font-medium border-b-2 flex items-center gap-2 whitespace-nowrap transition-colors ${
               activeTab === 'faqs'
-                ? 'border-[#4F7CFF] text-[#4F7CFF]'
-                : 'border-transparent text-gray-500 hover:text-[#0B1020]'
+                ? 'border-accent-2 text-ink'
+                : 'border-transparent text-muted hover:text-ink'
             }`}
           >
-            <HelpCircle className="w-4 h-4" /> FAQ Knowledgebase
+            <HelpCircle className="w-4 h-4" aria-hidden="true" />
+            <span>FAQ knowledgebase</span>
           </button>
         </div>
 
-        {/* TAB 1: ANNOUNCEMENTS */}
-        {activeTab === 'announcements' && (
-          <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <p className="text-xs text-gray-500">The latest active announcement appears at the very top of all website pages.</p>
-              <button
-                onClick={() => setEditingAnnouncement({ title: '', badge: 'New Update', link_url: '/programs', is_active: 1 })}
-                className="px-4 py-2 rounded-xl bg-[#0B1020] text-white text-xs font-bold flex items-center gap-1.5"
-              >
-                <Plus className="w-3.5 h-3.5" /> Add Announcement
-              </button>
-            </div>
+        {loading ? (
+          <div className="p-12 text-center text-xs text-muted">Loading content…</div>
+        ) : (
+          <>
+            {/* TAB 1: ANNOUNCEMENTS */}
+            {activeTab === 'announcements' && (
+              <div className="space-y-4">
+                <div className="flex flex-wrap justify-between items-center gap-3">
+                  <p className="text-xs text-muted">The latest active announcement appears at the top of all website pages.</p>
+                  <button
+                    type="button"
+                    onClick={() => setEditingAnnouncement({ title: '', badge: 'New Update', link_url: '/programs', is_active: 1 })}
+                    className="btn-ink btn-ink-sm"
+                  >
+                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Add announcement</span>
+                  </button>
+                </div>
 
-            <div className="bg-white rounded-3xl border border-gray-200/80 shadow-sm overflow-hidden">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-gray-50 text-gray-500 font-bold uppercase tracking-wider border-b border-gray-200">
-                  <tr>
-                    <th className="py-4 px-6">Badge & Title</th>
-                    <th className="py-4 px-6">Link URL</th>
-                    <th className="py-4 px-6">Status</th>
-                    <th className="py-4 px-6 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {announcements.map((ann) => (
-                    <tr key={ann.id} className="hover:bg-gray-50/70 transition-colors">
-                      <td className="py-4 px-6">
-                        <span className="text-[10px] font-bold text-[#4F7CFF] bg-[#4F7CFF]/10 px-2 py-0.5 rounded mr-2">
-                          {ann.badge}
-                        </span>
-                        <span className="font-semibold text-[#0B1020]">{ann.title}</span>
-                      </td>
-                      <td className="py-4 px-6 text-gray-500">{ann.link_url || 'None'}</td>
-                      <td className="py-4 px-6">
-                        <button
-                          onClick={() => handleToggleAnnActive(ann)}
-                          className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase ${
-                            ann.is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-500'
-                          }`}
-                        >
-                          {ann.is_active ? 'Active' : 'Inactive'}
-                        </button>
-                      </td>
-                      <td className="py-4 px-6 text-right">
-                        <button
-                          onClick={() => setEditingAnnouncement(ann)}
-                          className="p-1.5 text-gray-500 hover:text-[#4F7CFF]"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+                <div className="stock-surface overflow-hidden">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs border-collapse">
+                      <thead className="bg-paper-2 text-muted font-medium border-b border-rule">
+                        <tr>
+                          <th className="py-3.5 px-5">Badge &amp; title</th>
+                          <th className="py-3.5 px-5">Link URL</th>
+                          <th className="py-3.5 px-5">Status</th>
+                          <th className="py-3.5 px-5 text-right">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-rule">
+                        {announcements.map((ann) => (
+                          <tr key={ann.id} className="hover:bg-paper/70 transition-colors">
+                            <td className="py-3.5 px-5">
+                              <span className="text-xs font-medium text-accent-2 bg-paper-2 px-2 py-0.5 rounded-[var(--radius-input)] border border-rule mr-2">
+                                {ann.badge}
+                              </span>
+                              <span className="font-semibold text-ink">{ann.title}</span>
+                            </td>
+                            <td className="py-3.5 px-5 text-muted">{ann.link_url || 'None'}</td>
+                            <td className="py-3.5 px-5">
+                              <button
+                                type="button"
+                                onClick={() => handleToggleAnnActive(ann)}
+                                className={`min-h-[32px] px-2.5 py-1 rounded-[var(--radius-input)] text-xs font-medium border transition-colors ${
+                                  ann.is_active ? 'bg-paper-2 text-success border-rule' : 'bg-paper-2 text-muted border-rule'
+                                }`}
+                              >
+                                {ann.is_active ? 'Active' : 'Inactive'}
+                              </button>
+                            </td>
+                            <td className="py-3.5 px-5 text-right">
+                              <button
+                                type="button"
+                                onClick={() => setEditingAnnouncement(ann)}
+                                className="p-2 rounded-[var(--radius-input)] text-muted hover:text-ink hover:bg-paper-2 transition-colors"
+                                aria-label={`Edit ${ann.title}`}
+                              >
+                                <Edit className="w-4 h-4" aria-hidden="true" />
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 2: BLOGS */}
+            {activeTab === 'blogs' && (
+              <div className="space-y-4">
+                <div className="flex flex-wrap justify-between items-center gap-3">
+                  <p className="text-xs text-muted">Publish guides, technical tutorials, and career roadmaps.</p>
+                  <button
+                    type="button"
+                    onClick={() => setEditingBlog({
+                      title: '',
+                      category: 'Career Guidance',
+                      read_time: '5 min read',
+                      summary: '',
+                      content: '',
+                      author_name: 'Academic Strategy Team',
+                      author_role: 'Curriculum & Pedagogy',
+                      tags_str: 'Skill Development, Career Growth',
+                      published: true
+                    })}
+                    className="btn-ink btn-ink-sm"
+                  >
+                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>New article</span>
+                  </button>
+                </div>
+
+                <div className="stock-surface overflow-hidden">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs border-collapse">
+                      <thead className="bg-paper-2 text-muted font-medium border-b border-rule">
+                        <tr>
+                          <th className="py-3.5 px-5">Title &amp; category</th>
+                          <th className="py-3.5 px-5">Author</th>
+                          <th className="py-3.5 px-5">Read time</th>
+                          <th className="py-3.5 px-5 text-right">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-rule">
+                        {blogs.map((b) => (
+                          <tr key={b.id} className="hover:bg-paper/70 transition-colors">
+                            <td className="py-3.5 px-5">
+                              <span className="font-semibold text-ink text-sm block">{b.title}</span>
+                              <span className="text-xs text-accent-2">{b.category}</span>
+                            </td>
+                            <td className="py-3.5 px-5 text-ink-2 font-medium">{b.author_name}</td>
+                            <td className="py-3.5 px-5 text-muted num">{b.read_time}</td>
+                            <td className="py-3.5 px-5 text-right">
+                              <div className="flex items-center justify-end gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => setEditingBlog({ ...b, tags_str: (b.tags || []).join(', ') })}
+                                  className="p-2 rounded-[var(--radius-input)] text-muted hover:text-ink hover:bg-paper-2 transition-colors"
+                                  aria-label={`Edit ${b.title}`}
+                                >
+                                  <Edit className="w-4 h-4" aria-hidden="true" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteBlog(b.id)}
+                                  className="p-2 rounded-[var(--radius-input)] text-muted hover:text-error hover:bg-paper-2 transition-colors"
+                                  aria-label={`Delete ${b.title}`}
+                                >
+                                  <Trash2 className="w-4 h-4" aria-hidden="true" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 3: FAQS */}
+            {activeTab === 'faqs' && (
+              <div className="space-y-4">
+                <div className="flex flex-wrap justify-between items-center gap-3">
+                  <p className="text-xs text-muted">Provide transparent answers to common student inquiries.</p>
+                  <button
+                    type="button"
+                    onClick={() => setEditingFaq({ category: 'General Queries', question: '', answer: '', order_num: 0 })}
+                    className="btn-ink btn-ink-sm"
+                  >
+                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Add FAQ</span>
+                  </button>
+                </div>
+
+                <div className="stock-surface overflow-hidden">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs border-collapse">
+                      <thead className="bg-paper-2 text-muted font-medium border-b border-rule">
+                        <tr>
+                          <th className="py-3.5 px-5">Category</th>
+                          <th className="py-3.5 px-5">Question</th>
+                          <th className="py-3.5 px-5">Answer preview</th>
+                          <th className="py-3.5 px-5 text-right">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-rule">
+                        {faqs.map((f) => (
+                          <tr key={f.id} className="hover:bg-paper/70 transition-colors">
+                            <td className="py-3.5 px-5 font-medium text-accent-2">{f.category}</td>
+                            <td className="py-3.5 px-5 font-semibold text-ink max-w-xs">{f.question}</td>
+                            <td className="py-3.5 px-5 text-muted max-w-md truncate">{f.answer}</td>
+                            <td className="py-3.5 px-5 text-right">
+                              <div className="flex items-center justify-end gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => setEditingFaq(f)}
+                                  className="p-2 rounded-[var(--radius-input)] text-muted hover:text-ink hover:bg-paper-2 transition-colors"
+                                  aria-label={`Edit ${f.question}`}
+                                >
+                                  <Edit className="w-4 h-4" aria-hidden="true" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteFaq(f.id)}
+                                  className="p-2 rounded-[var(--radius-input)] text-muted hover:text-error hover:bg-paper-2 transition-colors"
+                                  aria-label={`Delete ${f.question}`}
+                                >
+                                  <Trash2 className="w-4 h-4" aria-hidden="true" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+          </>
         )}
-
-        {/* TAB 2: BLOGS */}
-        {activeTab === 'blogs' && (
-          <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <p className="text-xs text-gray-500">Publish guides, technical tutorials, and career roadmaps.</p>
-              <button
-                onClick={() => setEditingBlog({
-                  title: '',
-                  category: 'Career Guidance',
-                  read_time: '5 min read',
-                  summary: '',
-                  content: '',
-                  author_name: 'Academic Strategy Team',
-                  author_role: 'Curriculum & Pedagogy',
-                  tags_str: 'Skill Development, Career Growth',
-                  published: true
-                })}
-                className="px-4 py-2 rounded-xl bg-[#0B1020] text-white text-xs font-bold flex items-center gap-1.5"
-              >
-                <Plus className="w-3.5 h-3.5" /> New Article
-              </button>
-            </div>
-
-            <div className="bg-white rounded-3xl border border-gray-200/80 shadow-sm overflow-hidden">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-gray-50 text-gray-500 font-bold uppercase tracking-wider border-b border-gray-200">
-                  <tr>
-                    <th className="py-4 px-6">Title & Category</th>
-                    <th className="py-4 px-6">Author</th>
-                    <th className="py-4 px-6">Read Time</th>
-                    <th className="py-4 px-6 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {blogs.map((b) => (
-                    <tr key={b.id} className="hover:bg-gray-50/70 transition-colors">
-                      <td className="py-4 px-6">
-                        <span className="font-bold text-[#0B1020] text-sm block">{b.title}</span>
-                        <span className="text-[11px] font-semibold text-[#4F7CFF]">{b.category}</span>
-                      </td>
-                      <td className="py-4 px-6 text-gray-600 font-medium">{b.author_name}</td>
-                      <td className="py-4 px-6 text-gray-500">{b.read_time}</td>
-                      <td className="py-4 px-6 text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          <button
-                            onClick={() => setEditingBlog({ ...b, tags_str: (b.tags || []).join(', ') })}
-                            className="p-1.5 text-gray-500 hover:text-[#4F7CFF]"
-                          >
-                            <Edit className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteBlog(b.id)}
-                            className="p-1.5 text-gray-500 hover:text-red-500"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 3: FAQS */}
-        {activeTab === 'faqs' && (
-          <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <p className="text-xs text-gray-500">Provide transparent answers to common student inquiries.</p>
-              <button
-                onClick={() => setEditingFaq({ category: 'General Queries', question: '', answer: '', order_num: 0 })}
-                className="px-4 py-2 rounded-xl bg-[#0B1020] text-white text-xs font-bold flex items-center gap-1.5"
-              >
-                <Plus className="w-3.5 h-3.5" /> Add FAQ
-              </button>
-            </div>
-
-            <div className="bg-white rounded-3xl border border-gray-200/80 shadow-sm overflow-hidden">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-gray-50 text-gray-500 font-bold uppercase tracking-wider border-b border-gray-200">
-                  <tr>
-                    <th className="py-4 px-6">Category</th>
-                    <th className="py-4 px-6">Question</th>
-                    <th className="py-4 px-6">Answer Preview</th>
-                    <th className="py-4 px-6 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {faqs.map((f) => (
-                    <tr key={f.id} className="hover:bg-gray-50/70 transition-colors">
-                      <td className="py-4 px-6 font-bold text-[#4F7CFF]">{f.category}</td>
-                      <td className="py-4 px-6 font-semibold text-[#0B1020] max-w-xs">{f.question}</td>
-                      <td className="py-4 px-6 text-gray-500 max-w-md truncate">{f.answer}</td>
-                      <td className="py-4 px-6 text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          <button
-                            onClick={() => setEditingFaq(f)}
-                            className="p-1.5 text-gray-500 hover:text-[#4F7CFF]"
-                          >
-                            <Edit className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteFaq(f.id)}
-                            className="p-1.5 text-gray-500 hover:text-red-500"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
       </div>
 
       {/* Edit Announcement Modal */}
       {editingAnnouncement && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-          <div className="w-full max-w-md bg-white rounded-3xl p-6 space-y-4 shadow-2xl text-[#0B1020]">
-            <h3 className="text-lg font-bold">Configure Announcement</h3>
+        <div className="fixed inset-0 z-[400] flex items-center justify-center p-3 sm:p-6 bg-ink/70" onClick={() => setEditingAnnouncement(null)}>
+          <div className="w-full max-w-md stock-surface p-5 sm:p-6 space-y-4 max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+            <h3 className="text-lg font-semibold text-ink">Configure announcement</h3>
             <form onSubmit={handleSaveAnnouncement} className="space-y-3 text-xs">
               <div>
-                <label className="block font-semibold mb-1">Badge Text</label>
+                <label htmlFor="ann-badge" className="block font-medium text-ink-2 mb-1">Badge text</label>
                 <input
+                  id="ann-badge"
                   type="text"
                   required
                   value={editingAnnouncement.badge}
                   onChange={(e) => setEditingAnnouncement({ ...editingAnnouncement, badge: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  className="field-input min-h-[40px]"
                 />
               </div>
               <div>
-                <label className="block font-semibold mb-1">Announcement Message</label>
+                <label htmlFor="ann-msg" className="block font-medium text-ink-2 mb-1">Announcement message</label>
                 <input
+                  id="ann-msg"
                   type="text"
                   required
                   value={editingAnnouncement.title}
                   onChange={(e) => setEditingAnnouncement({ ...editingAnnouncement, title: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  className="field-input min-h-[40px]"
                 />
               </div>
               <div>
-                <label className="block font-semibold mb-1">Link URL</label>
+                <label htmlFor="ann-url" className="block font-medium text-ink-2 mb-1">Link URL</label>
                 <input
+                  id="ann-url"
                   type="text"
                   value={editingAnnouncement.link_url}
                   onChange={(e) => setEditingAnnouncement({ ...editingAnnouncement, link_url: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  className="field-input min-h-[40px]"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setEditingAnnouncement(null)}
-                  className="px-4 py-2 rounded-xl bg-gray-100 text-gray-600"
-                >
+                <button type="button" onClick={() => setEditingAnnouncement(null)} className="btn-card btn-card-sm">
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#0B1020] text-white font-bold"
-                >
+                <button type="submit" className="btn-ink btn-ink-sm">
                   Save
                 </button>
               </div>
@@ -415,78 +454,76 @@ export const AdminContent: React.FC = () => {
 
       {/* Edit Blog Modal */}
       {editingBlog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto">
-          <div className="w-full max-w-2xl bg-white rounded-3xl p-6 sm:p-8 space-y-4 shadow-2xl text-[#0B1020] my-8">
-            <h3 className="text-lg font-bold">Configure Educational Article</h3>
+        <div className="fixed inset-0 z-[400] flex items-center justify-center p-3 sm:p-6 bg-ink/70" onClick={() => setEditingBlog(null)}>
+          <div className="w-full max-w-2xl stock-surface p-5 sm:p-8 space-y-4 max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+            <h3 className="text-lg font-semibold text-ink">Configure educational article</h3>
             <form onSubmit={handleSaveBlog} className="space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold mb-1">Article Title</label>
+                  <label htmlFor="blg-title" className="block font-medium text-ink-2 mb-1">Article title</label>
                   <input
+                    id="blg-title"
                     type="text"
                     required
                     value={editingBlog.title}
                     onChange={(e) => setEditingBlog({ ...editingBlog, title: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                    className="field-input min-h-[40px]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Category</label>
+                  <label htmlFor="blg-cat" className="block font-medium text-ink-2 mb-1">Category</label>
                   <input
+                    id="blg-cat"
                     type="text"
                     required
                     value={editingBlog.category}
                     onChange={(e) => setEditingBlog({ ...editingBlog, category: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                    className="field-input min-h-[40px]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-semibold mb-1">Summary Quote</label>
+                <label htmlFor="blg-sum" className="block font-medium text-ink-2 mb-1">Summary quote</label>
                 <input
+                  id="blg-sum"
                   type="text"
                   required
                   value={editingBlog.summary}
                   onChange={(e) => setEditingBlog({ ...editingBlog, summary: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  className="field-input min-h-[40px]"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold mb-1">Article Content (Markdown supported)</label>
+                <label htmlFor="blg-content" className="block font-medium text-ink-2 mb-1">Article content (Markdown supported)</label>
                 <textarea
+                  id="blg-content"
                   rows={8}
                   required
                   value={editingBlog.content}
                   onChange={(e) => setEditingBlog({ ...editingBlog, content: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 resize-none font-mono text-[11px]"
+                  className="field-input font-mono text-xs min-h-[10rem] resize-y"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold mb-1">Tags (comma separated)</label>
+                <label htmlFor="blg-tags" className="block font-medium text-ink-2 mb-1">Tags (comma separated)</label>
                 <input
+                  id="blg-tags"
                   type="text"
                   value={editingBlog.tags_str}
                   onChange={(e) => setEditingBlog({ ...editingBlog, tags_str: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  className="field-input min-h-[40px]"
                 />
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setEditingBlog(null)}
-                  className="px-4 py-2 rounded-xl bg-gray-100 text-gray-600"
-                >
+                <button type="button" onClick={() => setEditingBlog(null)} className="btn-card btn-card-sm">
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#0B1020] text-white font-bold"
-                >
-                  Save Article
+                <button type="submit" className="btn-ink btn-ink-sm">
+                  Save article
                 </button>
               </div>
             </form>
@@ -496,16 +533,17 @@ export const AdminContent: React.FC = () => {
 
       {/* Edit FAQ Modal */}
       {editingFaq && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-          <div className="w-full max-w-lg bg-white rounded-3xl p-6 space-y-4 shadow-2xl text-[#0B1020]">
-            <h3 className="text-lg font-bold">Configure FAQ Entry</h3>
+        <div className="fixed inset-0 z-[400] flex items-center justify-center p-3 sm:p-6 bg-ink/70" onClick={() => setEditingFaq(null)}>
+          <div className="w-full max-w-lg stock-surface p-5 sm:p-6 space-y-4 max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+            <h3 className="text-lg font-semibold text-ink">Configure FAQ entry</h3>
             <form onSubmit={handleSaveFaq} className="space-y-3 text-xs">
               <div>
-                <label className="block font-semibold mb-1">Category</label>
+                <label htmlFor="faq-cat" className="block font-medium text-ink-2 mb-1">Category</label>
                 <select
+                  id="faq-cat"
                   value={editingFaq.category}
                   onChange={(e) => setEditingFaq({ ...editingFaq, category: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white"
+                  className="field-input min-h-[40px]"
                 >
                   <option value="Programs">Programs</option>
                   <option value="Admissions">Admissions</option>
@@ -518,39 +556,34 @@ export const AdminContent: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-semibold mb-1">Question</label>
+                <label htmlFor="faq-q" className="block font-medium text-ink-2 mb-1">Question</label>
                 <input
+                  id="faq-q"
                   type="text"
                   required
                   value={editingFaq.question}
                   onChange={(e) => setEditingFaq({ ...editingFaq, question: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  className="field-input min-h-[40px]"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold mb-1">Answer</label>
+                <label htmlFor="faq-a" className="block font-medium text-ink-2 mb-1">Answer</label>
                 <textarea
+                  id="faq-a"
                   rows={4}
                   required
                   value={editingFaq.answer}
                   onChange={(e) => setEditingFaq({ ...editingFaq, answer: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 resize-none"
+                  className="field-input min-h-[6rem] resize-y"
                 />
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setEditingFaq(null)}
-                  className="px-4 py-2 rounded-xl bg-gray-100 text-gray-600"
-                >
+                <button type="button" onClick={() => setEditingFaq(null)} className="btn-card btn-card-sm">
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#0B1020] text-white font-bold"
-                >
+                <button type="submit" className="btn-ink btn-ink-sm">
                   Save FAQ
                 </button>
               </div>
@@ -558,7 +591,6 @@ export const AdminContent: React.FC = () => {
           </div>
         </div>
       )}
-
     </div>
   );
 };
