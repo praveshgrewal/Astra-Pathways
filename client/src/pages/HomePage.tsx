@@ -16,8 +16,8 @@ interface HomePageProps {
 const DOMAIN_TITLES: Record<string, string> = {
   'Artificial Intelligence and Machine Learning': 'Artificial Intelligence & Machine Learning',
   'Data Science': 'Data Science & Business Analytics',
-  'Cybersecurity': 'Cybersecurity & Defensive Engineering',
-  'Cloud Computing and DevOps': 'Cloud Computing & DevOps Engineering',
+  'Cybersecurity': 'Cyber Security',
+  'Cloud Computing and DevOps': 'Cloud & DevOps',
   'Applied AI Engineer': 'Applied AI Engineer',
 };
 
@@ -105,7 +105,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAdvisorModal }) => {
 
   const featuredBuilds = [
     {
-      program: 'Cloud Computing & DevOps',
+      program: 'Cloud & DevOps',
       title: 'Containerized CI/CD Delivery Service',
       desc: 'Multi-stage Docker builds, automated integration checks, and zero-downtime Kubernetes rollouts.',
       categoryQuery: 'Cloud Computing and DevOps',
@@ -117,7 +117,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAdvisorModal }) => {
       categoryQuery: 'Applied AI Engineer',
     },
     {
-      program: 'Cybersecurity Defense',
+      program: 'Cyber Security',
       title: 'Application Security & Audit Lab',
       desc: 'Signature-verified JWT checks, parameterized SQL enforcement, and structured access telemetry.',
       categoryQuery: 'Cybersecurity',

@@ -11,8 +11,8 @@ interface ProgramsPageProps {
 const DOMAIN_LABELS: Record<string, string> = {
   'Artificial Intelligence and Machine Learning': '1. Artificial Intelligence & Machine Learning',
   'Data Science': '2. Data Science & Business Analytics',
-  'Cybersecurity': '3. Cybersecurity & Defensive Engineering',
-  'Cloud Computing and DevOps': '4. Cloud Computing & DevOps Engineering',
+  'Cybersecurity': '3. Cyber Security',
+  'Cloud Computing and DevOps': '4. Cloud & DevOps',
   'Applied AI Engineer': '5. Applied AI Engineer',
 };
 
@@ -314,35 +314,35 @@ export const ProgramsPage: React.FC<ProgramsPageProps> = ({ onOpenAdvisorModal }
                 <button
                   type="button"
                   onClick={() => handleCategoryChange('Artificial Intelligence and Machine Learning')}
-                  className={`min-h-[42px] px-3.5 sm:px-4 py-2 rounded-[var(--radius-input)] text-sm font-medium border transition-colors text-center whitespace-nowrap ${
+                  className={`min-h-[42px] px-3.5 sm:px-4 py-2 rounded-[var(--radius-input)] text-sm font-medium border transition-colors text-left sm:text-center ${
                     selectedCategory === 'Artificial Intelligence and Machine Learning'
                       ? 'bg-accent text-accent-ink border-accent'
                       : 'bg-paper text-ink border-rule hover:bg-paper-2'
                   }`}
                 >
-                  1. AI &amp; ML
+                  1. Artificial Intelligence &amp; Machine Learning
                 </button>
                 <button
                   type="button"
                   onClick={() => handleCategoryChange('Data Science')}
-                  className={`min-h-[42px] px-3.5 sm:px-4 py-2 rounded-[var(--radius-input)] text-sm font-medium border transition-colors text-center whitespace-nowrap ${
+                  className={`min-h-[42px] px-3.5 sm:px-4 py-2 rounded-[var(--radius-input)] text-sm font-medium border transition-colors text-left sm:text-center ${
                     selectedCategory === 'Data Science'
                       ? 'bg-accent text-accent-ink border-accent'
                       : 'bg-paper text-ink border-rule hover:bg-paper-2'
                   }`}
                 >
-                  2. Data Science
+                  2. Data Science &amp; Business Analytics
                 </button>
                 <button
                   type="button"
                   onClick={() => handleCategoryChange('Cybersecurity')}
-                  className={`min-h-[42px] px-3.5 sm:px-4 py-2 rounded-[var(--radius-input)] text-sm font-medium border transition-colors text-center whitespace-nowrap ${
+                  className={`min-h-[42px] px-3.5 sm:px-4 py-2 rounded-[var(--radius-input)] text-sm font-medium border transition-colors text-left sm:text-center ${
                     selectedCategory === 'Cybersecurity'
                       ? 'bg-accent text-accent-ink border-accent'
                       : 'bg-paper text-ink border-rule hover:bg-paper-2'
                   }`}
                 >
-                  3. Cybersecurity
+                  3. Cyber Security
                 </button>
                 <button
                   type="button"

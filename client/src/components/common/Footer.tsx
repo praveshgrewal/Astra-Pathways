@@ -62,17 +62,17 @@ export const Footer: React.FC = () => {
             <ul className="space-y-2.5 text-sm list-none p-0 m-0">
               <li>
                 <Link to="/programs?category=Artificial+Intelligence+and+Machine+Learning" className="text-board-muted hover:text-board-type transition-colors">
-                  AI &amp; Machine Learning
+                  Artificial Intelligence &amp; Machine Learning
                 </Link>
               </li>
               <li>
                 <Link to="/programs?category=Data+Science" className="text-board-muted hover:text-board-type transition-colors">
-                  Data Science &amp; Analytics
+                  Data Science &amp; Business Analytics
                 </Link>
               </li>
               <li>
                 <Link to="/programs?category=Cybersecurity" className="text-board-muted hover:text-board-type transition-colors">
-                  Cybersecurity Defense
+                  Cyber Security
                 </Link>
               </li>
               <li>

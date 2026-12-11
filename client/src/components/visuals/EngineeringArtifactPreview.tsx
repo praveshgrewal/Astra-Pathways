@@ -18,7 +18,7 @@ const PRESETS: PipelinePreset[] = [
   {
     id: 'cloud',
     label: 'Cloud CI/CD',
-    program: 'Cloud Computing & DevOps',
+    program: 'Cloud & DevOps',
     title: 'Containerized service & automated pipeline',
     desc: 'Package Node/Python services in Docker containers with automated health probes and Kubernetes rollouts.',
     nodes: [
@@ -62,7 +62,7 @@ const PRESETS: PipelinePreset[] = [
   {
     id: 'cyber',
     label: 'Cyber Defense',
-    program: 'Cybersecurity Defense',
+    program: 'Cyber Security',
     title: 'Vulnerability remediation & IAM hardening',
     desc: 'Audit authentication middleware, enforce parameterized queries, and verify least-privilege access rules.',
     nodes: [
