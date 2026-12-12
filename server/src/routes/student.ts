@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { db } from '../db/index.js';
 import { authenticateToken, requireStudent, AuthRequest } from '../middleware/auth.js';
+import { syncUserSnapshotToEspoCrm } from '../services/espocrm.js';
 
 const router = Router();
 
@@ -70,7 +71,7 @@ router.get('/programs', (req: AuthRequest, res) => {
 });
 
 // POST /api/student/enroll
-router.post('/enroll', (req: AuthRequest, res) => {
+router.post('/enroll', async (req: AuthRequest, res) => {
   const { program_id } = req.body;
   const userId = req.user?.id;
 
@@ -103,6 +104,12 @@ router.post('/enroll', (req: AuthRequest, res) => {
     'Set up your local development workspace, initialize version control, and implement the initial project module.'
   );
 
+  if (userId) {
+    await syncUserSnapshotToEspoCrm(db, userId, {
+      registrationSource: 'Student Portal Program Enrollment',
+    });
+  }
+
   res.status(201).json({ success: true, message: 'Successfully enrolled in program!' });
 });
 
@@ -121,7 +128,7 @@ router.get('/assignments', (req: AuthRequest, res) => {
 });
 
 // POST /api/student/assignments/:id/submit
-router.post('/assignments/:id/submit', (req: AuthRequest, res) => {
+router.post('/assignments/:id/submit', async (req: AuthRequest, res) => {
   const { submission_link, notes } = req.body;
   const userId = req.user?.id;
 
@@ -152,11 +159,18 @@ router.post('/assignments/:id/submit', (req: AuthRequest, res) => {
     db.prepare('UPDATE student_enrollments SET progress_percent = ? WHERE id = ?').run(newProgress, userEnrollment.id);
   }
 
+  if (userId) {
+    await syncUserSnapshotToEspoCrm(db, userId, {
+      registrationSource: 'Student Portal Milestone Submission',
+      latestSubmissionUrl: submission_link,
+    });
+  }
+
   res.json({ success: true, message: 'Milestone project successfully submitted for review!' });
 });
 
 // POST /api/student/programs/:id/progress
-router.post('/programs/:id/progress', (req: AuthRequest, res) => {
+router.post('/programs/:id/progress', async (req: AuthRequest, res) => {
   const { progress_percent } = req.body;
   const userId = req.user?.id;
 
@@ -168,6 +182,12 @@ router.post('/programs/:id/progress', (req: AuthRequest, res) => {
       completed_at = CASE WHEN ? >= 100 THEN CURRENT_TIMESTAMP ELSE completed_at END
     WHERE user_id = ? AND program_id = ?
   `).run(validProgress, validProgress, userId, req.params.id);
+
+  if (userId) {
+    await syncUserSnapshotToEspoCrm(db, userId, {
+      registrationSource: 'Student Portal Progress Update',
+    });
+  }
 
   res.json({ success: true, progress_percent: validProgress });
 });

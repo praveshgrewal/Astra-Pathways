@@ -175,5 +175,27 @@ export function initDatabase() {
     // Column already exists
   }
 
+  const migrations = [
+    `ALTER TABLE leads ADD COLUMN espocrm_id TEXT DEFAULT ''`,
+    `ALTER TABLE leads ADD COLUMN espocrm_sync_status TEXT DEFAULT 'pending'`,
+    `ALTER TABLE leads ADD COLUMN espocrm_last_error TEXT DEFAULT ''`,
+    `ALTER TABLE forms_submissions ADD COLUMN espocrm_id TEXT DEFAULT ''`,
+    `ALTER TABLE forms_submissions ADD COLUMN espocrm_entity TEXT DEFAULT ''`,
+    `ALTER TABLE forms_submissions ADD COLUMN espocrm_sync_status TEXT DEFAULT 'pending'`,
+    `ALTER TABLE forms_submissions ADD COLUMN espocrm_last_error TEXT DEFAULT ''`,
+    `ALTER TABLE users ADD COLUMN espocrm_contact_id TEXT DEFAULT ''`,
+    `ALTER TABLE users ADD COLUMN espocrm_student_id TEXT DEFAULT ''`,
+    `ALTER TABLE users ADD COLUMN espocrm_sync_status TEXT DEFAULT 'pending'`,
+    `ALTER TABLE users ADD COLUMN espocrm_last_error TEXT DEFAULT ''`,
+  ];
+
+  for (const sql of migrations) {
+    try {
+      db.exec(sql);
+    } catch {
+      // Column already exists
+    }
+  }
+
   console.log('Database tables verified and initialized.');
 }

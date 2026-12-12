@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { User, Lock, Mail, Phone, ArrowRight, AlertCircle, KeyRound } from 'lucide-react';
+import { User, Lock, Mail, Phone, ArrowRight, AlertCircle, BookOpen } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { api } from '../../services/api';
+import { Program } from '../../types';
 
 export const StudentLoginPage: React.FC = () => {
   const [isRegister, setIsRegister] = useState(false);
@@ -9,11 +11,27 @@ export const StudentLoginPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [programId, setProgramId] = useState('ai-and-machine-learning-learners');
+  const [bio, setBio] = useState('');
+  const [programs, setPrograms] = useState<Program[]>([]);
   const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
   const { login, register } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    api.getPrograms()
+      .then((res) => {
+        if (res.success && Array.isArray(res.programs) && res.programs.length > 0) {
+          setPrograms(res.programs);
+          setProgramId((prev) =>
+            res.programs.some((p: Program) => p.id === prev) ? prev : res.programs[0].id
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,29 +40,13 @@ export const StudentLoginPage: React.FC = () => {
 
     try {
       if (isRegister) {
-        await register({ name, email, password, phone });
+        await register({ name, email, password, phone, program_id: programId, bio });
       } else {
         await login({ email, password });
       }
       navigate('/student/dashboard');
     } catch (err: any) {
       setErrorMessage(err.message || 'Authentication failed. Please verify your credentials.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleDemoStudentLogin = async () => {
-    setLoading(true);
-    setErrorMessage('');
-    try {
-      await login({
-        email: 'student@madyanholdings.com',
-        password: 'StudentPass123!'
-      });
-      navigate('/student/dashboard');
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Demo login failed');
     } finally {
       setLoading(false);
     }
@@ -73,24 +75,6 @@ export const StudentLoginPage: React.FC = () => {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <div className="stock-surface py-8 px-6 sm:px-10 space-y-6">
-          {!isRegister && (
-            <div className="pb-5 border-b border-rule space-y-2.5">
-              <div className="flex items-center justify-between text-xs text-ink-2">
-                <span className="font-medium text-ink">Instant evaluation</span>
-                <span className="text-muted">Pre-seeded track</span>
-              </div>
-              <button
-                type="button"
-                onClick={handleDemoStudentLogin}
-                disabled={loading}
-                className="btn-card btn-card-sm w-full justify-center whitespace-nowrap"
-              >
-                <KeyRound className="w-3.5 h-3.5 text-accent-2" aria-hidden="true" />
-                <span>Sign in as Demo Student</span>
-              </button>
-            </div>
-          )}
-
           {/* Toggle Tab */}
           <div className="groove-well p-1.5 grid grid-cols-2 gap-1.5" role="tablist">
             <button
@@ -156,7 +140,7 @@ export const StudentLoginPage: React.FC = () => {
                   type="email"
                   required
                   autoComplete="email"
-                  placeholder="student@madyanholdings.com"
+                  placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="field-input pl-10"
@@ -184,22 +168,65 @@ export const StudentLoginPage: React.FC = () => {
             </div>
 
             {isRegister && (
-              <div>
-                <label htmlFor="stu-phone" className="block text-xs font-medium text-ink-2 mb-1.5">
-                  Phone number (optional)
-                </label>
-                <div className="relative">
-                  <Phone className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
-                  <input
-                    id="stu-phone"
-                    type="tel"
-                    placeholder="+1 (555) 000-0000"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="field-input pl-10"
+              <>
+                <div>
+                  <label htmlFor="stu-phone" className="block text-xs font-medium text-ink-2 mb-1.5">
+                    Phone number (optional)
+                  </label>
+                  <div className="relative">
+                    <Phone className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                    <input
+                      id="stu-phone"
+                      type="tel"
+                      placeholder="+1 (555) 000-0000"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className="field-input pl-10"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="stu-program" className="block text-xs font-medium text-ink-2 mb-1.5">
+                    Program track
+                  </label>
+                  <div className="relative">
+                    <BookOpen className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                    <select
+                      id="stu-program"
+                      value={programId}
+                      onChange={(e) => setProgramId(e.target.value)}
+                      className="field-input pl-10"
+                    >
+                      {programs.length > 0 ? (
+                        programs.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.title}
+                          </option>
+                        ))
+                      ) : (
+                        <option value="ai-and-machine-learning-learners">
+                          AI &amp; Machine Learning — Learner's Program (6–9 Months)
+                        </option>
+                      )}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="stu-bio" className="block text-xs font-medium text-ink-2 mb-1.5">
+                    Learning background or goal (optional)
+                  </label>
+                  <textarea
+                    id="stu-bio"
+                    rows={2}
+                    placeholder="Current role, prior experience, or target career track..."
+                    value={bio}
+                    onChange={(e) => setBio(e.target.value)}
+                    className="field-input min-h-[4.5rem] resize-y"
                   />
                 </div>
-              </div>
+              </>
             )}
 
             <button
@@ -209,7 +236,7 @@ export const StudentLoginPage: React.FC = () => {
               className="btn-ink w-full justify-center"
             >
               {loading ? (
-                <span>Signing in…</span>
+                <span>{isRegister ? 'Creating account…' : 'Signing in…'}</span>
               ) : (
                 <>
                   <span>{isRegister ? 'Create student account' : 'Sign in to portal'}</span>

@@ -10,7 +10,7 @@ interface AuthContextType {
   isStudent: boolean;
   isLoading: boolean;
   login: (credentials: { email: string; password: string }) => Promise<User>;
-  register: (userData: { name: string; email: string; password: string; phone?: string }) => Promise<User>;
+  register: (userData: { name: string; email: string; password: string; phone?: string; program_id?: string; bio?: string }) => Promise<User>;
   logout: () => void;
   refreshUser: () => Promise<void>;
 }
@@ -68,7 +68,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const register = async (userData: { name: string; email: string; password: string; phone?: string }) => {
+  const register = async (userData: { name: string; email: string; password: string; phone?: string; program_id?: string; bio?: string }) => {
     setIsLoading(true);
     try {
       const data = await api.register(userData);

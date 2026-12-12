@@ -5,6 +5,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { db } from '../db/index.js';
 import { authenticateToken, AuthRequest } from '../middleware/auth.js';
+import { syncUserSnapshotToEspoCrm } from '../services/espocrm.js';
 
 const router = Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'astra_pathways_dev_jwt_secret_key_change_in_production_2026';
@@ -18,7 +19,9 @@ const registerSchema = z.object({
   name: z.string().min(2),
   email: z.string().email(),
   password: z.string().min(6),
-  phone: z.string().optional()
+  phone: z.string().optional(),
+  program_id: z.string().optional(),
+  bio: z.string().max(1000).optional()
 });
 
 // POST /api/auth/login
@@ -64,17 +67,29 @@ router.post('/login', (req, res) => {
 });
 
 // POST /api/auth/register (Student registration)
-router.post('/register', (req, res) => {
+router.post('/register', async (req, res) => {
   const result = registerSchema.safeParse(req.body);
   if (!result.success) {
     res.status(400).json({ success: false, message: 'Validation failed', errors: result.error.errors });
     return;
   }
 
-  const { name, email, password, phone } = result.data;
-  const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(email.toLowerCase());
+  const { name, email, password, phone, program_id, bio } = result.data;
+  const normalizedEmail = email.toLowerCase().trim();
+  const cleanName = name.trim();
+  const cleanPhone = phone ? phone.trim() : '';
+  const cleanBio = bio ? bio.trim() : '';
+  const targetProgramId = (program_id || 'ai-and-machine-learning-learners').trim();
+
+  const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(normalizedEmail);
   if (existing) {
     res.status(409).json({ success: false, message: 'An account with this email address already exists' });
+    return;
+  }
+
+  const validProgram = db.prepare('SELECT id FROM programs WHERE id = ?').get(targetProgramId);
+  if (!validProgram) {
+    res.status(400).json({ success: false, message: 'Selected program track was not found' });
     return;
   }
 
@@ -82,18 +97,33 @@ router.post('/register', (req, res) => {
   const passwordHash = bcrypt.hashSync(password, 10);
 
   db.prepare(`
-    INSERT INTO users (id, email, password_hash, name, role, phone)
-    VALUES (?, ?, ?, ?, 'student', ?)
-  `).run(userId, email.toLowerCase(), passwordHash, name, phone || '');
+    INSERT INTO users (id, email, password_hash, name, role, bio, phone, espocrm_sync_status)
+    VALUES (?, ?, ?, ?, 'student', ?, ?, 'pending')
+  `).run(userId, normalizedEmail, passwordHash, cleanName, cleanBio, cleanPhone);
 
-  // Automatically enroll new student in ai-and-machine-learning-learners as starter track
+  // Enroll new student into their selected track + seed initial milestone
   db.prepare(`
     INSERT INTO student_enrollments (id, user_id, program_id, progress_percent)
-    VALUES (?, ?, 'ai-and-machine-learning-learners', 0)
-  `).run('enr_' + uuidv4().slice(0, 8), userId);
+    VALUES (?, ?, ?, 0)
+  `).run('enr_' + uuidv4().slice(0, 8), userId, targetProgramId);
+
+  db.prepare(`
+    INSERT INTO student_assignments (id, user_id, program_id, title, description, status)
+    VALUES (?, ?, ?, ?, ?, 'Pending')
+  `).run(
+    'asg_' + uuidv4().slice(0, 8),
+    userId,
+    targetProgramId,
+    'Milestone 1: Environment Setup & Foundational Implementation',
+    'Set up your local development workspace, initialize version control, and implement the initial project module.'
+  );
+
+  const crmRes = await syncUserSnapshotToEspoCrm(db, userId, {
+    registrationSource: 'Student Portal Registration',
+  });
 
   const token = jwt.sign(
-    { id: userId, email: email.toLowerCase(), name, role: 'student' },
+    { id: userId, email: normalizedEmail, name: cleanName, role: 'student' },
     JWT_SECRET,
     { expiresIn: '7d' }
   );
@@ -101,12 +131,16 @@ router.post('/register', (req, res) => {
   res.status(201).json({
     success: true,
     token,
+    crm_sync_status: crmRes.syncStatus,
+    espocrm_contact_id: crmRes.espocrmId || undefined,
+    espocrm_student_id: crmRes.studentRecordId || undefined,
     user: {
       id: userId,
-      email: email.toLowerCase(),
-      name,
+      email: normalizedEmail,
+      name: cleanName,
       role: 'student',
-      phone: phone || ''
+      bio: cleanBio,
+      phone: cleanPhone
     }
   });
 });
@@ -122,12 +156,18 @@ router.get('/me', authenticateToken, (req: AuthRequest, res) => {
 });
 
 // PUT /api/auth/profile
-router.put('/profile', authenticateToken, (req: AuthRequest, res) => {
+router.put('/profile', authenticateToken, async (req: AuthRequest, res) => {
   const { name, bio, phone } = req.body;
   db.prepare('UPDATE users SET name = COALESCE(?, name), bio = COALESCE(?, bio), phone = COALESCE(?, phone) WHERE id = ?')
     .run(name, bio, phone, req.user?.id);
 
-  const updated = db.prepare('SELECT id, email, name, role, bio, phone FROM users WHERE id = ?').get(req.user?.id);
+  const updated = db.prepare('SELECT id, email, name, role, bio, phone FROM users WHERE id = ?').get(req.user?.id) as any;
+  if (updated) {
+    await syncUserSnapshotToEspoCrm(db, updated.id, {
+      registrationSource: 'Student Profile Update',
+    });
+  }
+
   res.json({ success: true, user: updated });
 });
 

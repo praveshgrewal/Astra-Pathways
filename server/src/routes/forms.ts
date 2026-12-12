@@ -3,6 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { db } from '../db/index.js';
 import { authenticateToken, requireAdmin, AuthRequest } from '../middleware/auth.js';
+import { syncFormSubmissionToEspoCrm, updateEspoRecord } from '../services/espocrm.js';
 
 const router = Router();
 
@@ -44,7 +45,7 @@ function generateReferenceNumber(formType: string): string {
 }
 
 // POST /api/forms/submit - Public submission of any of the 7 forms
-router.post('/submit', (req, res) => {
+router.post('/submit', async (req, res) => {
   const result = formSubmitSchema.safeParse(req.body);
   if (!result.success) {
     res.status(400).json({
@@ -66,6 +67,31 @@ router.post('/submit', (req, res) => {
       success: true,
       reference_number: generateReferenceNumber(form_type),
       message: 'Your form submission has been received.'
+    });
+    return;
+  }
+
+  const normalizedEmail = email.toLowerCase().trim();
+  const cleanName = full_name.trim();
+  const cleanPhone = phone ? phone.trim() : '';
+  const cleanProgram = program_name || '';
+  const cleanCohort = cohort || '';
+
+  // Rapid accidental double-submit guard (same user, form_type, and program within 15 seconds)
+  const rapidDup = db.prepare(`
+    SELECT reference_number, form_type FROM forms_submissions
+    WHERE email = ? AND form_type = ? AND COALESCE(program_name, '') = ?
+      AND created_at >= datetime('now', '-15 seconds')
+    ORDER BY created_at DESC LIMIT 1
+  `).get(normalizedEmail, form_type, cleanProgram) as any;
+
+  if (rapidDup) {
+    res.status(200).json({
+      success: true,
+      duplicate: true,
+      reference_number: rapidDup.reference_number,
+      form_type: rapidDup.form_type,
+      message: `Your submission was already received. Reference number: ${rapidDup.reference_number}.`
     });
     return;
   }
@@ -98,17 +124,17 @@ router.post('/submit', (req, res) => {
   db.prepare(`
     INSERT INTO forms_submissions (
       id, reference_number, form_type, full_name, email,
-      phone, program_name, cohort, status, priority, payload, notes, resolution, ip_address
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'New', ?, ?, '', '', ?)
+      phone, program_name, cohort, status, priority, payload, notes, resolution, ip_address, espocrm_sync_status
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'New', ?, ?, '', '', ?, 'pending')
   `).run(
     id,
     referenceNumber,
     form_type,
-    full_name.trim(),
-    email.toLowerCase().trim(),
-    phone ? phone.trim() : '',
-    program_name || '',
-    cohort || '',
+    cleanName,
+    normalizedEmail,
+    cleanPhone,
+    cleanProgram,
+    cleanCohort,
     priority || 'Standard',
     JSON.stringify(enrichedPayload),
     clientIp
@@ -120,23 +146,29 @@ router.post('/submit', (req, res) => {
     .split('_')
     .map(w => w.charAt(0).toUpperCase() + w.slice(1))
     .join(' ');
+  const summaryMessage =
+    payload.reason ||
+    payload.message ||
+    payload.query_details ||
+    payload.description ||
+    `Submitted ${formattedFormName} (Ref: ${referenceNumber})`;
 
   try {
     db.prepare(`
       INSERT INTO leads (
         id, name, email, phone, program_of_interest,
         current_experience, preferred_contact, message,
-        source, status, notes
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'New', ?)
+        source, status, notes, espocrm_sync_status
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'New', ?, 'pending')
     `).run(
       leadId,
-      full_name.trim(),
-      email.toLowerCase().trim(),
-      phone ? phone.trim() : '',
-      program_name || 'General',
+      cleanName,
+      normalizedEmail,
+      cleanPhone,
+      cleanProgram || 'General',
       `Form Type: ${formattedFormName}`,
       'Email',
-      payload.reason || payload.message || payload.query_details || payload.description || `Submitted ${formattedFormName} (Ref: ${referenceNumber})`,
+      summaryMessage,
       `Form: ${formattedFormName}`,
       `Ref: ${referenceNumber} | Status: New`
     );
@@ -144,10 +176,51 @@ router.post('/submit', (req, res) => {
     console.warn('Sync to leads table note:', err);
   }
 
+  // Sync to EspoCRM (Enrollment registrations -> Contact + Lead; Enquiries/Forms -> Lead)
+  const { primary: primaryCrmRes, lead: leadCrmRes } = await syncFormSubmissionToEspoCrm({
+    id,
+    leadId,
+    referenceNumber,
+    formType: form_type,
+    fullName: cleanName,
+    email: normalizedEmail,
+    phone: cleanPhone,
+    programName: cleanProgram,
+    cohort: cleanCohort,
+    priority: priority || 'Standard',
+    status: 'New',
+    summaryMessage,
+    payload: enrichedPayload,
+  });
+
+  if (leadCrmRes) {
+    db.prepare(`
+      UPDATE leads SET espocrm_id = ?, espocrm_sync_status = ?, espocrm_last_error = ? WHERE id = ?
+    `).run(leadCrmRes.espocrmId, leadCrmRes.syncStatus, leadCrmRes.error || '', leadId);
+  }
+
+  db.prepare(`
+    UPDATE forms_submissions SET
+      espocrm_id = ?,
+      espocrm_entity = ?,
+      espocrm_sync_status = ?,
+      espocrm_last_error = ?
+    WHERE id = ?
+  `).run(
+    primaryCrmRes.espocrmId,
+    primaryCrmRes.entity,
+    primaryCrmRes.syncStatus,
+    primaryCrmRes.error || '',
+    id
+  );
+
   res.status(201).json({
     success: true,
     reference_number: referenceNumber,
     form_type,
+    crm_entity: primaryCrmRes.entity,
+    crm_sync_status: primaryCrmRes.syncStatus,
+    espocrm_id: primaryCrmRes.espocrmId || undefined,
     message: `Your ${formattedFormName} has been submitted successfully. Please save your reference number: ${referenceNumber}. Our team will review and respond promptly.`
   });
 });
@@ -335,7 +408,7 @@ router.get('/submissions', authenticateToken, requireAdmin, (req: AuthRequest, r
 });
 
 // PATCH /api/forms/submissions/:id - Admin update submission status/notes
-router.patch('/submissions/:id', authenticateToken, requireAdmin, (req: AuthRequest, res) => {
+router.patch('/submissions/:id', authenticateToken, requireAdmin, async (req: AuthRequest, res) => {
   const { status, notes, resolution, priority } = req.body;
 
   db.prepare(`
@@ -349,6 +422,19 @@ router.patch('/submissions/:id', authenticateToken, requireAdmin, (req: AuthRequ
   `).run(status, notes, resolution, priority, req.params.id);
 
   const updated = db.prepare('SELECT * FROM forms_submissions WHERE id = ?').get(req.params.id) as any;
+  if (updated?.espocrm_id) {
+    const entity = updated.espocrm_entity === 'Contact' ? 'Contact' : 'Lead';
+    const crmRes = await updateEspoRecord(entity, updated.espocrm_id, {
+      status,
+      notes,
+      descriptionAppend: resolution ? `Resolution: ${resolution}` : undefined,
+    });
+    db.prepare(`
+      UPDATE forms_submissions SET espocrm_sync_status = ?, espocrm_last_error = ? WHERE id = ?
+    `).run(crmRes.syncStatus, crmRes.error || '', updated.id);
+    updated.espocrm_sync_status = crmRes.syncStatus;
+  }
+
   if (updated) {
     try {
       updated.payload = JSON.parse(updated.payload);

@@ -1,13 +1,47 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, ArrowRight, ChevronRight, Laptop } from 'lucide-react';
+import { BookOpen, ArrowRight, ChevronRight, Laptop, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
 
 export const StudentDashboard: React.FC = () => {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [profileName, setProfileName] = useState('');
+  const [profilePhone, setProfilePhone] = useState('');
+  const [profileBio, setProfileBio] = useState('');
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileSuccess, setProfileSuccess] = useState('');
+  const [profileError, setProfileError] = useState('');
+
+  useEffect(() => {
+    if (user) {
+      setProfileName(user.name || '');
+      setProfilePhone(user.phone || '');
+      setProfileBio(user.bio || '');
+    }
+  }, [user]);
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingProfile(true);
+    setProfileSuccess('');
+    setProfileError('');
+    try {
+      await api.updateProfile({
+        name: profileName,
+        phone: profilePhone,
+        bio: profileBio,
+      });
+      await refreshUser();
+      setProfileSuccess('Student profile saved and synced.');
+    } catch (err: any) {
+      setProfileError(err.message || 'Unable to save profile');
+    } finally {
+      setSavingProfile(false);
+    }
+  };
 
   useEffect(() => {
     api.getStudentDashboard()
@@ -225,6 +259,100 @@ export const StudentDashboard: React.FC = () => {
               ))}
             </div>
           )}
+        </section>
+
+        {/* Student Profile & Account Details */}
+        <section className="stock-surface p-6 sm:p-8 space-y-6">
+          <div>
+            <h2 className="text-xl font-semibold text-ink">Student profile details</h2>
+            <p className="text-xs text-muted mt-0.5">
+              Keep your contact information and learning goal current across Astra Pathways and student records.
+            </p>
+          </div>
+
+          {profileSuccess && (
+            <div className="p-3.5 rounded-[var(--radius-input)] bg-paper-2 border border-success text-xs text-success flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{profileSuccess}</span>
+            </div>
+          )}
+
+          {profileError && (
+            <div className="p-3.5 rounded-[var(--radius-input)] bg-paper-2 border border-error text-xs text-error flex items-center gap-2" role="alert">
+              <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{profileError}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSaveProfile} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label htmlFor="profile-name" className="block text-xs font-medium text-ink-2 mb-1.5">
+                  Full name
+                </label>
+                <input
+                  id="profile-name"
+                  type="text"
+                  required
+                  value={profileName}
+                  onChange={(e) => setProfileName(e.target.value)}
+                  className="field-input"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="profile-email" className="block text-xs font-medium text-ink-2 mb-1.5">
+                  Email address
+                </label>
+                <input
+                  id="profile-email"
+                  type="email"
+                  disabled
+                  value={user?.email || ''}
+                  className="field-input"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="profile-phone" className="block text-xs font-medium text-ink-2 mb-1.5">
+                  Phone number
+                </label>
+                <input
+                  id="profile-phone"
+                  type="tel"
+                  placeholder="+1 (555) 000-0000"
+                  value={profilePhone}
+                  onChange={(e) => setProfilePhone(e.target.value)}
+                  className="field-input"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="profile-bio" className="block text-xs font-medium text-ink-2 mb-1.5">
+                Learning background &amp; career goal
+              </label>
+              <textarea
+                id="profile-bio"
+                rows={3}
+                placeholder="Share your background, current skills, or career focus..."
+                value={profileBio}
+                onChange={(e) => setProfileBio(e.target.value)}
+                className="field-input min-h-[5rem] resize-y"
+              />
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={savingProfile}
+                aria-busy={savingProfile}
+                className="btn-ink btn-ink-sm"
+              >
+                {savingProfile ? 'Saving profile…' : 'Save student profile'}
+              </button>
+            </div>
+          </form>
         </section>
       </div>
     </div>

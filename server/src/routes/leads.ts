@@ -3,6 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { db } from '../db/index.js';
 import { authenticateToken, requireAdmin, AuthRequest } from '../middleware/auth.js';
+import { syncLeadToEspoCrm, updateEspoRecord } from '../services/espocrm.js';
 
 const router = Router();
 
@@ -21,7 +22,7 @@ const leadSchema = z.object({
 });
 
 // POST /api/leads - Public inquiry submission
-router.post('/', (req, res) => {
+router.post('/', async (req, res) => {
   const result = leadSchema.safeParse(req.body);
   if (!result.success) {
     res.status(400).json({
@@ -35,7 +36,7 @@ router.post('/', (req, res) => {
   const {
     name, email, phone, program_of_interest,
     current_experience, preferred_contact, best_time_to_connect, message,
-    source, website_hp
+    source, consent, website_hp
   } = result.data;
 
   // Spam Honeypot Check: if bot filled hidden field, gracefully accept without saving
@@ -44,43 +45,83 @@ router.post('/', (req, res) => {
     return;
   }
 
+  const normalizedEmail = email.toLowerCase().trim();
+
   // Deduplication guard: check if duplicate inquiry in last 2 minutes
   const recentDuplicate = db.prepare(`
     SELECT id FROM leads 
     WHERE email = ? AND created_at >= datetime('now', '-2 minutes')
-  `).get(email.toLowerCase());
+  `).get(normalizedEmail);
 
   if (recentDuplicate) {
     res.status(200).json({
       success: true,
+      duplicate: true,
       message: 'We have received your recent enquiry. An advisor will contact you soon.'
     });
     return;
   }
 
   const leadId = 'lead_' + uuidv4().slice(0, 8);
+  const cleanName = name.trim();
+  const cleanPhone = phone ? phone.trim() : '';
+  const cleanProgram = program_of_interest || 'General Inquiry';
+  const cleanExp = current_experience || 'Not specified';
+  const cleanPrefContact = preferred_contact || 'Email';
+  const cleanBestTime = best_time_to_connect || 'Anytime';
+  const cleanMsg = message ? message.trim() : '';
+  const cleanSource = source || 'Website Contact Form';
 
   db.prepare(`
     INSERT INTO leads (
       id, name, email, phone, program_of_interest,
       current_experience, preferred_contact, best_time_to_connect, message,
-      source, status, notes
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'New', '')
+      source, status, notes, espocrm_sync_status
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'New', '', 'pending')
   `).run(
     leadId,
-    name.trim(),
-    email.toLowerCase().trim(),
-    phone ? phone.trim() : '',
-    program_of_interest || 'General Inquiry',
-    current_experience || 'Not specified',
-    preferred_contact || 'Email',
-    best_time_to_connect || 'Anytime',
-    message ? message.trim() : '',
-    source || 'Website Contact Form'
+    cleanName,
+    normalizedEmail,
+    cleanPhone,
+    cleanProgram,
+    cleanExp,
+    cleanPrefContact,
+    cleanBestTime,
+    cleanMsg,
+    cleanSource
   );
+
+  const crmRes = await syncLeadToEspoCrm({
+    localId: leadId,
+    fullName: cleanName,
+    email: normalizedEmail,
+    phone: cleanPhone,
+    programOfInterest: cleanProgram,
+    currentExperience: cleanExp,
+    preferredContact: cleanPrefContact,
+    bestTimeToConnect: cleanBestTime,
+    message: cleanMsg,
+    sourceLabel: cleanSource,
+    status: 'New',
+    rawPayload: {
+      consent: Boolean(consent),
+    },
+  });
+
+  db.prepare(`
+    UPDATE leads SET
+      espocrm_id = ?,
+      espocrm_sync_status = ?,
+      espocrm_last_error = ?,
+      updated_at = CURRENT_TIMESTAMP
+    WHERE id = ?
+  `).run(crmRes.espocrmId, crmRes.syncStatus, crmRes.error || '', leadId);
 
   res.status(201).json({
     success: true,
+    lead_id: leadId,
+    crm_sync_status: crmRes.syncStatus,
+    espocrm_id: crmRes.espocrmId || undefined,
     message: 'Thank you for reaching out to Astra Pathways! Our academic team will be in touch with you shortly.'
   });
 });
@@ -149,7 +190,7 @@ router.get('/export/csv', authenticateToken, requireAdmin, (_req: AuthRequest, r
 });
 
 // PATCH /api/leads/:id (Admin only)
-router.patch('/:id', authenticateToken, requireAdmin, (req: AuthRequest, res) => {
+router.patch('/:id', authenticateToken, requireAdmin, async (req: AuthRequest, res) => {
   const { status, notes, follow_up_date, assigned_to } = req.body;
 
   db.prepare(`
@@ -162,7 +203,15 @@ router.patch('/:id', authenticateToken, requireAdmin, (req: AuthRequest, res) =>
     WHERE id = ?
   `).run(status, notes, follow_up_date, assigned_to, req.params.id);
 
-  const updated = db.prepare('SELECT * FROM leads WHERE id = ?').get(req.params.id);
+  const updated = db.prepare('SELECT * FROM leads WHERE id = ?').get(req.params.id) as any;
+  if (updated?.espocrm_id) {
+    const crmRes = await updateEspoRecord('Lead', updated.espocrm_id, { status, notes });
+    db.prepare(`
+      UPDATE leads SET espocrm_sync_status = ?, espocrm_last_error = ? WHERE id = ?
+    `).run(crmRes.syncStatus, crmRes.error || '', updated.id);
+    updated.espocrm_sync_status = crmRes.syncStatus;
+  }
+
   res.json({ success: true, lead: updated });
 });
 

@@ -1,6 +1,12 @@
 import { Router } from 'express';
 import { db } from '../db/index.js';
 import { authenticateToken, requireAdmin, AuthRequest } from '../middleware/auth.js';
+import {
+  checkEspoCrmHealth,
+  syncFormSubmissionToEspoCrm,
+  syncLeadToEspoCrm,
+  syncUserSnapshotToEspoCrm,
+} from '../services/espocrm.js';
 
 const router = Router();
 
@@ -93,6 +99,112 @@ router.patch('/assignments/:id/review', (req: AuthRequest, res) => {
   `).get(req.params.id);
 
   res.json({ success: true, assignment: updated });
+});
+
+// GET /api/admin/crm/status
+router.get('/crm/status', async (_req: AuthRequest, res) => {
+  const crm = await checkEspoCrmHealth();
+  const countByStatus = (table: string, extraWhere = '') =>
+    db
+      .prepare(`SELECT espocrm_sync_status as status, COUNT(*) as count FROM ${table} ${extraWhere} GROUP BY espocrm_sync_status`)
+      .all() as { status: string; count: number }[];
+
+  res.json({
+    success: true,
+    crm,
+    queue: {
+      leads: countByStatus('leads'),
+      forms: countByStatus('forms_submissions'),
+      students: countByStatus('users', "WHERE role = 'student'"),
+    },
+  });
+});
+
+// POST /api/admin/crm/sync-pending
+router.post('/crm/sync-pending', async (_req: AuthRequest, res) => {
+  const health = await checkEspoCrmHealth();
+  if (!health.configured || !health.reachable) {
+    res.status(503).json({
+      success: false,
+      message: health.error || 'EspoCRM instance is not configured or reachable.',
+      crm: health,
+    });
+    return;
+  }
+
+  let synced = 0;
+  let failed = 0;
+
+  const pendingStudents = db
+    .prepare("SELECT * FROM users WHERE role = 'student' AND COALESCE(espocrm_sync_status, 'pending') != 'synced'")
+    .all() as any[];
+
+  for (const stu of pendingStudents) {
+    const r = await syncUserSnapshotToEspoCrm(db, stu.id, {
+      registrationSource: 'Admin Backlog CRM Sync',
+    });
+    if (r.syncStatus === 'synced') synced++;
+    else failed++;
+  }
+
+  const pendingLeads = db
+    .prepare("SELECT * FROM leads WHERE COALESCE(espocrm_sync_status, 'pending') != 'synced'")
+    .all() as any[];
+
+  for (const lead of pendingLeads) {
+    const r = await syncLeadToEspoCrm({
+      localId: lead.id,
+      fullName: lead.name,
+      email: lead.email,
+      phone: lead.phone || '',
+      programOfInterest: lead.program_of_interest || 'General',
+      currentExperience: lead.current_experience || '',
+      preferredContact: lead.preferred_contact || 'Email',
+      bestTimeToConnect: lead.best_time_to_connect || '',
+      message: lead.message || '',
+      sourceLabel: lead.source || 'Website',
+      status: lead.status || 'New',
+      notes: lead.notes || '',
+    });
+    db.prepare('UPDATE leads SET espocrm_id = ?, espocrm_sync_status = ?, espocrm_last_error = ? WHERE id = ?')
+      .run(r.espocrmId, r.syncStatus, r.error || '', lead.id);
+    if (r.syncStatus === 'synced') synced++;
+    else failed++;
+  }
+
+  const pendingForms = db
+    .prepare("SELECT * FROM forms_submissions WHERE COALESCE(espocrm_sync_status, 'pending') != 'synced'")
+    .all() as any[];
+
+  for (const sub of pendingForms) {
+    let parsedPayload: Record<string, unknown> = {};
+    try {
+      parsedPayload = JSON.parse(sub.payload);
+    } catch {}
+    const { primary: r } = await syncFormSubmissionToEspoCrm({
+      id: sub.id,
+      referenceNumber: sub.reference_number,
+      formType: String(sub.form_type),
+      fullName: sub.full_name,
+      email: sub.email,
+      phone: sub.phone || '',
+      programName: sub.program_name || '',
+      cohort: sub.cohort || '',
+      priority: sub.priority || 'Standard',
+      status: sub.status || 'New',
+      payload: parsedPayload,
+    });
+    db.prepare('UPDATE forms_submissions SET espocrm_id = ?, espocrm_entity = ?, espocrm_sync_status = ?, espocrm_last_error = ? WHERE id = ?')
+      .run(r.espocrmId, r.entity, r.syncStatus, r.error || '', sub.id);
+    if (r.syncStatus === 'synced') synced++;
+    else failed++;
+  }
+
+  res.json({
+    success: true,
+    synced,
+    failed,
+  });
 });
 
 export default router;

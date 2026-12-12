@@ -42,7 +42,7 @@ export const api = {
   // Auth
   login: (credentials: { email: string; password: string }) => 
     request<any>('/auth/login', { method: 'POST', body: JSON.stringify(credentials) }),
-  register: (userData: { name: string; email: string; password: string; phone?: string }) =>
+  register: (userData: { name: string; email: string; password: string; phone?: string; program_id?: string; bio?: string }) =>
     request<any>('/auth/register', { method: 'POST', body: JSON.stringify(userData) }),
   getMe: () => request<any>('/auth/me'),
   updateProfile: (profile: { name?: string; bio?: string; phone?: string }) =>

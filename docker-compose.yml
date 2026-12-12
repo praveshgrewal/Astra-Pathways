@@ -1,0 +1,71 @@
+services:
+  espocrm-db:
+    image: mariadb:11
+    container_name: astra-espocrm-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${ESPOCRM_DB_ROOT_PASSWORD:?Set ESPOCRM_DB_ROOT_PASSWORD in .env}
+      MARIADB_DATABASE: ${ESPOCRM_DB_NAME:-espocrm}
+      MARIADB_USER: ${ESPOCRM_DB_USER:-espocrm}
+      MARIADB_PASSWORD: ${ESPOCRM_DB_PASSWORD:?Set ESPOCRM_DB_PASSWORD in .env}
+    volumes:
+      - espocrm_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - espocrm-net
+
+  espocrm:
+    image: espocrm/espocrm:latest
+    container_name: astra-espocrm
+    restart: unless-stopped
+    depends_on:
+      espocrm-db:
+        condition: service_healthy
+    environment:
+      ESPOCRM_DATABASE_PLATFORM: Mysql
+      ESPOCRM_DATABASE_HOST: espocrm-db
+      ESPOCRM_DATABASE_PORT: 3306
+      ESPOCRM_DATABASE_NAME: ${ESPOCRM_DB_NAME:-espocrm}
+      ESPOCRM_DATABASE_USER: ${ESPOCRM_DB_USER:-espocrm}
+      ESPOCRM_DATABASE_PASSWORD: ${ESPOCRM_DB_PASSWORD:?Set ESPOCRM_DB_PASSWORD in .env}
+      ESPOCRM_ADMIN_USERNAME: ${ESPOCRM_ADMIN_USERNAME:-admin}
+      ESPOCRM_ADMIN_PASSWORD: ${ESPOCRM_ADMIN_PASSWORD:?Set ESPOCRM_ADMIN_PASSWORD in .env}
+      ESPOCRM_SITE_URL: ${ESPOCRM_URL:-http://localhost:8080}
+    ports:
+      - "${ESPOCRM_PORT:-8080}:80"
+    volumes:
+      - espocrm_data:/var/www/html/data
+      - espocrm_custom:/var/www/html/custom
+      - espocrm_client_custom:/var/www/html/client/custom
+    networks:
+      - espocrm-net
+
+  espocrm-daemon:
+    image: espocrm/espocrm:latest
+    container_name: astra-espocrm-daemon
+    restart: unless-stopped
+    entrypoint: docker-daemon.sh
+    depends_on:
+      espocrm:
+        condition: service_started
+    volumes:
+      - espocrm_data:/var/www/html/data
+      - espocrm_custom:/var/www/html/custom
+      - espocrm_client_custom:/var/www/html/client/custom
+    networks:
+      - espocrm-net
+
+volumes:
+  espocrm_db_data:
+  espocrm_data:
+  espocrm_custom:
+  espocrm_client_custom:
+
+networks:
+  espocrm-net:
+    driver: bridge
