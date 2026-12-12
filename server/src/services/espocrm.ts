@@ -1,6 +1,5 @@
 import crypto from 'crypto';
 
-export type EspoEntityType = 'Lead' | 'Contact' | 'CStudent';
 export type EspoSyncStatus = 'synced' | 'skipped' | 'error';
 
 export interface EspoSyncResult {
@@ -46,6 +45,8 @@ export interface EspoLeadPayload {
   cohort?: string;
   formType?: string;
   notes?: string;
+  followUpDate?: string | null;
+  assignedTo?: string;
   rawPayload?: Record<string, unknown>;
 }
 
@@ -65,7 +66,7 @@ export interface EspoContactPayload {
   sourceLabel?: string;
 }
 
-interface EspoConfig {
+export interface EspoConfig {
   enabled: boolean;
   baseUrl: string;
   apiKey: string;
@@ -74,14 +75,47 @@ interface EspoConfig {
   timeoutMs: number;
 }
 
+export interface EspoWhereClause {
+  type:
+    | 'equals'
+    | 'notEquals'
+    | 'contains'
+    | 'startsWith'
+    | 'endsWith'
+    | 'isTrue'
+    | 'isFalse'
+    | 'isNull'
+    | 'isNotNull'
+    | 'in';
+  attribute: string;
+  value?: unknown;
+}
+
+export interface EspoListParams {
+  maxSize?: number;
+  offset?: number;
+  orderBy?: string;
+  order?: 'asc' | 'desc';
+  where?: EspoWhereClause[];
+  select?: string[];
+}
+
+export interface EspoListResponse<T = any> {
+  total: number;
+  list: T[];
+}
+
+/**
+ * Reads live EspoCRM configuration from environment variables.
+ */
 export function getEspoConfig(): EspoConfig {
   const baseUrl = (process.env.ESPOCRM_URL || '').trim().replace(/\/+$/, '');
   const apiKey = (process.env.ESPOCRM_API_KEY || '').trim();
   const secretKey = (process.env.ESPOCRM_SECRET_KEY || '').trim();
   const studentEntity = (process.env.ESPOCRM_STUDENT_ENTITY || 'CStudent').trim();
   const syncEnv = (process.env.ESPOCRM_SYNC_ENABLED ?? 'true').trim().toLowerCase();
-  const timeoutRaw = Number(process.env.ESPOCRM_TIMEOUT_MS || 8000);
-  const timeoutMs = Number.isFinite(timeoutRaw) && timeoutRaw >= 1000 ? timeoutRaw : 8000;
+  const timeoutRaw = Number(process.env.ESPOCRM_TIMEOUT_MS || 10000);
+  const timeoutMs = Number.isFinite(timeoutRaw) && timeoutRaw >= 1000 ? timeoutRaw : 10000;
 
   return {
     enabled: syncEnv !== 'false' && Boolean(baseUrl) && Boolean(apiKey),
@@ -97,6 +131,10 @@ export function isEspoConfigured(): boolean {
   return getEspoConfig().enabled;
 }
 
+export function normalizeEmail(email: string): string {
+  return (email || '').trim().toLowerCase();
+}
+
 export function splitFullName(fullName: string): { firstName: string; lastName: string } {
   const cleaned = (fullName || '').trim().replace(/\s+/g, ' ');
   if (!cleaned) {
@@ -106,9 +144,10 @@ export function splitFullName(fullName: string): { firstName: string; lastName: 
   if (parts.length === 1) {
     return { firstName: '', lastName: parts[0].slice(0, 100) };
   }
-  const firstName = parts[0].slice(0, 100);
-  const lastName = parts.slice(1).join(' ').slice(0, 100);
-  return { firstName, lastName };
+  return {
+    firstName: parts[0].slice(0, 100),
+    lastName: parts.slice(1).join(' ').slice(0, 100),
+  };
 }
 
 export function mapLocalLeadStatus(status?: string): string {
@@ -117,6 +156,7 @@ export function mapLocalLeadStatus(status?: string): string {
     case 'contacted':
       return 'Assigned';
     case 'interested':
+    case 'follow-up':
     case 'in progress':
     case 'under review':
       return 'In Process';
@@ -133,15 +173,49 @@ export function mapLocalLeadStatus(status?: string): string {
   }
 }
 
-function sanitizeText(val: unknown, maxLen = 4000): string {
+export function reverseMapEspoLeadStatus(status?: string): string {
+  const normalized = (status || '').trim().toLowerCase();
+  switch (normalized) {
+    case 'assigned':
+      return 'Contacted';
+    case 'in process':
+      return 'Follow-up';
+    case 'converted':
+      return 'Enrolled';
+    case 'dead':
+    case 'recycled':
+      return 'Closed';
+    case 'new':
+    default:
+      return 'New';
+  }
+}
+
+export function sanitizeText(val: unknown, maxLen = 4000): string {
   if (val === null || val === undefined) return '';
   const str = typeof val === 'string' ? val : JSON.stringify(val, null, 2);
   return str.trim().slice(0, maxLen);
 }
 
-function buildAuthHeaders(config: EspoConfig, method: string, apiPath: string): Record<string, string> {
+export function parseJsonSafe<T = unknown>(val: unknown, fallback: T): T {
+  if (val === null || val === undefined || val === '') return fallback;
+  if (typeof val !== 'string') return val as T;
+  try {
+    return JSON.parse(val) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function buildAuthHeaders(
+  config: EspoConfig,
+  method: string,
+  apiPath: string,
+  extraHeaders?: Record<string, string>
+): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: 'application/json',
+    ...extraHeaders,
   };
 
   if (method !== 'GET' && method !== 'DELETE') {
@@ -149,12 +223,13 @@ function buildAuthHeaders(config: EspoConfig, method: string, apiPath: string): 
   }
 
   if (config.secretKey) {
-    // EspoCRM HMAC auth: base64(apiKey + ':' + raw_hmac_sha256(METHOD + ' /' + path, secretKey))
     const normalizedPath = apiPath.replace(/^\/+/, '');
     const signTarget = `${method.toUpperCase()} /${normalizedPath}`;
     const hmacDigest = crypto.createHmac('sha256', config.secretKey).update(signTarget).digest();
-    const tokenBuffer = Buffer.concat([Buffer.from(`${config.apiKey}:`, 'utf8'), hmacDigest]);
-    headers['X-Hmac-Authorization'] = tokenBuffer.toString('base64');
+    headers['X-Hmac-Authorization'] = Buffer.concat([
+      Buffer.from(`${config.apiKey}:`, 'utf8'),
+      hmacDigest,
+    ]).toString('base64');
   } else {
     headers['X-Api-Key'] = config.apiKey;
   }
@@ -162,7 +237,7 @@ function buildAuthHeaders(config: EspoConfig, method: string, apiPath: string): 
   return headers;
 }
 
-class EspoHttpError extends Error {
+export class EspoHttpError extends Error {
   status: number;
   body: any;
 
@@ -173,12 +248,21 @@ class EspoHttpError extends Error {
   }
 }
 
-async function espoRequest<T = any>(
+function assertEspoConfigured(): EspoConfig {
+  const config = getEspoConfig();
+  if (!config.baseUrl || !config.apiKey) {
+    throw new Error('EspoCRM connection is not configured. Check ESPOCRM_URL and ESPOCRM_API_KEY.');
+  }
+  return config;
+}
+
+export async function espoRequest<T = any>(
   method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   endpoint: string,
-  body?: Record<string, unknown>
+  body?: Record<string, unknown>,
+  extraHeaders?: Record<string, string>
 ): Promise<T> {
-  const config = getEspoConfig();
+  const config = assertEspoConfigured();
   const cleanEndpoint = endpoint.replace(/^\/+/, '');
   const apiPath = cleanEndpoint.startsWith('api/v1/') ? cleanEndpoint : `api/v1/${cleanEndpoint}`;
   const url = `${config.baseUrl}/${apiPath}`;
@@ -188,7 +272,7 @@ async function espoRequest<T = any>(
 
   const res = await fetch(url, {
     method,
-    headers: buildAuthHeaders(config, method, pathForHmac),
+    headers: buildAuthHeaders(config, method, pathForHmac, extraHeaders),
     body: body !== undefined ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(config.timeoutMs),
   });
@@ -199,212 +283,258 @@ async function espoRequest<T = any>(
     try {
       parsed = JSON.parse(text);
     } catch {
-      parsed = { raw: text };
+      parsed = text;
     }
   }
 
   if (!res.ok) {
-    const serverMsg =
-      res.headers.get('X-Status-Reason') ||
-      parsed?.message ||
-      parsed?.reason ||
+    const msg =
+      (parsed && typeof parsed === 'object' && (parsed.message || parsed.reason)) ||
+      (typeof parsed === 'string' && parsed) ||
       `EspoCRM HTTP ${res.status}`;
-    throw new EspoHttpError(res.status, serverMsg, parsed);
+    throw new EspoHttpError(res.status, `EspoCRM ${method} ${endpoint} failed: ${msg}`, parsed);
   }
 
   return parsed as T;
 }
 
-function extractDuplicateId(errorBody: any): string | null {
-  if (!errorBody) return null;
-  if (Array.isArray(errorBody) && errorBody[0]?.id) {
-    return String(errorBody[0].id);
-  }
-  if (Array.isArray(errorBody?.data) && errorBody.data[0]?.id) {
-    return String(errorBody.data[0].id);
-  }
-  if (errorBody?.id) {
-    return String(errorBody.id);
-  }
-  return null;
+function isPhoneValidationError(err: unknown): boolean {
+  if (!(err instanceof EspoHttpError) || err.status !== 400) return false;
+  const serialized = `${err.message} ${JSON.stringify(err.body || '')}`.toLowerCase();
+  return serialized.includes('phonenumber') || serialized.includes('phone');
 }
 
-async function findByEmail(entity: string, email: string): Promise<any | null> {
-  const normalized = email.trim().toLowerCase();
-  if (!normalized) return null;
-  const selectFields =
-    entity === 'Lead' || entity === 'Contact'
-      ? 'id,firstName,lastName,emailAddress,phoneNumber,title,description,status'
-      : 'id,firstName,lastName,emailAddress,phoneNumber,description,portalStatus';
-  const params = new URLSearchParams({
-    'where[0][type]': 'equals',
-    'where[0][attribute]': 'emailAddress',
-    'where[0][value]': normalized,
-    maxSize: '1',
-    select: selectFields,
+function sanitizePhoneFieldForPayload(payload: Record<string, unknown>): Record<string, unknown> {
+  const clone: Record<string, unknown> = { ...payload };
+  if (typeof clone.phoneNumber === 'string') {
+    const digits = clone.phoneNumber.replace(/\D/g, '');
+    if (digits.length < 7) {
+      delete clone.phoneNumber;
+    } else {
+      clone.phoneNumber = clone.phoneNumber.trim();
+    }
+  }
+  return clone;
+}
+
+function stripPhoneNumberField(payload: Record<string, unknown>): Record<string, unknown> {
+  const clone = { ...payload };
+  delete clone.phoneNumber;
+  return clone;
+}
+
+/**
+ * Queries a paginated list from any EspoCRM entity.
+ */
+export async function espoList<T = any>(
+  entity: string,
+  params: EspoListParams = {}
+): Promise<EspoListResponse<T>> {
+  const qs = new URLSearchParams();
+  qs.set('maxSize', String(params.maxSize ?? 200));
+  qs.set('offset', String(params.offset ?? 0));
+  if (params.orderBy) qs.set('orderBy', params.orderBy);
+  if (params.order) qs.set('order', params.order);
+  if (params.select && params.select.length > 0) {
+    qs.set('select', params.select.join(','));
+  }
+
+  (params.where || []).forEach((clause, idx) => {
+    qs.set(`where[${idx}][type]`, clause.type);
+    qs.set(`where[${idx}][attribute]`, clause.attribute);
+    if (clause.value !== undefined) {
+      if (Array.isArray(clause.value)) {
+        clause.value.forEach((v, vIdx) => {
+          qs.set(`where[${idx}][value][${vIdx}]`, String(v));
+        });
+      } else {
+        qs.set(`where[${idx}][value]`, String(clause.value));
+      }
+    }
   });
-  const data = await espoRequest<{ list?: any[] }>('GET', `${entity}?${params.toString()}`);
-  return data?.list?.[0] || null;
+
+  const data = await espoRequest<EspoListResponse<T>>('GET', `${entity}?${qs.toString()}`);
+  return {
+    total: typeof data?.total === 'number' ? data.total : (data?.list?.length || 0),
+    list: Array.isArray(data?.list) ? data.list : [],
+  };
 }
 
-function appendDescription(existing: string | undefined, entry: string): string {
-  const prev = (existing || '').trim();
-  const next = entry.trim();
-  if (!prev) return next.slice(0, 12000);
-  if (prev.includes(next)) return prev.slice(0, 12000);
-  return `${prev}\n\n---\n${next}`.slice(-12000);
-}
+/**
+ * Fetches all matching records across pages cleanly.
+ */
+export async function espoGetAll<T = any>(
+  entity: string,
+  params: Omit<EspoListParams, 'offset'> = {}
+): Promise<T[]> {
+  const pageSize = Math.min(params.maxSize ?? 200, 200);
+  const all: T[] = [];
+  let offset = 0;
 
-function buildLeadDescription(input: EspoLeadPayload): string {
-  const lines = [
-    `[Astra Pathways Sync · ${new Date().toISOString()}]`,
-    input.localId ? `Local ID: ${input.localId}` : '',
-    input.referenceNumber ? `Reference Number: ${input.referenceNumber}` : '',
-    input.formType ? `Form Type: ${input.formType}` : '',
-    input.sourceLabel ? `Origin Source: ${input.sourceLabel}` : '',
-    input.programOfInterest ? `Program of Interest: ${input.programOfInterest}` : '',
-    input.cohort ? `Cohort: ${input.cohort}` : '',
-    input.priority ? `Priority: ${input.priority}` : '',
-    input.currentExperience ? `Experience Level: ${input.currentExperience}` : '',
-    input.preferredContact ? `Preferred Contact: ${input.preferredContact}` : '',
-    input.bestTimeToConnect ? `Best Time to Connect: ${input.bestTimeToConnect}` : '',
-    input.message ? `Message:\n${input.message}` : '',
-    input.notes ? `Internal Notes: ${input.notes}` : '',
-  ].filter(Boolean);
-
-  if (input.rawPayload && Object.keys(input.rawPayload).length > 0) {
-    lines.push(`Submitted Payload:\n${sanitizeText(input.rawPayload, 5000)}`);
+  while (true) {
+    const page = await espoList<T>(entity, { ...params, maxSize: pageSize, offset });
+    all.push(...page.list);
+    if (page.list.length < pageSize || all.length >= page.total) {
+      break;
+    }
+    offset += pageSize;
+    if (offset > 5000) break;
   }
 
-  return lines.join('\n');
+  return all;
 }
 
-function buildContactDescription(input: EspoContactPayload): string {
-  const lines = [
-    `[Astra Pathways Contact Sync · ${new Date().toISOString()}]`,
-    input.userId ? `Student User ID: ${input.userId}` : '',
-    input.referenceNumber ? `Reference Number: ${input.referenceNumber}` : '',
-    input.sourceLabel ? `Source: ${input.sourceLabel}` : '',
-    input.role ? `Role: ${input.role}` : '',
-    input.programName ? `Program: ${input.programName}` : '',
-    input.cohort ? `Cohort: ${input.cohort}` : '',
-    input.enrolledPrograms && input.enrolledPrograms.length > 0
-      ? `Enrolled Programs: ${input.enrolledPrograms.join(', ')}`
-      : '',
-    input.bio ? `Bio: ${input.bio}` : '',
-  ].filter(Boolean);
-
-  if (input.rawPayload && Object.keys(input.rawPayload).length > 0) {
-    lines.push(`Submitted Details:\n${sanitizeText(input.rawPayload, 5000)}`);
+/**
+ * Fetches a single record by its native EspoCRM ID, returning null if not found.
+ */
+export async function espoGetById<T = any>(entity: string, id: string): Promise<T | null> {
+  const cleanId = (id || '').trim();
+  if (!cleanId) return null;
+  try {
+    return await espoRequest<T>('GET', `${entity}/${encodeURIComponent(cleanId)}`);
+  } catch (err) {
+    if (err instanceof EspoHttpError && (err.status === 404 || err.status === 400)) {
+      return null;
+    }
+    throw err;
   }
-
-  return lines.join('\n');
 }
 
-export async function syncLeadToEspoCrm(input: EspoLeadPayload): Promise<EspoSyncResult> {
-  const config = getEspoConfig();
-  if (!config.enabled) {
-    return { syncStatus: 'skipped', entity: 'Lead', espocrmId: '', action: 'skipped' };
-  }
+/**
+ * Finds the first record matching attribute == value.
+ */
+export async function espoFindOne<T = any>(
+  entity: string,
+  attribute: string,
+  value: string | number | boolean
+): Promise<T | null> {
+  const res = await espoList<T>(entity, {
+    maxSize: 1,
+    where: [{ type: 'equals', attribute, value }],
+  });
+  return res.list[0] || null;
+}
 
-  const email = input.email.trim().toLowerCase();
-  const { firstName, lastName } = splitFullName(input.fullName);
-  const entryDesc = buildLeadDescription(input);
-  const titleText = sanitizeText(input.programOfInterest || input.formType || 'Program Inquiry', 100);
+/**
+ * Resolves a record by custom external/slug attribute OR native EspoCRM ID.
+ */
+export async function espoResolveRecord<T = any>(
+  entity: string,
+  idOrExternal: string,
+  externalAttr = 'externalId'
+): Promise<T | null> {
+  const key = (idOrExternal || '').trim();
+  if (!key) return null;
+
+  const byExt = await espoFindOne<T>(entity, externalAttr, key);
+  if (byExt) return byExt;
+
+  return espoGetById<T>(entity, key);
+}
+
+/**
+ * Creates a record in EspoCRM with automatic non-E.164 phone fallback.
+ */
+export async function espoCreate<T = any>(
+  entity: string,
+  payload: Record<string, unknown>,
+  options: { skipDuplicateCheck?: boolean } = {}
+): Promise<T> {
+  const prepared = sanitizePhoneFieldForPayload(payload);
+  const headers = options.skipDuplicateCheck ? { 'X-Skip-Duplicate-Check': 'true' } : undefined;
 
   try {
-    const existing = await findByEmail('Lead', email);
-    if (existing?.id) {
-      const updated = await espoRequest<{ id: string }>('PUT', `Lead/${existing.id}`, {
-        firstName: firstName || existing.firstName || '',
-        lastName: lastName || existing.lastName,
-        emailAddress: email,
-        ...(input.phone ? { phoneNumber: input.phone.trim() } : {}),
-        ...(titleText ? { title: titleText } : {}),
-        description: appendDescription(existing.description, entryDesc),
-      });
-      return {
-        syncStatus: 'synced',
-        entity: 'Lead',
-        espocrmId: updated?.id || existing.id,
-        action: 'updated',
-      };
+    return await espoRequest<T>('POST', entity, prepared, headers);
+  } catch (err) {
+    if (isPhoneValidationError(err) && 'phoneNumber' in prepared) {
+      return espoRequest<T>('POST', entity, stripPhoneNumberField(prepared), headers);
     }
-
-    const payload = {
-      firstName,
-      lastName,
-      emailAddress: email,
-      phoneNumber: (input.phone || '').trim(),
-      source: 'Web Site',
-      status: mapLocalLeadStatus(input.status),
-      title: titleText,
-      description: entryDesc,
-    };
-
-    try {
-      const created = await espoRequest<{ id: string }>('POST', 'Lead', payload);
-      return {
-        syncStatus: 'synced',
-        entity: 'Lead',
-        espocrmId: created.id,
-        action: 'created',
-      };
-    } catch (err) {
-      if (err instanceof EspoHttpError && err.status === 409) {
-        const dupId = extractDuplicateId(err.body) || (await findByEmail('Lead', email))?.id;
-        if (dupId) {
-          const existingRecord = await espoRequest<any>('GET', `Lead/${dupId}`);
-          await espoRequest('PUT', `Lead/${dupId}`, {
-            ...(input.phone ? { phoneNumber: input.phone.trim() } : {}),
-            ...(titleText ? { title: titleText } : {}),
-            description: appendDescription(existingRecord?.description, entryDesc),
-          });
-          return {
-            syncStatus: 'synced',
-            entity: 'Lead',
-            espocrmId: dupId,
-            action: 'updated',
-          };
-        }
-      }
-      throw err;
-    }
-  } catch (err: any) {
-    const errorMsg = sanitizeText(err?.message || 'Unknown EspoCRM Lead sync error', 500);
-    console.warn(`[EspoCRM] Lead sync warning (${email}): ${errorMsg}`);
-    return {
-      syncStatus: 'error',
-      entity: 'Lead',
-      espocrmId: '',
-      action: 'failed',
-      error: errorMsg,
-    };
+    throw err;
   }
 }
 
-export async function syncContactToEspoCrm(input: EspoContactPayload): Promise<EspoSyncResult> {
-  const config = getEspoConfig();
-  if (!config.enabled) {
-    return { syncStatus: 'skipped', entity: 'Contact', espocrmId: '', action: 'skipped' };
+/**
+ * Updates an existing record in EspoCRM with automatic non-E.164 phone fallback.
+ */
+export async function espoUpdate<T = any>(
+  entity: string,
+  id: string,
+  payload: Record<string, unknown>
+): Promise<T> {
+  const prepared = sanitizePhoneFieldForPayload(payload);
+  try {
+    return await espoRequest<T>('PUT', `${entity}/${encodeURIComponent(id)}`, prepared);
+  } catch (err) {
+    if (isPhoneValidationError(err) && 'phoneNumber' in prepared) {
+      return espoRequest<T>(
+        'PUT',
+        `${entity}/${encodeURIComponent(id)}`,
+        stripPhoneNumberField(prepared)
+      );
+    }
+    throw err;
   }
+}
 
-  const email = input.email.trim().toLowerCase();
-  const { firstName, lastName } = splitFullName(input.fullName);
-  const entryDesc = buildContactDescription(input);
-  const titleText = sanitizeText(input.title || input.programName || 'Astra Pathways Student', 100);
+/**
+ * Deletes a record by native EspoCRM ID.
+ */
+export async function espoDelete(entity: string, id: string): Promise<boolean> {
+  await espoRequest('DELETE', `${entity}/${encodeURIComponent(id)}`);
+  return true;
+}
+
+// ============================================================================
+// Domain Helpers & Legacy Sync Wrappers (Now 100% Native EspoCRM Persistence)
+// ============================================================================
+
+async function findByEmail(entity: string, email: string): Promise<any | null> {
+  const cleanEmail = normalizeEmail(email);
+  if (!cleanEmail) return null;
+  const res = await espoList(entity, {
+    maxSize: 1,
+    orderBy: 'modifiedAt',
+    order: 'desc',
+    where: [{ type: 'equals', attribute: 'emailAddress', value: cleanEmail }],
+  });
+  return res.list[0] || null;
+}
+
+export async function syncContactToEspo(payload: EspoContactPayload): Promise<EspoSyncResult> {
+  const email = normalizeEmail(payload.email);
+  const { firstName, lastName } = splitFullName(payload.fullName);
+
+  const body: Record<string, unknown> = {
+    firstName,
+    lastName,
+    emailAddress: email,
+    title: sanitizeText(payload.title || (payload.role === 'admin' ? 'Platform Admin' : 'Registered Student'), 100),
+    description: sanitizeText(
+      [
+        payload.sourceLabel ? `Source: ${payload.sourceLabel}` : '',
+        payload.userId ? `Astra User ID: ${payload.userId}` : '',
+        payload.referenceNumber ? `Reference: ${payload.referenceNumber}` : '',
+        payload.programName ? `Program: ${payload.programName}` : '',
+        payload.cohort ? `Cohort: ${payload.cohort}` : '',
+        payload.enrolledPrograms?.length
+          ? `Enrolled Programs: ${payload.enrolledPrograms.join(', ')}`
+          : '',
+        payload.bio ? `Bio / Background: ${payload.bio}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n')
+    ),
+  };
+
+  if (payload.phone?.trim()) {
+    body.phoneNumber = payload.phone.trim();
+    body.cRawPhone = payload.phone.trim();
+  }
 
   try {
     const existing = await findByEmail('Contact', email);
     if (existing?.id) {
-      const updated = await espoRequest<{ id: string }>('PUT', `Contact/${existing.id}`, {
-        firstName: firstName || existing.firstName || '',
-        lastName: lastName || existing.lastName,
-        emailAddress: email,
-        ...(input.phone ? { phoneNumber: input.phone.trim() } : {}),
-        ...(titleText ? { title: titleText } : {}),
-        description: appendDescription(existing.description, entryDesc),
-      });
+      const updated = await espoUpdate('Contact', existing.id, body);
       return {
         syncStatus: 'synced',
         entity: 'Contact',
@@ -413,391 +543,119 @@ export async function syncContactToEspoCrm(input: EspoContactPayload): Promise<E
       };
     }
 
-    const payload = {
-      firstName,
-      lastName,
-      emailAddress: email,
-      phoneNumber: (input.phone || '').trim(),
-      title: titleText,
-      description: entryDesc,
+    const created = await espoCreate('Contact', body, { skipDuplicateCheck: true });
+    return {
+      syncStatus: 'synced',
+      entity: 'Contact',
+      espocrmId: created?.id || '',
+      action: 'created',
     };
-
-    try {
-      const created = await espoRequest<{ id: string }>('POST', 'Contact', payload);
-      return {
-        syncStatus: 'synced',
-        entity: 'Contact',
-        espocrmId: created.id,
-        action: 'created',
-      };
-    } catch (err) {
-      if (err instanceof EspoHttpError && err.status === 409) {
-        const dupId = extractDuplicateId(err.body) || (await findByEmail('Contact', email))?.id;
-        if (dupId) {
-          const existingRecord = await espoRequest<any>('GET', `Contact/${dupId}`);
-          await espoRequest('PUT', `Contact/${dupId}`, {
-            ...(input.phone ? { phoneNumber: input.phone.trim() } : {}),
-            ...(titleText ? { title: titleText } : {}),
-            description: appendDescription(existingRecord?.description, entryDesc),
-          });
-          return {
-            syncStatus: 'synced',
-            entity: 'Contact',
-            espocrmId: dupId,
-            action: 'updated',
-          };
-        }
-      }
-      throw err;
-    }
   } catch (err: any) {
-    const errorMsg = sanitizeText(err?.message || 'Unknown EspoCRM Contact sync error', 500);
-    console.warn(`[EspoCRM] Contact sync warning (${email}): ${errorMsg}`);
-  return {
-    syncStatus: 'error',
-    entity: 'Contact',
-    espocrmId: '',
-    action: 'failed',
-    error: errorMsg,
-  };
-}
-}
-
-export async function syncStudentToEspoCrm(input: EspoStudentPayload): Promise<EspoSyncResult> {
-  const config = getEspoConfig();
-  if (!config.enabled) {
-    return { syncStatus: 'skipped', entity: config.studentEntity, espocrmId: '', action: 'skipped' };
+    return {
+      syncStatus: 'error',
+      entity: 'Contact',
+      espocrmId: '',
+      action: 'failed',
+      error: err?.message || 'EspoCRM Contact sync failed',
+    };
   }
+}
 
-  const email = input.email.trim().toLowerCase();
-  const { firstName, lastName } = splitFullName(input.fullName);
-  const enrolledList = (input.enrolledPrograms || []).filter(Boolean);
-  const primaryProgram = sanitizeText(input.program || enrolledList[0] || 'General Track', 180);
+export async function syncStudentToEspo(
+  payload: EspoStudentPayload
+): Promise<EspoSyncResult> {
+  const config = getEspoConfig();
+  const studentEntity = config.studentEntity || 'CStudent';
+  const email = normalizeEmail(payload.email);
+  const { firstName, lastName } = splitFullName(payload.fullName);
 
-  // Keep CRM Contact synchronized and obtain contactId to link onto the dedicated Students tab record
-  const contactRes = await syncContactToEspoCrm({
-    userId: input.userId,
-    fullName: input.fullName,
+  const contactResult = await syncContactToEspo({
+    userId: payload.userId,
+    fullName: payload.fullName,
     email,
-    phone: input.phone || '',
-    bio: input.bio || '',
+    phone: payload.phone,
+    bio: payload.bio,
     role: 'student',
-    programName: primaryProgram,
-    cohort: input.cohort || '',
-    enrolledPrograms: enrolledList,
-    title: primaryProgram || 'Student — Astra Pathways',
-    sourceLabel: input.registrationSource || 'Student Portal',
-    rawPayload: input.rawPayload,
+    programName: payload.program,
+    cohort: payload.cohort,
+    enrolledPrograms: payload.enrolledPrograms,
+    sourceLabel: payload.registrationSource || 'Student Portal',
   });
 
-  const entryDesc = buildContactDescription({
-    userId: input.userId,
-    fullName: input.fullName,
-    email,
-    phone: input.phone || '',
-    bio: input.bio || '',
-    role: 'student',
-    programName: primaryProgram,
-    cohort: input.cohort || '',
-    enrolledPrograms: enrolledList,
-    sourceLabel: input.registrationSource || 'Student Portal',
-    rawPayload: input.rawPayload,
-  });
-
-  const studentFields: Record<string, unknown> = {
+  const studentBody: Record<string, unknown> = {
     firstName,
     lastName,
     emailAddress: email,
-    phoneNumber: (input.phone || '').trim(),
-    studentUserId: sanitizeText(input.userId, 64),
-    program: primaryProgram,
-    enrolledPrograms: enrolledList.join('\n'),
-    cohort: sanitizeText(input.cohort || '', 120),
-    portalStatus: input.portalStatus || 'Active',
-    progressPercent: Math.min(100, Math.max(0, Math.round(Number(input.progressPercent) || 0))),
-    assignmentsSubmitted: Math.max(0, Math.round(Number(input.assignmentsSubmitted) || 0)),
-    ...(input.latestSubmissionUrl ? { latestSubmissionUrl: sanitizeText(input.latestSubmissionUrl, 255) } : {}),
-    bio: sanitizeText(input.bio || '', 4000),
-    registrationSource: sanitizeText(input.registrationSource || 'Student Portal', 120),
+    studentUserId: sanitizeText(payload.userId, 64),
+    program: sanitizeText(payload.program || '', 180),
+    enrolledPrograms: sanitizeText((payload.enrolledPrograms || []).join(', '), 2000),
+    cohort: sanitizeText(payload.cohort || '', 120),
+    portalStatus: payload.portalStatus || (payload.enrolledPrograms?.length ? 'Enrolled' : 'Active'),
+    progressPercent: Math.max(0, Math.min(100, Math.round(Number(payload.progressPercent || 0)))),
+    assignmentsSubmitted: Math.max(0, Math.round(Number(payload.assignmentsSubmitted || 0))),
+    registrationSource: sanitizeText(payload.registrationSource || 'Student Portal Registration', 120),
     lastActiveAt: new Date().toISOString(),
-    ...(contactRes.espocrmId ? { contactId: contactRes.espocrmId } : {}),
-  };
-
-  try {
-    const existing = await findByEmail(config.studentEntity, email);
-    if (existing?.id) {
-      const updated = await espoRequest<{ id: string }>('PUT', `${config.studentEntity}/${existing.id}`, {
-        ...studentFields,
-        firstName: firstName || existing.firstName || '',
-        lastName: lastName || existing.lastName,
-        description: appendDescription(existing.description, entryDesc),
-      });
-      return {
-        syncStatus: 'synced',
-        entity: config.studentEntity,
-        espocrmId: contactRes.espocrmId || '',
-        studentRecordId: updated?.id || existing.id,
-        action: 'updated',
-      };
-    }
-
-    try {
-      const created = await espoRequest<{ id: string }>('POST', config.studentEntity, {
-        ...studentFields,
-        description: entryDesc,
-      });
-      return {
-        syncStatus: 'synced',
-        entity: config.studentEntity,
-        espocrmId: contactRes.espocrmId || '',
-        studentRecordId: created.id,
-        action: 'created',
-      };
-    } catch (err) {
-      if (err instanceof EspoHttpError && err.status === 409) {
-        const dupId = extractDuplicateId(err.body) || (await findByEmail(config.studentEntity, email))?.id;
-        if (dupId) {
-          const existingRecord = await espoRequest<any>('GET', `${config.studentEntity}/${dupId}`);
-          await espoRequest('PUT', `${config.studentEntity}/${dupId}`, {
-            ...studentFields,
-            description: appendDescription(existingRecord?.description, entryDesc),
-          });
-          return {
-            syncStatus: 'synced',
-            entity: config.studentEntity,
-            espocrmId: contactRes.espocrmId || '',
-            studentRecordId: dupId,
-            action: 'updated',
-          };
-        }
-      }
-      throw err;
-    }
-  } catch (err: any) {
-    const errorMsg = sanitizeText(err?.message || 'Unknown EspoCRM Student tab sync error', 500);
-    console.warn(`[EspoCRM] Student tab sync warning (${email}): ${errorMsg}`);
-    return {
-      syncStatus: contactRes.syncStatus === 'synced' ? 'error' : 'error',
-      entity: config.studentEntity,
-      espocrmId: contactRes.espocrmId || '',
-      studentRecordId: '',
-      action: 'failed',
-      error: errorMsg,
-    };
-  }
-}
-
-export async function syncUserSnapshotToEspoCrm(
-  db: { prepare: (sql: string) => any },
-  userId: string,
-  options?: {
-    registrationSource?: string;
-    latestSubmissionUrl?: string;
-  }
-): Promise<EspoSyncResult> {
-  const user = db.prepare('SELECT id, email, name, role, bio, phone FROM users WHERE id = ?').get(userId) as any;
-  if (!user) {
-    return { syncStatus: 'skipped', entity: getEspoConfig().studentEntity, espocrmId: '', action: 'skipped' };
-  }
-
-  const enrollments = db.prepare(`
-    SELECT e.progress_percent, p.title, p.level
-    FROM student_enrollments e
-    JOIN programs p ON e.program_id = p.id
-    WHERE e.user_id = ?
-    ORDER BY e.enrolled_at DESC
-  `).all(userId) as { progress_percent: number; title: string; level: string }[];
-
-  const assignments = db.prepare(`
-    SELECT submission_link, status, submitted_at
-    FROM student_assignments
-    WHERE user_id = ? AND status != 'Pending'
-    ORDER BY submitted_at DESC
-  `).all(userId) as { submission_link?: string; status: string }[];
-
-  const avgProgress =
-    enrollments.length > 0
-      ? Math.round(enrollments.reduce((sum, e) => sum + (e.progress_percent || 0), 0) / enrollments.length)
-      : 0;
-
-  const portalStatus: EspoStudentPayload['portalStatus'] =
-    enrollments.length === 0
-      ? 'Active'
-      : avgProgress >= 100
-      ? 'Completed'
-      : 'Enrolled';
-
-  const latestSubmissionUrl =
-    options?.latestSubmissionUrl || assignments.find((a) => a.submission_link)?.submission_link || '';
-
-  const res = await syncStudentToEspoCrm({
-    userId: user.id,
-    fullName: user.name,
-    email: user.email,
-    phone: user.phone || '',
-    bio: user.bio || '',
-    program: enrollments[0]?.title || 'General Track',
-    enrolledPrograms: enrollments.map((e) => `${e.title} (${e.progress_percent || 0}%)`),
-    cohort: enrollments[0]?.level || '',
-    portalStatus,
-    progressPercent: avgProgress,
-    assignmentsSubmitted: assignments.length,
-    latestSubmissionUrl,
-    registrationSource: options?.registrationSource || 'Student Portal',
-  });
-
-  db.prepare(`
-    UPDATE users SET
-      espocrm_contact_id = CASE WHEN ? != '' THEN ? ELSE espocrm_contact_id END,
-      espocrm_student_id = CASE WHEN ? != '' THEN ? ELSE espocrm_student_id END,
-      espocrm_sync_status = ?,
-      espocrm_last_error = ?
-    WHERE id = ?
-  `).run(
-    res.espocrmId || '',
-    res.espocrmId || '',
-    res.studentRecordId || '',
-    res.studentRecordId || '',
-    res.syncStatus,
-    res.error || '',
-    userId
-  );
-
-  return res;
-}
-
-export async function syncFormSubmissionToEspoCrm(input: {
-  id: string;
-  leadId?: string;
-  referenceNumber: string;
-  formType: string;
-  fullName: string;
-  email: string;
-  phone?: string;
-  programName?: string;
-  cohort?: string;
-  priority?: string;
-  status?: string;
-  summaryMessage?: string;
-  payload: Record<string, unknown>;
-}): Promise<{ primary: EspoSyncResult; lead?: EspoSyncResult }> {
-  const formattedFormName = input.formType
-    .split('_')
-    .map(w => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ');
-  const summaryMessage =
-    input.summaryMessage ||
-    (input.payload.reason as string) ||
-    (input.payload.message as string) ||
-    (input.payload.query_details as string) ||
-    (input.payload.description as string) ||
-    `Submitted ${formattedFormName} (Ref: ${input.referenceNumber})`;
-
-  if (input.formType === 'enrollment') {
-    const primary = await syncStudentToEspoCrm({
-      userId: input.id,
-      fullName: input.fullName,
-      email: input.email,
-      phone: input.phone || '',
-      program: input.programName || 'Enrolled Student',
-      enrolledPrograms: input.programName ? [input.programName] : [],
-      cohort: input.cohort || '',
-      portalStatus: 'Enrolled',
-      registrationSource: 'Form: Enrollment Application',
-      rawPayload: {
-        referenceNumber: input.referenceNumber,
-        ...input.payload,
-      },
-    });
-
-    const lead = await syncLeadToEspoCrm({
-      localId: input.leadId || input.id,
-      referenceNumber: input.referenceNumber,
-      formType: formattedFormName,
-      sourceLabel: `Form: ${formattedFormName}`,
-      fullName: input.fullName,
-      email: input.email,
-      phone: input.phone || '',
-      programOfInterest: input.programName || 'General',
-      cohort: input.cohort || '',
-      priority: input.priority || 'Standard',
-      status: 'Enrolled',
-      message: summaryMessage,
-      notes: `Contact ID: ${primary.espocrmId || 'pending'} | Student Tab ID: ${primary.studentRecordId || 'pending'} | Ref: ${input.referenceNumber}`,
-      rawPayload: input.payload,
-    });
-
-    return { primary, lead };
-  }
-
-  const primary = await syncLeadToEspoCrm({
-    localId: input.leadId || input.id,
-    referenceNumber: input.referenceNumber,
-    formType: formattedFormName,
-    sourceLabel: `Form: ${formattedFormName}`,
-    fullName: input.fullName,
-    email: input.email,
-    phone: input.phone || '',
-    programOfInterest: input.programName || 'General',
-    cohort: input.cohort || '',
-    priority: input.priority || 'Standard',
-    status: input.status || 'New',
-    message: summaryMessage,
-    notes: `Ref: ${input.referenceNumber}`,
-    rawPayload: input.payload,
-  });
-
-  return { primary, lead: primary };
-}
-
-export async function updateEspoRecord(
-  entity: EspoEntityType,
-  espocrmId: string,
-  updates: { status?: string; notes?: string; title?: string; descriptionAppend?: string }
-): Promise<EspoSyncResult> {
-  const config = getEspoConfig();
-  if (!config.enabled || !espocrmId) {
-    return { syncStatus: 'skipped', entity, espocrmId: espocrmId || '', action: 'skipped' };
-  }
-
-  try {
-    const current = await espoRequest<any>('GET', `${entity}/${espocrmId}`);
-    const body: Record<string, unknown> = {};
-
-    if (entity === 'Lead' && updates.status) {
-      body.status = mapLocalLeadStatus(updates.status);
-    }
-    if (updates.title) {
-      body.title = sanitizeText(updates.title, 100);
-    }
-    if (updates.descriptionAppend || updates.notes) {
-      const noteBlock = [
-        `[Admin Update · ${new Date().toISOString()}]`,
-        updates.status ? `Status: ${updates.status}` : '',
-        updates.notes ? `Notes: ${updates.notes}` : '',
-        updates.descriptionAppend || '',
+    bio: sanitizeText(payload.bio || '', 2000),
+    description: sanitizeText(
+      [
+        `Student User ID: ${payload.userId}`,
+        payload.program ? `Primary Program: ${payload.program}` : '',
+        payload.enrolledPrograms?.length
+          ? `Enrolled Programs: ${payload.enrolledPrograms.join(', ')}`
+          : '',
+        payload.bio ? `Career / Learning Goal: ${payload.bio}` : '',
       ]
         .filter(Boolean)
-        .join('\n');
-      body.description = appendDescription(current?.description, noteBlock);
-    }
+        .join('\n')
+    ),
+  };
 
-    if (Object.keys(body).length > 0) {
-      await espoRequest('PUT', `${entity}/${espocrmId}`, body);
-    }
-
-    return { syncStatus: 'synced', entity, espocrmId, action: 'updated' };
-  } catch (err: any) {
-    const errorMsg = sanitizeText(err?.message || 'Unknown EspoCRM update error', 500);
-    console.warn(`[EspoCRM] Update warning (${entity}/${espocrmId}): ${errorMsg}`);
-    return { syncStatus: 'error', entity, espocrmId, action: 'failed', error: errorMsg };
+  if (payload.phone?.trim()) {
+    studentBody.phoneNumber = payload.phone.trim();
+    studentBody.rawPhone = payload.phone.trim();
   }
+  if (payload.latestSubmissionUrl?.trim()) {
+    studentBody.latestSubmissionUrl = payload.latestSubmissionUrl.trim().slice(0, 255);
+  }
+  if (contactResult.espocrmId) {
+    studentBody.contactId = contactResult.espocrmId;
+  }
+
+  let existing = payload.userId
+    ? await espoFindOne(studentEntity, 'studentUserId', payload.userId)
+    : null;
+  if (!existing && email) {
+    existing = await findByEmail(studentEntity, email);
+  }
+
+  if (existing?.id) {
+    const updated = await espoUpdate(studentEntity, existing.id, studentBody);
+    return {
+      syncStatus: 'synced',
+      entity: 'Contact',
+      espocrmId: contactResult.espocrmId,
+      studentRecordId: updated?.id || existing.id,
+      action: 'updated',
+    };
+  }
+
+  const created = await espoCreate(studentEntity, studentBody, { skipDuplicateCheck: true });
+  return {
+    syncStatus: 'synced',
+    entity: 'Contact',
+    espocrmId: contactResult.espocrmId,
+    studentRecordId: created?.id || '',
+    action: 'created',
+  };
 }
 
 export async function checkEspoCrmHealth(): Promise<{
   configured: boolean;
+  connected: boolean;
   reachable: boolean;
-  url: string;
+  baseUrl: string;
+  studentEntity: string;
+  studentEntityReady: boolean;
   user?: string;
   error?: string;
 }> {
@@ -805,26 +663,71 @@ export async function checkEspoCrmHealth(): Promise<{
   if (!config.enabled) {
     return {
       configured: false,
+      connected: false,
       reachable: false,
-      url: config.baseUrl || '',
-      error: 'ESPOCRM_URL or ESPOCRM_API_KEY is not configured (or ESPOCRM_SYNC_ENABLED=false).',
+      baseUrl: config.baseUrl,
+      studentEntity: config.studentEntity,
+      studentEntityReady: false,
+      error: 'EspoCRM is disabled or missing credentials in environment.',
     };
   }
 
   try {
-    const data = await espoRequest<{ user?: { userName?: string } }>('GET', 'App/user');
+    const appUser = await espoRequest<any>('GET', 'App/user');
+    let studentEntityReady = false;
+    try {
+      await espoList(config.studentEntity, { maxSize: 1 });
+      studentEntityReady = true;
+    } catch {
+      studentEntityReady = false;
+    }
+
     return {
       configured: true,
+      connected: true,
       reachable: true,
-      url: config.baseUrl,
-      user: data?.user?.userName || 'authenticated',
+      baseUrl: config.baseUrl,
+      studentEntity: config.studentEntity,
+      studentEntityReady,
+      user: appUser?.user?.userName || 'api-user',
     };
   } catch (err: any) {
     return {
       configured: true,
+      connected: false,
       reachable: false,
-      url: config.baseUrl,
-      error: sanitizeText(err?.message || 'Connection failed', 300),
+      baseUrl: config.baseUrl,
+      studentEntity: config.studentEntity,
+      studentEntityReady: false,
+      error: err?.message || 'Unable to reach EspoCRM',
     };
   }
+}
+
+export function buildPublicStudentSelect(): string[] {
+  return [
+    'id',
+    'name',
+    'firstName',
+    'lastName',
+    'emailAddress',
+    'phoneNumber',
+    'rawPhone',
+    'studentUserId',
+    'userRole',
+    'program',
+    'enrolledPrograms',
+    'cohort',
+    'portalStatus',
+    'progressPercent',
+    'assignmentsSubmitted',
+    'latestSubmissionUrl',
+    'bio',
+    'registrationSource',
+    'lastActiveAt',
+    'contactId',
+    'description',
+    'createdAt',
+    'modifiedAt',
+  ];
 }

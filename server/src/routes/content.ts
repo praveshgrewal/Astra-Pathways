@@ -1,221 +1,333 @@
 import { Router } from 'express';
 import { v4 as uuidv4 } from 'uuid';
-import { db } from '../db/index.js';
 import { authenticateToken, requireAdmin, AuthRequest } from '../middleware/auth.js';
+import {
+  espoCreate,
+  espoDelete,
+  espoGetAll,
+  espoResolveRecord,
+  espoUpdate,
+} from '../services/espocrm.js';
+import {
+  mapAnnouncementFromEspo,
+  mapBlogFromEspo,
+  mapFaqFromEspo,
+  mapTestimonialFromEspo,
+  serializeField,
+} from '../services/espoStore.js';
 
 const router = Router();
 
-// ================= ANNOUNCEMENTS =================
-router.get('/announcements', (req, res) => {
-  const { all } = req.query;
-  const query = all === 'true' 
-    ? 'SELECT * FROM announcements ORDER BY created_at DESC' 
-    : 'SELECT * FROM announcements WHERE is_active = 1 ORDER BY created_at DESC LIMIT 1';
-  
-  const announcements = db.prepare(query).all();
-  res.json({ success: true, announcements });
-});
+// --- ANNOUNCEMENTS ---
 
-router.post('/announcements', authenticateToken, requireAdmin, (req: AuthRequest, res) => {
-  const { title, badge, link_url, is_active } = req.body;
-  if (!title) {
-    res.status(400).json({ success: false, message: 'Title is required' });
-    return;
+// GET /api/announcements
+router.get('/announcements', async (req, res, next) => {
+  try {
+    const showAll = req.query.all === 'true';
+    const records = await espoGetAll('CAnnouncement', {
+      orderBy: 'createdAt',
+      order: 'desc',
+    });
+
+    const mapped = records.map(mapAnnouncementFromEspo);
+    if (showAll) {
+      res.json({ success: true, announcements: mapped });
+      return;
+    }
+
+    const active = mapped.filter((a) => a.is_active);
+    res.json({ success: true, announcements: active.slice(0, 1) });
+  } catch (err) {
+    next(err);
   }
-
-  const id = 'ann_' + uuidv4().slice(0, 8);
-  db.prepare(`
-    INSERT INTO announcements (id, title, badge, link_url, is_active)
-    VALUES (?, ?, ?, ?, ?)
-  `).run(id, title, badge || 'Notice', link_url || '/programs', is_active ? 1 : 0);
-
-  const created = db.prepare('SELECT * FROM announcements WHERE id = ?').get(id);
-  res.status(201).json({ success: true, announcement: created });
 });
 
-router.patch('/announcements/:id', authenticateToken, requireAdmin, (req: AuthRequest, res) => {
-  const { title, badge, link_url, is_active } = req.body;
-  db.prepare(`
-    UPDATE announcements SET
-      title = COALESCE(?, title),
-      badge = COALESCE(?, badge),
-      link_url = COALESCE(?, link_url),
-      is_active = COALESCE(?, is_active)
-    WHERE id = ?
-  `).run(title, badge, link_url, typeof is_active === 'boolean' ? (is_active ? 1 : 0) : null, req.params.id);
-
-  const updated = db.prepare('SELECT * FROM announcements WHERE id = ?').get(req.params.id);
-  res.json({ success: true, announcement: updated });
-});
-
-// ================= BLOGS / RESOURCES =================
-function formatBlog(row: any) {
-  if (!row) return null;
-  return {
-    ...row,
-    tags: typeof row.tags === 'string' ? JSON.parse(row.tags) : row.tags,
-    published: Boolean(row.published)
-  };
-}
-
-router.get('/blogs', (req, res) => {
-  const { category, search, all } = req.query;
-
-  let query = 'SELECT * FROM blogs WHERE 1=1';
-  const params: any[] = [];
-
-  if (all !== 'true') {
-    query += ' AND published = 1';
+// POST /api/announcements (Admin)
+router.post('/announcements', authenticateToken, requireAdmin, async (req: AuthRequest, res, next) => {
+  try {
+    const { title, badge, link_url, is_active } = req.body;
+    const id = 'ann_' + uuidv4().slice(0, 8);
+    const created = await espoCreate('CAnnouncement', {
+      name: String(title || '').slice(0, 200),
+      externalId: id,
+      title,
+      badge: badge || 'Update',
+      linkUrl: link_url || '/programs',
+      isActive: is_active !== undefined ? Boolean(is_active) : true,
+      createdAtIso: new Date().toISOString(),
+    });
+    res.status(201).json({ success: true, announcement: mapAnnouncementFromEspo(created) });
+  } catch (err) {
+    next(err);
   }
+});
 
-  if (category && category !== 'All') {
-    query += ' AND category = ?';
-    params.push(category);
+// PATCH /api/announcements/:id (Admin)
+router.patch('/announcements/:id', authenticateToken, requireAdmin, async (req: AuthRequest, res, next) => {
+  try {
+    const existing = await espoResolveRecord('CAnnouncement', req.params.id);
+    if (!existing) {
+      res.status(404).json({ success: false, message: 'Announcement not found' });
+      return;
+    }
+
+    const { title, badge, link_url, is_active } = req.body;
+    const patch: Record<string, unknown> = {};
+    if (title !== undefined) {
+      patch.title = title;
+      patch.name = String(title).slice(0, 200);
+    }
+    if (badge !== undefined) patch.badge = badge;
+    if (link_url !== undefined) patch.linkUrl = link_url;
+    if (is_active !== undefined) patch.isActive = Boolean(is_active);
+
+    const updated = await espoUpdate('CAnnouncement', existing.id, patch);
+    res.json({ success: true, announcement: mapAnnouncementFromEspo(updated) });
+  } catch (err) {
+    next(err);
   }
+});
 
-  if (search) {
-    query += ' AND (title LIKE ? OR summary LIKE ? OR content LIKE ?)';
-    const term = `%${search}%`;
-    params.push(term, term, term);
+// --- BLOGS & INSIGHTS ---
+
+// GET /api/blogs
+router.get('/blogs', async (req, res, next) => {
+  try {
+    const { category, search, all } = req.query;
+    const records = await espoGetAll('CBlog', {
+      orderBy: 'createdAt',
+      order: 'desc',
+    });
+
+    let blogs = records.map(mapBlogFromEspo);
+
+    if (all !== 'true') {
+      blogs = blogs.filter((b) => b.published);
+    }
+    if (category && category !== 'All') {
+      blogs = blogs.filter((b) => b.category === String(category));
+    }
+    if (search) {
+      const term = String(search).toLowerCase();
+      blogs = blogs.filter(
+        (b) =>
+          b.title.toLowerCase().includes(term) ||
+          b.summary.toLowerCase().includes(term) ||
+          JSON.stringify(b.tags).toLowerCase().includes(term)
+      );
+    }
+
+    res.json({ success: true, blogs });
+  } catch (err) {
+    next(err);
   }
-
-  query += ' ORDER BY published_at DESC';
-
-  const rows = db.prepare(query).all(...params);
-  res.json({ success: true, count: rows.length, blogs: rows.map(formatBlog) });
 });
 
-router.get('/blogs/:slug', (req, res) => {
-  const blog = db.prepare('SELECT * FROM blogs WHERE slug = ? OR id = ?').get(req.params.slug, req.params.slug);
-  if (!blog) {
-    res.status(404).json({ success: false, message: 'Article not found' });
-    return;
+// GET /api/blogs/:slug
+router.get('/blogs/:slug', async (req, res, next) => {
+  try {
+    const slugOrId = req.params.slug;
+    const allBlogs = await espoGetAll('CBlog', { maxSize: 200 });
+    const match = allBlogs.find(
+      (b: any) => b.slug === slugOrId || b.externalId === slugOrId || b.id === slugOrId
+    );
+    const blog = match ? mapBlogFromEspo(match) : null;
+
+    if (!blog || (!blog.published && req.query.admin !== 'true')) {
+      res.status(404).json({ success: false, message: 'Article not found' });
+      return;
+    }
+
+    res.json({ success: true, blog });
+  } catch (err) {
+    next(err);
   }
-  res.json({ success: true, blog: formatBlog(blog) });
 });
 
-router.post('/blogs', authenticateToken, requireAdmin, (req: AuthRequest, res) => {
-  const { title, category, tags, read_time, summary, content, author_name, author_role, published } = req.body;
-  if (!title || !content) {
-    res.status(400).json({ success: false, message: 'Title and content are required' });
-    return;
+// POST /api/blogs (Admin)
+router.post('/blogs', authenticateToken, requireAdmin, async (req: AuthRequest, res, next) => {
+  try {
+    const data = req.body;
+    const id = 'blog_' + uuidv4().slice(0, 8);
+    const slug =
+      data.slug ||
+      String(data.title || id)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+
+    const created = await espoCreate('CBlog', {
+      name: data.title,
+      externalId: id,
+      slug,
+      title: data.title,
+      category: data.category || 'General',
+      tagsJson: serializeField(data.tags, '[]'),
+      readTime: data.read_time || '5 min read',
+      summary: data.summary || '',
+      content: data.content || '',
+      authorName: data.author_name || 'Editorial Team',
+      authorRole: data.author_role || 'Astra Pathways Faculty',
+      publishedAtIso: new Date().toISOString(),
+      published: data.published !== undefined ? Boolean(data.published) : true,
+    });
+
+    res.status(201).json({ success: true, blog: mapBlogFromEspo(created) });
+  } catch (err) {
+    next(err);
   }
-
-  const id = 'blog_' + uuidv4().slice(0, 8);
-  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-
-  db.prepare(`
-    INSERT INTO blogs (id, slug, title, category, tags, read_time, summary, content, author_name, author_role, published)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(
-    id, slug, title, category || 'Education',
-    JSON.stringify(tags || []),
-    read_time || '5 min read',
-    summary || '',
-    content,
-    author_name || 'Astra Academic Team',
-    author_role || 'Faculty',
-    published ? 1 : 0
-  );
-
-  const created = db.prepare('SELECT * FROM blogs WHERE id = ?').get(id);
-  res.status(201).json({ success: true, blog: formatBlog(created) });
 });
 
-router.put('/blogs/:id', authenticateToken, requireAdmin, (req: AuthRequest, res) => {
-  const { title, category, tags, read_time, summary, content, author_name, author_role, published } = req.body;
-  db.prepare(`
-    UPDATE blogs SET
-      title = COALESCE(?, title),
-      category = COALESCE(?, category),
-      tags = COALESCE(?, tags),
-      read_time = COALESCE(?, read_time),
-      summary = COALESCE(?, summary),
-      content = COALESCE(?, content),
-      author_name = COALESCE(?, author_name),
-      author_role = COALESCE(?, author_role),
-      published = COALESCE(?, published)
-    WHERE id = ?
-  `).run(
-    title, category, tags ? JSON.stringify(tags) : null,
-    read_time, summary, content, author_name, author_role,
-    typeof published === 'boolean' ? (published ? 1 : 0) : null,
-    req.params.id
-  );
+// PUT /api/blogs/:id (Admin)
+router.put('/blogs/:id', authenticateToken, requireAdmin, async (req: AuthRequest, res, next) => {
+  try {
+    const existing = await espoResolveRecord('CBlog', req.params.id);
+    if (!existing) {
+      res.status(404).json({ success: false, message: 'Blog not found' });
+      return;
+    }
 
-  const updated = db.prepare('SELECT * FROM blogs WHERE id = ?').get(req.params.id);
-  res.json({ success: true, blog: formatBlog(updated) });
-});
+    const data = req.body;
+    const patch: Record<string, unknown> = {};
+    if (data.title !== undefined) {
+      patch.title = data.title;
+      patch.name = data.title;
+    }
+    if (data.slug !== undefined) patch.slug = data.slug;
+    if (data.category !== undefined) patch.category = data.category;
+    if (data.tags !== undefined) patch.tagsJson = serializeField(data.tags, '[]');
+    if (data.read_time !== undefined) patch.readTime = data.read_time;
+    if (data.summary !== undefined) patch.summary = data.summary;
+    if (data.content !== undefined) patch.content = data.content;
+    if (data.author_name !== undefined) patch.authorName = data.author_name;
+    if (data.author_role !== undefined) patch.authorRole = data.author_role;
+    if (data.published !== undefined) patch.published = Boolean(data.published);
 
-router.delete('/blogs/:id', authenticateToken, requireAdmin, (req: AuthRequest, res) => {
-  db.prepare('DELETE FROM blogs WHERE id = ?').run(req.params.id);
-  res.json({ success: true, message: 'Article deleted' });
-});
-
-// ================= FAQS =================
-router.get('/faqs', (req, res) => {
-  const { category, search } = req.query;
-  let query = 'SELECT * FROM faqs WHERE 1=1';
-  const params: any[] = [];
-
-  if (category && category !== 'All') {
-    query += ' AND category = ?';
-    params.push(category);
+    const updated = await espoUpdate('CBlog', existing.id, patch);
+    res.json({ success: true, blog: mapBlogFromEspo(updated) });
+  } catch (err) {
+    next(err);
   }
+});
 
-  if (search) {
-    query += ' AND (question LIKE ? OR answer LIKE ?)';
-    const term = `%${search}%`;
-    params.push(term, term);
+// DELETE /api/blogs/:id (Admin)
+router.delete('/blogs/:id', authenticateToken, requireAdmin, async (req: AuthRequest, res, next) => {
+  try {
+    const existing = await espoResolveRecord('CBlog', req.params.id);
+    if (!existing) {
+      res.status(404).json({ success: false, message: 'Blog not found' });
+      return;
+    }
+    await espoDelete('CBlog', existing.id);
+    res.json({ success: true, message: 'Blog deleted' });
+  } catch (err) {
+    next(err);
   }
-
-  query += ' ORDER BY order_num ASC, id ASC';
-  const faqs = db.prepare(query).all(...params);
-  res.json({ success: true, faqs });
 });
 
-router.post('/faqs', authenticateToken, requireAdmin, (req: AuthRequest, res) => {
-  const { category, question, answer, order_num } = req.body;
-  if (!question || !answer) {
-    res.status(400).json({ success: false, message: 'Question and answer are required' });
-    return;
+// --- FAQS ---
+
+// GET /api/faqs
+router.get('/faqs', async (req, res, next) => {
+  try {
+    const { category, search } = req.query;
+    const records = await espoGetAll('CFaq', {
+      orderBy: 'orderNum',
+      order: 'asc',
+    });
+
+    let faqs = records
+      .map(mapFaqFromEspo)
+      .sort((a, b) => a.order_num - b.order_num);
+
+    if (category && category !== 'All') {
+      faqs = faqs.filter((f) => f.category === String(category));
+    }
+    if (search) {
+      const term = String(search).toLowerCase();
+      faqs = faqs.filter(
+        (f) =>
+          f.question.toLowerCase().includes(term) ||
+          f.answer.toLowerCase().includes(term)
+      );
+    }
+
+    res.json({ success: true, faqs });
+  } catch (err) {
+    next(err);
   }
-
-  const id = 'faq_' + uuidv4().slice(0, 8);
-  db.prepare(`
-    INSERT INTO faqs (id, category, question, answer, order_num)
-    VALUES (?, ?, ?, ?, ?)
-  `).run(id, category || 'General Queries', question, answer, order_num || 0);
-
-  const created = db.prepare('SELECT * FROM faqs WHERE id = ?').get(id);
-  res.status(201).json({ success: true, faq: created });
 });
 
-router.put('/faqs/:id', authenticateToken, requireAdmin, (req: AuthRequest, res) => {
-  const { category, question, answer, order_num } = req.body;
-  db.prepare(`
-    UPDATE faqs SET
-      category = COALESCE(?, category),
-      question = COALESCE(?, question),
-      answer = COALESCE(?, answer),
-      order_num = COALESCE(?, order_num)
-    WHERE id = ?
-  `).run(category, question, answer, order_num, req.params.id);
-
-  const updated = db.prepare('SELECT * FROM faqs WHERE id = ?').get(req.params.id);
-  res.json({ success: true, faq: updated });
+// POST /api/faqs (Admin)
+router.post('/faqs', authenticateToken, requireAdmin, async (req: AuthRequest, res, next) => {
+  try {
+    const { category, question, answer, order_num } = req.body;
+    const id = 'faq_' + uuidv4().slice(0, 8);
+    const created = await espoCreate('CFaq', {
+      name: String(question || '').slice(0, 200),
+      externalId: id,
+      category: category || 'General',
+      question: question || '',
+      answer: answer || '',
+      orderNum: Number(order_num || 0),
+    });
+    res.status(201).json({ success: true, faq: mapFaqFromEspo(created) });
+  } catch (err) {
+    next(err);
+  }
 });
 
-router.delete('/faqs/:id', authenticateToken, requireAdmin, (req: AuthRequest, res) => {
-  db.prepare('DELETE FROM faqs WHERE id = ?').run(req.params.id);
-  res.json({ success: true, message: 'FAQ deleted' });
+// PUT /api/faqs/:id (Admin)
+router.put('/faqs/:id', authenticateToken, requireAdmin, async (req: AuthRequest, res, next) => {
+  try {
+    const existing = await espoResolveRecord('CFaq', req.params.id);
+    if (!existing) {
+      res.status(404).json({ success: false, message: 'FAQ not found' });
+      return;
+    }
+    const { category, question, answer, order_num } = req.body;
+    const patch: Record<string, unknown> = {};
+    if (category !== undefined) patch.category = category;
+    if (question !== undefined) {
+      patch.question = question;
+      patch.name = String(question).slice(0, 200);
+    }
+    if (answer !== undefined) patch.answer = answer;
+    if (order_num !== undefined) patch.orderNum = Number(order_num);
+
+    const updated = await espoUpdate('CFaq', existing.id, patch);
+    res.json({ success: true, faq: mapFaqFromEspo(updated) });
+  } catch (err) {
+    next(err);
+  }
 });
 
-// ================= TESTIMONIALS =================
-// Strictly verified & admin controlled. No fake testimonials.
-router.get('/testimonials', (_req, res) => {
-  const testimonials = db.prepare('SELECT * FROM testimonials WHERE is_verified = 1 AND is_active = 1').all();
-  res.json({ success: true, testimonials });
+// DELETE /api/faqs/:id (Admin)
+router.delete('/faqs/:id', authenticateToken, requireAdmin, async (req: AuthRequest, res, next) => {
+  try {
+    const existing = await espoResolveRecord('CFaq', req.params.id);
+    if (!existing) {
+      res.status(404).json({ success: false, message: 'FAQ not found' });
+      return;
+    }
+    await espoDelete('CFaq', existing.id);
+    res.json({ success: true, message: 'FAQ deleted' });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// --- TESTIMONIALS (Strictly verified/active only) ---
+router.get('/testimonials', async (_req, res, next) => {
+  try {
+    const records = await espoGetAll('CTestimonial', { maxSize: 100 });
+    const testimonials = records
+      .map(mapTestimonialFromEspo)
+      .filter((t) => t.is_verified && t.is_active);
+    res.json({ success: true, testimonials });
+  } catch (err) {
+    next(err);
+  }
 });
 
 export default router;

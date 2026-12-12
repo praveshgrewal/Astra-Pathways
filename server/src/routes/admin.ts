@@ -1,12 +1,21 @@
 import { Router } from 'express';
-import { db } from '../db/index.js';
 import { authenticateToken, requireAdmin, AuthRequest } from '../middleware/auth.js';
 import {
+  buildPublicStudentSelect,
   checkEspoCrmHealth,
-  syncFormSubmissionToEspoCrm,
-  syncLeadToEspoCrm,
-  syncUserSnapshotToEspoCrm,
+  espoGetAll,
+  espoResolveRecord,
+  espoUpdate,
+  getEspoConfig,
 } from '../services/espocrm.js';
+import {
+  mapAssignmentFromEspo,
+  mapBlogFromEspo,
+  mapLeadFromEspo,
+  mapProgramFromEspo,
+  mapStudentUserFromEspo,
+  refreshStudentCrmAggregates,
+} from '../services/espoStore.js';
 
 const router = Router();
 
@@ -14,197 +23,269 @@ router.use(authenticateToken);
 router.use(requireAdmin);
 
 // GET /api/admin/metrics
-router.get('/metrics', (_req: AuthRequest, res) => {
-  const totalLeads = (db.prepare('SELECT COUNT(*) as count FROM leads').get() as any).count;
-  const newLeads = (db.prepare("SELECT COUNT(*) as count FROM leads WHERE status = 'New'").get() as any).count;
-  const activePrograms = (db.prepare('SELECT COUNT(*) as count FROM programs WHERE published = 1').get() as any).count;
-  const publishedBlogs = (db.prepare('SELECT COUNT(*) as count FROM blogs WHERE published = 1').get() as any).count;
-  const totalStudents = (db.prepare("SELECT COUNT(*) as count FROM users WHERE role = 'student'").get() as any).count;
-  const totalSubmissions = (db.prepare("SELECT COUNT(*) as count FROM student_assignments WHERE status != 'Pending'").get() as any).count;
+router.get('/metrics', async (_req: AuthRequest, res, next) => {
+  try {
+    const studentEntity = getEspoConfig().studentEntity || 'CStudent';
+    const [rawLeads, rawPrograms, rawBlogs, rawStudents, rawAssignments] =
+      await Promise.all([
+        espoGetAll('Lead', { orderBy: 'createdAt', order: 'desc' }),
+        espoGetAll('CProgram', { maxSize: 200 }),
+        espoGetAll('CBlog', { maxSize: 200 }),
+        espoGetAll(studentEntity, {
+          maxSize: 500,
+          select: buildPublicStudentSelect(),
+        }),
+        espoGetAll('CAssignment', { orderBy: 'modifiedAt', order: 'desc' }),
+      ]);
 
-  // Real recent activity events
-  const recentLeads = db.prepare(`
-    SELECT id, name, program_of_interest, created_at, 'lead' as type
-    FROM leads ORDER BY created_at DESC LIMIT 4
-  `).all() as any[];
+    const leads = rawLeads.map(mapLeadFromEspo);
+    const totalLeads = leads.length;
+    const newLeads = leads.filter((l) => l.status === 'New').length;
+    const activePrograms = rawPrograms
+      .map(mapProgramFromEspo)
+      .filter((p) => p.published).length;
+    const publishedBlogs = rawBlogs
+      .map(mapBlogFromEspo)
+      .filter((b) => b.published).length;
 
-  const recentSubmissions = db.prepare(`
-    SELECT a.id, u.name as student_name, a.title, a.submitted_at as created_at, 'submission' as type
-    FROM student_assignments a
-    JOIN users u ON a.user_id = u.id
-    WHERE a.submitted_at IS NOT NULL
-    ORDER BY a.submitted_at DESC LIMIT 3
-  `).all() as any[];
+    const studentUsers = rawStudents
+      .map((s) => mapStudentUserFromEspo(s, false))
+      .filter((u) => u.role !== 'admin');
+    const totalStudents = studentUsers.length;
 
-  res.json({
-    success: true,
-    metrics: {
-      totalLeads,
-      newLeads,
-      activePrograms,
-      publishedBlogs,
-      totalStudents,
-      totalSubmissions
-    },
-    recentActivity: [...recentLeads, ...recentSubmissions].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 6)
-  });
+    const mappedAssignments = rawAssignments.map(mapAssignmentFromEspo);
+    const totalSubmissions = mappedAssignments.filter(
+      (a) => a.status !== 'Pending'
+    ).length;
+
+    const recentLeads = leads.slice(0, 4).map((l) => ({
+      id: l.id,
+      name: l.name,
+      program_of_interest: l.program_of_interest,
+      created_at: l.created_at,
+      type: 'lead',
+    }));
+
+    const recentSubmissions = mappedAssignments
+      .filter((a) => Boolean(a.submitted_at))
+      .slice(0, 3)
+      .map((a) => ({
+        id: a.id,
+        student_name: a.student_name,
+        title: a.title,
+        created_at: a.submitted_at,
+        type: 'submission',
+      }));
+
+    res.json({
+      success: true,
+      metrics: {
+        totalLeads,
+        newLeads,
+        activePrograms,
+        publishedBlogs,
+        totalStudents,
+        totalSubmissions,
+      },
+      recentActivity: [...recentLeads, ...recentSubmissions]
+        .sort(
+          (a, b) =>
+            new Date(b.created_at || 0).getTime() -
+            new Date(a.created_at || 0).getTime()
+        )
+        .slice(0, 6),
+    });
+  } catch (err) {
+    next(err);
+  }
 });
 
 // GET /api/admin/students
-router.get('/students', (_req: AuthRequest, res) => {
-  const students = db.prepare(`
-    SELECT u.id, u.name, u.email, u.phone, u.bio, u.created_at,
-      COUNT(e.id) as enrolled_count
-    FROM users u
-    LEFT JOIN student_enrollments e ON u.id = e.user_id
-    WHERE u.role = 'student'
-    GROUP BY u.id
-    ORDER BY u.created_at DESC
-  `).all();
+router.get('/students', async (_req: AuthRequest, res, next) => {
+  try {
+    const studentEntity = getEspoConfig().studentEntity || 'CStudent';
+    const [rawStudents, rawEnrollments] = await Promise.all([
+      espoGetAll(studentEntity, {
+        orderBy: 'createdAt',
+        order: 'desc',
+        select: buildPublicStudentSelect(),
+      }),
+      espoGetAll('CEnrollment', { maxSize: 1000 }),
+    ]);
 
-  res.json({ success: true, students });
+    const enrollmentsByUser = new Map<string, number>();
+    for (const e of rawEnrollments) {
+      if (e.userId) {
+        enrollmentsByUser.set(e.userId, (enrollmentsByUser.get(e.userId) || 0) + 1);
+      }
+    }
+
+    const students = rawStudents
+      .map((s) => mapStudentUserFromEspo(s, false))
+      .filter((u) => u.role !== 'admin')
+      .map((u) => ({
+        id: u.id,
+        espocrm_id: u.espocrm_id,
+        crm_contact_id: u.crm_contact_id,
+        name: u.name,
+        email: u.email,
+        phone: u.phone,
+        bio: u.bio,
+        created_at: u.created_at,
+        enrolled_count: enrollmentsByUser.get(u.id) || 0,
+      }));
+
+    res.json({ success: true, students });
+  } catch (err) {
+    next(err);
+  }
 });
 
 // GET /api/admin/assignments
-router.get('/assignments', (_req: AuthRequest, res) => {
-  const assignments = db.prepare(`
-    SELECT a.*, u.name as student_name, u.email as student_email, p.title as program_title
-    FROM student_assignments a
-    JOIN users u ON a.user_id = u.id
-    JOIN programs p ON a.program_id = p.id
-    ORDER BY CASE WHEN a.status = 'Submitted' THEN 0 ELSE 1 END, a.submitted_at DESC
-  `).all();
+router.get('/assignments', async (_req: AuthRequest, res, next) => {
+  try {
+    const [rawAssignments, rawPrograms] = await Promise.all([
+      espoGetAll('CAssignment', {
+        orderBy: 'modifiedAt',
+        order: 'desc',
+      }),
+      espoGetAll('CProgram', { maxSize: 200 }),
+    ]);
 
-  res.json({ success: true, assignments });
+    const programTitles = new Map<string, string>();
+    for (const p of rawPrograms) {
+      const mapped = mapProgramFromEspo(p);
+      programTitles.set(mapped.id, mapped.title);
+    }
+
+    const assignments = rawAssignments
+      .map((a) => {
+        const mapped = mapAssignmentFromEspo(a);
+        return {
+          ...mapped,
+          program_title:
+            mapped.program_title || programTitles.get(mapped.program_id) || mapped.program_id,
+        };
+      })
+      .sort((a, b) => {
+        if (a.status === 'Submitted' && b.status !== 'Submitted') return -1;
+        if (b.status === 'Submitted' && a.status !== 'Submitted') return 1;
+        return (
+          new Date(b.submitted_at || 0).getTime() -
+          new Date(a.submitted_at || 0).getTime()
+        );
+      });
+
+    res.json({ success: true, assignments });
+  } catch (err) {
+    next(err);
+  }
 });
 
 // PATCH /api/admin/assignments/:id/review
-router.patch('/assignments/:id/review', (req: AuthRequest, res) => {
-  const { feedback, score, status } = req.body;
+router.patch('/assignments/:id/review', async (req: AuthRequest, res, next) => {
+  try {
+    const existing = await espoResolveRecord('CAssignment', req.params.id);
+    if (!existing) {
+      res.status(404).json({ success: false, message: 'Assignment not found' });
+      return;
+    }
 
-  db.prepare(`
-    UPDATE student_assignments SET
-      feedback = COALESCE(?, feedback),
-      score = COALESCE(?, score),
-      status = COALESCE(?, status)
-    WHERE id = ?
-  `).run(feedback, score, status || 'Reviewed', req.params.id);
+    const { feedback, score, status } = req.body;
+    const patch: Record<string, unknown> = {
+      assignmentStatus: status || existing.assignmentStatus || 'Reviewed',
+    };
+    if (feedback !== undefined) patch.feedback = feedback;
+    if (score !== undefined) patch.score = score;
 
-  const updated = db.prepare(`
-    SELECT a.*, u.name as student_name, p.title as program_title
-    FROM student_assignments a
-    JOIN users u ON a.user_id = u.id
-    JOIN programs p ON a.program_id = p.id
-    WHERE a.id = ?
-  `).get(req.params.id);
+    const updatedRec = await espoUpdate('CAssignment', existing.id, patch);
+    if (existing.userId) {
+      await refreshStudentCrmAggregates(existing.userId);
+    }
 
-  res.json({ success: true, assignment: updated });
+    res.json({ success: true, assignment: mapAssignmentFromEspo(updatedRec) });
+  } catch (err) {
+    next(err);
+  }
 });
 
 // GET /api/admin/crm/status
-router.get('/crm/status', async (_req: AuthRequest, res) => {
-  const crm = await checkEspoCrmHealth();
-  const countByStatus = (table: string, extraWhere = '') =>
-    db
-      .prepare(`SELECT espocrm_sync_status as status, COUNT(*) as count FROM ${table} ${extraWhere} GROUP BY espocrm_sync_status`)
-      .all() as { status: string; count: number }[];
+router.get('/crm/status', async (_req: AuthRequest, res, next) => {
+  try {
+    const studentEntity = getEspoConfig().studentEntity || 'CStudent';
+    const [crm, leads, forms, students, programs, enrollments, assignments] =
+      await Promise.all([
+        checkEspoCrmHealth(),
+        espoGetAll('Lead', { maxSize: 200 }),
+        espoGetAll('CFormSubmission', { maxSize: 200 }),
+        espoGetAll(studentEntity, { maxSize: 200, select: ['id', 'userRole'] }),
+        espoGetAll('CProgram', { maxSize: 200, select: ['id'] }),
+        espoGetAll('CEnrollment', { maxSize: 200, select: ['id'] }),
+        espoGetAll('CAssignment', { maxSize: 200, select: ['id'] }),
+      ]);
 
-  res.json({
-    success: true,
-    crm,
-    queue: {
-      leads: countByStatus('leads'),
-      forms: countByStatus('forms_submissions'),
-      students: countByStatus('users', "WHERE role = 'student'"),
-    },
-  });
+    const studentCount = students.filter((s: any) => s.userRole !== 'admin').length;
+
+    res.json({
+      success: true,
+      mode: 'espocrm-only',
+      crm,
+      counts: {
+        leads: leads.length,
+        forms: forms.length,
+        students: studentCount,
+        programs: programs.length,
+        enrollments: enrollments.length,
+        assignments: assignments.length,
+      },
+      queue: {
+        leads: [{ status: 'synced', count: leads.length }],
+        forms: [{ status: 'synced', count: forms.length }],
+        students: [{ status: 'synced', count: studentCount }],
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
 });
 
 // POST /api/admin/crm/sync-pending
-router.post('/crm/sync-pending', async (_req: AuthRequest, res) => {
-  const health = await checkEspoCrmHealth();
-  if (!health.configured || !health.reachable) {
-    res.status(503).json({
-      success: false,
-      message: health.error || 'EspoCRM instance is not configured or reachable.',
-      crm: health,
+router.post('/crm/sync-pending', async (_req: AuthRequest, res, next) => {
+  try {
+    const health = await checkEspoCrmHealth();
+    if (!health.configured || !health.reachable) {
+      res.status(503).json({
+        success: false,
+        message: health.error || 'EspoCRM instance is not configured or reachable.',
+        crm: health,
+      });
+      return;
+    }
+
+    const studentEntity = getEspoConfig().studentEntity || 'CStudent';
+    const students = await espoGetAll(studentEntity, {
+      maxSize: 500,
+      select: ['id', 'studentUserId', 'userRole'],
     });
-    return;
-  }
 
-  let synced = 0;
-  let failed = 0;
+    let synced = 0;
+    for (const s of students) {
+      if (s.userRole !== 'admin' && s.studentUserId) {
+        await refreshStudentCrmAggregates(s.studentUserId);
+        synced++;
+      }
+    }
 
-  const pendingStudents = db
-    .prepare("SELECT * FROM users WHERE role = 'student' AND COALESCE(espocrm_sync_status, 'pending') != 'synced'")
-    .all() as any[];
-
-  for (const stu of pendingStudents) {
-    const r = await syncUserSnapshotToEspoCrm(db, stu.id, {
-      registrationSource: 'Admin Backlog CRM Sync',
+    res.json({
+      success: true,
+      mode: 'espocrm-only',
+      synced,
+      failed: 0,
+      message: `All data is stored directly in EspoCRM. Refreshed ${synced} student aggregates.`,
     });
-    if (r.syncStatus === 'synced') synced++;
-    else failed++;
+  } catch (err) {
+    next(err);
   }
-
-  const pendingLeads = db
-    .prepare("SELECT * FROM leads WHERE COALESCE(espocrm_sync_status, 'pending') != 'synced'")
-    .all() as any[];
-
-  for (const lead of pendingLeads) {
-    const r = await syncLeadToEspoCrm({
-      localId: lead.id,
-      fullName: lead.name,
-      email: lead.email,
-      phone: lead.phone || '',
-      programOfInterest: lead.program_of_interest || 'General',
-      currentExperience: lead.current_experience || '',
-      preferredContact: lead.preferred_contact || 'Email',
-      bestTimeToConnect: lead.best_time_to_connect || '',
-      message: lead.message || '',
-      sourceLabel: lead.source || 'Website',
-      status: lead.status || 'New',
-      notes: lead.notes || '',
-    });
-    db.prepare('UPDATE leads SET espocrm_id = ?, espocrm_sync_status = ?, espocrm_last_error = ? WHERE id = ?')
-      .run(r.espocrmId, r.syncStatus, r.error || '', lead.id);
-    if (r.syncStatus === 'synced') synced++;
-    else failed++;
-  }
-
-  const pendingForms = db
-    .prepare("SELECT * FROM forms_submissions WHERE COALESCE(espocrm_sync_status, 'pending') != 'synced'")
-    .all() as any[];
-
-  for (const sub of pendingForms) {
-    let parsedPayload: Record<string, unknown> = {};
-    try {
-      parsedPayload = JSON.parse(sub.payload);
-    } catch {}
-    const { primary: r } = await syncFormSubmissionToEspoCrm({
-      id: sub.id,
-      referenceNumber: sub.reference_number,
-      formType: String(sub.form_type),
-      fullName: sub.full_name,
-      email: sub.email,
-      phone: sub.phone || '',
-      programName: sub.program_name || '',
-      cohort: sub.cohort || '',
-      priority: sub.priority || 'Standard',
-      status: sub.status || 'New',
-      payload: parsedPayload,
-    });
-    db.prepare('UPDATE forms_submissions SET espocrm_id = ?, espocrm_entity = ?, espocrm_sync_status = ?, espocrm_last_error = ? WHERE id = ?')
-      .run(r.espocrmId, r.entity, r.syncStatus, r.error || '', sub.id);
-    if (r.syncStatus === 'synced') synced++;
-    else failed++;
-  }
-
-  res.json({
-    success: true,
-    synced,
-    failed,
-  });
 });
 
 export default router;

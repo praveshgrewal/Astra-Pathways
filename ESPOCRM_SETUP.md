@@ -66,18 +66,22 @@ This guide explains how to run EspoCRM locally alongside Astra Pathways using Do
    npm run dev
    ```
 
-## 4. Field Mapping Summary
+## 4. 100% EspoCRM Data Architecture (No SQLite)
 
-| Astra Source | Endpoint | EspoCRM Entity | Mapped Fields |
+All Astra Pathways application data is persisted directly in **EspoCRM** (backed by MariaDB in `docker-compose.yml`). SQLite has been removed completely.
+
+| Astra Domain | Endpoints | EspoCRM Entity | Key Fields |
 | --- | --- | --- | --- |
-| Contact Form (`ContactPage.tsx`) | `POST /api/leads` | **Lead** | `firstName`, `lastName`, `emailAddress`, `phoneNumber`, `source: "Web Site"`, `status`, `title` (program), `description` (full message + metadata) |
-| Advisor / Enquiry Modal (`EnquiryModal.tsx`) | `POST /api/leads` | **Lead** | Same Lead mapping with origin source & experience/availability metadata |
-| Inquiry / Query / Refund / Cancellation / Complaint / Placement Forms | `POST /api/forms/submit` | **Lead** | All form metadata, `reference_number`, `cohort`, `priority`, IP/timestamp audit, consents, and full JSON `payload` stored in `description` |
-| Enrollment Form (`EnrollmentFormPage.tsx`) | `POST /api/forms/submit` | **Contact** (+ Lead ref) | `firstName`, `lastName`, `emailAddress`, `phoneNumber`, `title` (program), `description` (cohort, payment plan, reference, consents & IP/UTC audit) |
-| Student Registration / Profile / Enrollment | `POST /api/auth/register`, `PUT /api/auth/profile`, `POST /api/student/enroll` | **Contact** | `firstName`, `lastName`, `emailAddress`, `phoneNumber`, `title`, `description` (user ID, bio, enrolled programs) |
+| Website Inquiries & Advisor Requests (`ContactPage.tsx`, `EnquiryModal.tsx`) | `POST /api/leads`, `GET/PATCH/DELETE /api/leads` | **Lead** | `firstName`, `lastName`, `emailAddress`, `phoneNumber`, `cRawPhone`, `cExternalId`, `cAstraStatus`, `cProgramOfInterest`, `cCurrentExperience`, `cPreferredContact`, `cBestTimeToConnect`, `cMessageText`, `cSourceLabel`, `cNotes`, `cFollowUpDate`, `cAssignedToName` |
+| Formal Submissions & Legal Audit Trail (`FormsHubPage.tsx`, `EnrollmentFormPage.tsx`) | `POST /api/forms/submit`, `GET /api/forms/lookup/:ref`, `GET /api/forms/evidence/:ref` | **CFormSubmission** (+ **Lead**, + **Contact** & **CStudent** for enrollment) | `referenceNumber`, `formType`, `fullName`, `email`, `phone`, `programName`, `cohort`, `formStatus`, `priority`, `payloadJson` (consents + IP + UTC), `ipAddress`, `submittedAtIso` |
+| Student Portal Accounts & CRM Contacts | `POST /api/auth/register`, `POST /api/auth/login`, `PUT /api/auth/profile` | **CStudent** (+ linked **Contact**) | `firstName`, `lastName`, `emailAddress`, `phoneNumber`, `rawPhone`, `studentUserId`, `userRole`, `program`, `enrolledPrograms`, `portalStatus`, `progressPercent`, `assignmentsSubmitted`, `latestSubmissionUrl`, `bio`, `registrationSource`, `lastActiveAt` |
+| Student Enrollments & Progress | `POST /api/student/enroll`, `POST /api/student/programs/:id/progress` | **CEnrollment** | `externalId`, `userId`, `studentEmail`, `programId`, `programTitle`, `progressPercent`, `enrolledAtIso`, `completedAtIso` |
+| Student Milestones & Mentor Reviews | `GET /api/student/assignments`, `POST /api/student/assignments/:id/submit`, `PATCH /api/admin/assignments/:id/review` | **CAssignment** | `externalId`, `userId`, `programId`, `title`, `submissionLink`, `notes`, `assignmentStatus`, `feedback`, `score`, `submittedAtIso` |
+| Programs, Blogs, FAQs, Announcements, Testimonials | `/api/programs`, `/api/content/*` | **CProgram**, **CBlog**, **CFaq**, **CAnnouncement**, **CTestimonial** | `slugId` / `externalId`, structured JSON syllabus fields on `CProgram`, published flags |
 
-## 5. Admin Verification & Retry Endpoints
+## 5. Admin Verification & Refresh Endpoints
 
 While signed in to the Astra Pathways Admin Console:
-- `GET /api/admin/crm/status` — verifies EspoCRM reachability and API User authentication without exposing credentials.
-- `POST /api/admin/crm/sync-pending` — retries syncing any locally stored leads, forms, or student contacts marked `pending` or `error` while EspoCRM was offline.
+- `GET /api/admin/crm/status` — verifies live EspoCRM reachability, API authentication, and entity counts across Leads, Forms, Students, Programs, Enrollments, and Assignments.
+- `POST /api/admin/crm/sync-pending` — recalculates and refreshes live student progress/assignment aggregates directly on **CStudent** records in EspoCRM.
+- `npm --prefix server run seed` (`tsx src/db/seedEspo.ts`) — idempotently ensures starter programs, FAQs, blogs, announcements, and default accounts exist in EspoCRM.
