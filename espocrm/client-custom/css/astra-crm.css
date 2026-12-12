@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Astra Pathways CRM — Executive Light & Midnight Rail Theme (v2)
-   Unified with Astra Pathways (DESIGN.md) tokens + ergonomic CRM hierarchy
+   Astra Pathways CRM — Executive Light & Midnight Rail Theme (v3 Responsive)
+   Desktop expanded, Desktop minimized (icon rail), Tablet & Mobile responsive
    ========================================================================== */
 
 :root {
@@ -43,8 +43,8 @@
   --input-border-focus: #1E4BD2;
   --input-border-focus-rgba: rgba(30, 75, 210, 0.18);
 
-  /* Midnight Observatory Sidebar + Crisp Light Top Utility Bar */
   --navbar-width: 248px;
+  --navbar-minimized-width: 56px;
   --navbar-header-height: 68px;
   --top-bar-height: 54px;
   --navbar-bg: #FFFFFF;
@@ -86,65 +86,78 @@ h1, h2, h3, h4, .header-title {
   color: #0F172A;
 }
 
-/* Offset content cleanly for the 54px top bar when side navbar is active */
-body[data-navbar="side"] {
-  padding-top: var(--top-bar-height);
-}
-
 /* ==========================================================================
-   Midnight Observatory Left Navigation Rail
+   Shared Midnight Navigation Surface & Logo Styling (Desktop + Mobile Drawer)
    ========================================================================== */
 
-body[data-navbar="side"] #navbar .navbar,
-body[data-navbar="side"] #navbar .navbar-body,
-body[data-navbar="side"] #navbar .navbar-left-container,
-body[data-navbar="side"] #navbar ul.nav.navbar-nav.tabs,
-#navbar .navbar.navbar-inverse {
+#navbar .navbar.navbar-inverse,
+#navbar .navbar-header,
+#navbar .navbar-body,
+#navbar .navbar-left-container,
+#navbar ul.nav.navbar-nav.tabs {
   background-color: #0D1526 !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
-#navbar .navbar-header,
-body[data-navbar="side"] #navbar .navbar-header {
+#navbar .navbar-header {
   background: linear-gradient(180deg, #090F1D 0%, #0D1526 100%) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-  padding: 12px 14px;
-}
-
-#navbar .navbar-logo-container {
-  display: flex !important;
-  align-items: center;
-  padding: 2px 4px;
-  width: 218px !important;
 }
 
 #navbar .navbar-brand {
-  width: 214px !important;
-  height: 44px !important;
-  display: flex !important;
+  display: flex;
   align-items: center;
+  height: 44px;
+  padding: 0;
 }
 
 #navbar .navbar-logo-container img.logo,
-#navbar .navbar-brand img {
-  height: 38px !important;
-  max-height: 40px !important;
-  width: auto !important;
-  max-width: 210px !important;
+#navbar .navbar-brand img.logo {
+  height: 36px;
+  max-height: 38px;
+  width: auto;
+  max-width: 210px;
   object-fit: contain;
 }
 
-/* Navigation Pills */
+/* Clean lockup when Company Logo (square logo.png) is uploaded in EspoCRM UI */
+#navbar .navbar-logo-container:has(img[src*="LogoImage"]) a.navbar-brand {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px;
+  width: auto !important;
+  text-decoration: none;
+}
+
+#navbar .navbar-logo-container:has(img[src*="LogoImage"]) a.navbar-brand img.logo {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 8px !important;
+  object-fit: cover !important;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  flex-shrink: 0;
+}
+
+#navbar .navbar-logo-container:has(img[src*="LogoImage"]) a.navbar-brand::after {
+  content: "Astra Pathways";
+  color: #F8FAFC;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* Nav Links inside Midnight Rail */
 #navbar .navbar-nav > li.tab > a,
 #navbar ul.tabs > li > a {
-  margin: 3px 12px;
+  margin: 3px 10px;
   border-radius: 9px;
   padding-top: 9px;
   padding-bottom: 9px;
   font-weight: 500;
   font-size: 13.5px;
   color: #CBD5E1 !important;
-  transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
 #navbar .navbar-nav > li.tab > a > span.nav-icon,
@@ -181,15 +194,6 @@ body[data-navbar="side"] #navbar .navbar-header {
   color: #FFFFFF !important;
 }
 
-/* Section Divider (_delimiter_) inside Sidebar */
-#navbar ul.tabs > li.divider,
-#navbar ul.tabs > li.tab-divider {
-  margin: 12px 18px !important;
-  height: 1px !important;
-  background-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-/* Sidebar Minimizer & Dark Scrollbar */
 #navbar .side-menu-footer,
 #navbar .minimizer,
 body[data-navbar="side"] #navbar a.minimizer {
@@ -199,93 +203,325 @@ body[data-navbar="side"] #navbar a.minimizer {
 }
 
 /* ==========================================================================
-   Crisp White Top Bar & Pill Global Search
+   DESKTOP (>= 768px): Expanded Rail, Minimized Icon Rail & White Topbar
    ========================================================================== */
 
-body[data-navbar="side"] #navbar .navbar-right,
-#navbar .navbar-right-container {
-  background-color: #FFFFFF !important;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
-  box-shadow: 0 2px 10px -6px rgba(15, 23, 42, 0.08);
-  height: var(--top-bar-height) !important;
-  align-items: center !important;
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-  color: #334155 !important;
+@media screen and (min-width: 768px) {
+  body[data-navbar="side"] {
+    padding-top: var(--top-bar-height) !important;
+  }
+
+  /* Expanded Sidebar (default) */
+  body[data-navbar="side"]:not(.minimized) #navbar .navbar,
+  body[data-navbar="side"].side-menu-opened #navbar .navbar {
+    width: var(--navbar-width) !important;
+  }
+
+  body[data-navbar="side"]:not(.minimized) #navbar .navbar-header,
+  body[data-navbar="side"].side-menu-opened #navbar .navbar-header {
+    width: var(--navbar-width) !important;
+    padding: 12px 14px !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  body[data-navbar="side"]:not(.minimized) #navbar .navbar-logo-container,
+  body[data-navbar="side"].side-menu-opened #navbar .navbar-logo-container {
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+  }
+
+  body[data-navbar="side"]:not(.minimized) #content {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: calc(var(--navbar-width) + 22px) !important;
+    padding-right: 22px !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  /* Minimized / Collapsed Icon Rail */
+  body[data-navbar="side"].minimized:not(.side-menu-opened) #navbar .navbar {
+    width: var(--navbar-minimized-width) !important;
+  }
+
+  body[data-navbar="side"].minimized:not(.side-menu-opened) #navbar .navbar-header {
+    width: var(--navbar-minimized-width) !important;
+    height: var(--top-bar-height) !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  body[data-navbar="side"].minimized:not(.side-menu-opened) #navbar .navbar-logo-container {
+    display: none !important;
+  }
+
+  body[data-navbar="side"].minimized:not(.side-menu-opened) #navbar a.side-menu-button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 38px !important;
+    height: 38px !important;
+    padding: 0 !important;
+    border-radius: 8px;
+    border-right: none !important;
+    color: #E2E8F0 !important;
+  }
+
+  body[data-navbar="side"].minimized:not(.side-menu-opened) #navbar a.side-menu-button:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    color: #FFFFFF !important;
+  }
+
+  body[data-navbar="side"].minimized:not(.side-menu-opened) #navbar ul.tabs > li.tab > a {
+    margin: 4px 7px !important;
+    padding: 9px 0 !important;
+    width: calc(var(--navbar-minimized-width) - 14px) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+  }
+
+  body[data-navbar="side"].minimized:not(.side-menu-opened) #navbar ul.tabs > li.tab > a > span.short-label,
+  body[data-navbar="side"].minimized:not(.side-menu-opened) #navbar ul.tabs > li.tab > a > span.nav-icon {
+    margin: 0 !important;
+    padding: 0 !important;
+    float: none !important;
+    position: static !important;
+  }
+
+  body[data-navbar="side"].minimized:not(.side-menu-opened) #navbar .navbar-right {
+    margin-left: var(--navbar-minimized-width) !important;
+    padding-right: calc(var(--navbar-minimized-width) + 18px) !important;
+    width: calc(100vw - var(--navbar-minimized-width)) !important;
+  }
+
+  body[data-navbar="side"].minimized:not(.side-menu-opened) #content {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: calc(var(--navbar-minimized-width) + 22px) !important;
+    padding-right: 22px !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  /* Crisp White Top Utility Bar on Desktop */
+  body[data-navbar="side"] #navbar .navbar-right {
+    background-color: #FFFFFF !important;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+    box-shadow: 0 2px 10px -6px rgba(15, 23, 42, 0.08);
+    height: var(--top-bar-height) !important;
+    align-items: center !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    color: #334155 !important;
+  }
+
+  body[data-navbar="side"] #navbar .navbar-right > li.global-search-container {
+    display: flex !important;
+    align-items: center;
+    margin: 0 12px 0 0 !important;
+    padding: 0 !important;
+  }
+
+  .global-search-container .input-group {
+    display: flex !important;
+    align-items: center;
+    background-color: #F1F5F9 !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 999px !important;
+    padding: 0 6px 0 14px;
+    height: 36px;
+    width: 260px;
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, width 180ms ease;
+  }
+
+  .global-search-container .input-group:focus-within {
+    background-color: #FFFFFF !important;
+    border-color: #1E4BD2 !important;
+    box-shadow: 0 0 0 3px rgba(30, 75, 210, 0.14);
+    width: 310px;
+  }
+
+  .global-search-container .global-search-input {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 6px 0 0 !important;
+    font-size: 13px !important;
+    color: #0F172A !important;
+  }
+
+  .global-search-container .input-group-btn {
+    width: auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 34px !important;
+  }
+
+  .global-search-container .global-search-button {
+    color: #64748B !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 8px !important;
+    height: 34px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1 !important;
+  }
+
+  .global-search-container .global-search-button:hover {
+    color: #1E4BD2 !important;
+  }
+
+  body[data-navbar="side"] #navbar .navbar-right > li:not(.global-search-container) > a {
+    color: #475569 !important;
+    border-radius: 9px;
+    margin: 0 3px;
+    padding: 8px 10px !important;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  body[data-navbar="side"] #navbar .navbar-right > li:not(.global-search-container) > a:hover {
+    color: #0F172A !important;
+    background-color: #F1F5F9 !important;
+  }
 }
 
-body[data-navbar="side"] #navbar .navbar-right > li.global-search-container {
-  display: flex !important;
-  align-items: center;
-  margin: 0 12px 0 0 !important;
-  padding: 0 !important;
-}
+/* ==========================================================================
+   MOBILE & NARROW SCREENS (<= 767px): Clean Stacked Top Header + Drawer
+   ========================================================================== */
 
-.global-search-container .input-group {
-  display: flex !important;
-  align-items: center;
-  background-color: #F1F5F9 !important;
-  border: 1px solid #E2E8F0 !important;
-  border-radius: 999px !important;
-  padding: 0 6px 0 14px;
-  height: 36px;
-  width: 260px;
-  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, width 180ms ease;
-}
+@media screen and (max-width: 767px) {
+  body[data-navbar="side"],
+  body[data-navbar="side"].minimized {
+    padding-top: 0 !important;
+  }
 
-.global-search-container .input-group:focus-within {
-  background-color: #FFFFFF !important;
-  border-color: #1E4BD2 !important;
-  box-shadow: 0 0 0 3px rgba(30, 75, 210, 0.14);
-  width: 310px;
-}
+  body[data-navbar="side"] #navbar .navbar,
+  body[data-navbar="side"].minimized #navbar .navbar {
+    position: relative !important;
+    width: 100% !important;
+    height: auto !important;
+    margin-bottom: 0 !important;
+  }
 
-.global-search-container .global-search-input {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  height: 34px !important;
-  min-height: 34px !important;
-  padding: 0 6px 0 0 !important;
-  font-size: 13px !important;
-  color: #0F172A !important;
-}
+  body[data-navbar="side"] #navbar .navbar-header,
+  body[data-navbar="side"].minimized #navbar .navbar-header {
+    width: 100% !important;
+    height: 58px !important;
+    padding: 8px 14px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
 
-.global-search-container .input-group-btn {
-  width: auto !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  height: 34px !important;
-}
+  body[data-navbar="side"] #navbar .navbar-logo-container,
+  body[data-navbar="side"].minimized #navbar .navbar-logo-container {
+    display: flex !important;
+    align-items: center !important;
+    width: auto !important;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
 
-.global-search-container .global-search-button {
-  color: #64748B !important;
-  background: transparent !important;
-  border: none !important;
-  padding: 0 8px !important;
-  height: 34px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  line-height: 1 !important;
-}
+  body[data-navbar="side"] #navbar .navbar-brand img.logo {
+    height: 32px !important;
+    max-width: 185px !important;
+  }
 
-.global-search-container .global-search-button:hover {
-  color: #1E4BD2 !important;
-}
+  body[data-navbar="side"] #navbar .navbar-toggle {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    margin: 0 !important;
+    padding: 8px 10px !important;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    color: #FFFFFF !important;
+  }
 
-body[data-navbar="side"] #navbar .navbar-right > li:not(.global-search-container) > a {
-  color: #475569 !important;
-  border-radius: 9px;
-  margin: 0 3px;
-  padding: 8px 10px !important;
-  transition: background-color 140ms ease, color 140ms ease;
-}
+  body[data-navbar="side"] #navbar .navbar-body {
+    width: 100% !important;
+    background-color: #0D1526 !important;
+  }
 
-body[data-navbar="side"] #navbar .navbar-right > li:not(.global-search-container) > a:hover {
-  color: #0F172A !important;
-  background-color: #F1F5F9 !important;
+  body[data-navbar="side"] #navbar .navbar-right,
+  body[data-navbar="side"].minimized #navbar .navbar-right {
+    position: static !important;
+    margin-left: 0 !important;
+    padding: 8px 12px 12px !important;
+    width: 100% !important;
+    height: auto !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    background-color: #0D1526 !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: none !important;
+  }
+
+  body[data-navbar="side"] #navbar .navbar-right > li.global-search-container {
+    width: 100% !important;
+    margin: 4px 0 8px !important;
+  }
+
+  body[data-navbar="side"] #navbar .global-search-container .input-group {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center;
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    border-radius: 999px !important;
+    padding: 0 8px 0 14px;
+    height: 38px;
+  }
+
+  body[data-navbar="side"] #navbar .global-search-container .global-search-input {
+    background: transparent !important;
+    border: none !important;
+    color: #FFFFFF !important;
+    box-shadow: none !important;
+  }
+
+  body[data-navbar="side"] #navbar .global-search-container .global-search-input::placeholder {
+    color: #94A3B8;
+  }
+
+  body[data-navbar="side"] #navbar .global-search-container .global-search-button {
+    color: #CBD5E1 !important;
+    background: transparent !important;
+    border: none !important;
+  }
+
+  body[data-navbar="side"] #navbar .navbar-right > li:not(.global-search-container) > a {
+    color: #E2E8F0 !important;
+    padding: 8px 10px !important;
+    border-radius: 8px;
+  }
+
+  body[data-navbar="side"] #content,
+  body[data-navbar="side"].minimized #content {
+    padding: 14px !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  body[data-navbar="side"] > header + .content {
+    margin-top: 0 !important;
+    padding-top: 14px !important;
+  }
 }
 
 /* ==========================================================================
@@ -316,7 +552,7 @@ body[data-navbar="side"] #navbar .navbar-right > li:not(.global-search-container
 .btn {
   border-radius: 8px !important;
   font-weight: 500;
-  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 120ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
 }
 
 .btn-primary {
@@ -396,7 +632,6 @@ body[data-navbar="side"] #navbar .navbar-right > li:not(.global-search-container
   font-size: 13px;
 }
 
-/* Clean Empty-State inside Dashlets */
 .dashlet .no-data {
   padding: 40px 16px;
   text-align: center;
@@ -410,7 +645,7 @@ body[data-navbar="side"] #navbar .navbar-right > li:not(.global-search-container
 
 .list-container > .list {
   border-radius: 12px;
-  overflow: hidden;
+  overflow-x: auto;
   border: 1px solid rgba(15, 23, 42, 0.08);
   background-color: #FFFFFF;
 }
@@ -455,7 +690,6 @@ body[data-navbar="side"] #navbar .navbar-right > li:not(.global-search-container
   color: #1E4BD2;
 }
 
-/* Modern Soft Pill Status Badges */
 .label {
   border-radius: 999px !important;
   padding: 4px 10px !important;
@@ -464,37 +698,13 @@ body[data-navbar="side"] #navbar .navbar-right > li:not(.global-search-container
   letter-spacing: 0.01em;
 }
 
-.label-info {
-  background-color: #E0F2FE !important;
-  color: #0369A1 !important;
-}
+.label-info { background-color: #E0F2FE !important; color: #0369A1 !important; }
+.label-primary { background-color: #DBEAFE !important; color: #1E40AF !important; }
+.label-success { background-color: #DCFCE7 !important; color: #166534 !important; }
+.label-warning { background-color: #FEF3C7 !important; color: #92400E !important; }
+.label-danger { background-color: #FEE2E2 !important; color: #991B1B !important; }
+.label-default { background-color: #F1F5F9 !important; color: #475569 !important; }
 
-.label-primary {
-  background-color: #DBEAFE !important;
-  color: #1E40AF !important;
-}
-
-.label-success {
-  background-color: #DCFCE7 !important;
-  color: #166534 !important;
-}
-
-.label-warning {
-  background-color: #FEF3C7 !important;
-  color: #92400E !important;
-}
-
-.label-danger {
-  background-color: #FEE2E2 !important;
-  color: #991B1B !important;
-}
-
-.label-default {
-  background-color: #F1F5F9 !important;
-  color: #475569 !important;
-}
-
-/* Clean Structured Record Detail Cards */
 .detail .panel-body-form .cell.form-group {
   margin-bottom: 14px;
 }
@@ -525,7 +735,6 @@ body[data-navbar="side"] #navbar .navbar-right > li:not(.global-search-container
   background-color: #FFFFFF;
 }
 
-/* In edit mode let form-controls display cleanly without double framing */
 .detail .panel-body-form .cell.form-group > .field:has(.form-control) {
   background-color: transparent;
   border: none;
@@ -533,7 +742,7 @@ body[data-navbar="side"] #navbar .navbar-right > li:not(.global-search-container
 }
 
 /* ==========================================================================
-   Executive Framed Login Screen (#login)
+   Executive Framed Login Screen (#login) — Supports SVG & Uploaded logo.png
    ========================================================================== */
 
 body:has(#login),
@@ -548,7 +757,8 @@ body:has(#login),
 
 #login.panel {
   max-width: 448px;
-  margin: 0 auto;
+  width: calc(100% - 24px);
+  margin: 24px auto;
   border-radius: 18px !important;
   border: 1px solid rgba(15, 23, 42, 0.1) !important;
   box-shadow: 0 32px 70px -24px rgba(13, 21, 38, 0.30) !important;
@@ -557,14 +767,14 @@ body:has(#login),
 
 #login.panel > .panel-heading {
   background: linear-gradient(135deg, #090F1D 0%, #0D1526 55%, #1E4BD2 155%) !important;
-  padding: 28px 30px 24px !important;
+  padding: 26px 28px 22px !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
 #login.panel > .panel-heading::after {
   content: "Admissions, Student Success & Operations Portal";
   display: block;
-  margin-top: 10px;
+  margin-top: 12px;
   font-size: 12.5px;
   font-weight: 400;
   color: #94A3B8;
@@ -573,7 +783,8 @@ body:has(#login),
 
 #login .logo-container {
   width: 100% !important;
-  height: 46px !important;
+  height: auto !important;
+  min-height: 46px;
   display: flex !important;
   align-items: center !important;
   border-radius: 0 !important;
@@ -587,8 +798,32 @@ body:has(#login),
   object-fit: contain;
 }
 
+/* Polished side-by-side header when square logo.png is set as Company Logo */
+#login .logo-container:has(img[src*="LogoImage"]) {
+  gap: 14px !important;
+}
+
+#login .logo-container:has(img[src*="LogoImage"]) img.logo {
+  width: 56px !important;
+  height: 56px !important;
+  border-radius: 12px !important;
+  object-fit: cover !important;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+  flex-shrink: 0;
+}
+
+#login .logo-container:has(img[src*="LogoImage"])::after {
+  content: "Astra Pathways CRM";
+  color: #FFFFFF;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
 #login.panel > .panel-body {
-  padding: 30px 30px 28px !important;
+  padding: 28px 28px 26px !important;
 }
 
 #login .cell label {
@@ -617,7 +852,6 @@ footer#footer p.credit {
   opacity: 0.75;
 }
 
-/* Modals & Dropdowns */
 .modal-content {
   border-radius: 14px !important;
   border: 1px solid rgba(15, 23, 42, 0.1) !important;
