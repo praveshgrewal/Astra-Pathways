@@ -1,0 +1,78 @@
+[
+    {
+        "label": "Advisor Lead Overview",
+        "rows": [
+            [
+                {
+                    "name": "name"
+                },
+                {
+                    "name": "cAstraStatus"
+                }
+            ],
+            [
+                {
+                    "name": "emailAddress"
+                },
+                {
+                    "name": "cRawPhone"
+                }
+            ],
+            [
+                {
+                    "name": "cProgramOfInterest"
+                },
+                {
+                    "name": "cCurrentExperience"
+                }
+            ],
+            [
+                {
+                    "name": "cPreferredContact"
+                },
+                {
+                    "name": "cBestTimeToConnect"
+                }
+            ],
+            [
+                {
+                    "name": "cSourceLabel"
+                },
+                {
+                    "name": "cAssignedToName"
+                }
+            ],
+            [
+                {
+                    "name": "cFollowUpDate"
+                },
+                {
+                    "name": "status"
+                }
+            ]
+        ]
+    },
+    {
+        "label": "Inquiry Message & Notes",
+        "rows": [
+            [
+                {
+                    "name": "cMessageText",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "cNotes",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "description",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    }
+]

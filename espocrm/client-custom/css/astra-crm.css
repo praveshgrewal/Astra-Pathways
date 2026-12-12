@@ -1,0 +1,399 @@
+/* ==========================================================================
+   Astra Pathways CRM — Observatory Cobalt & Midnight Rail Theme
+   Matches Astra Pathways brand design tokens (DESIGN.md) cleanly on EspoCRM
+   ========================================================================== */
+
+:root {
+  --body-bg: #F5F7FA;
+  --panel-bg: #FFFFFF;
+  --panel-default-bg: #FFFFFF;
+  --panel-default-border: rgba(16, 23, 38, 0.09);
+  --panel-border-radius: 12px;
+  --panel-padding: 16px;
+  --default-border-color: rgba(16, 23, 38, 0.1);
+  --default-heading-bg-color: #F8FAFC;
+
+  --brand-primary: #1E4BD2;
+  --brand-primary-5: #1B44C0;
+  --brand-primary-10: #163AA8;
+  --brand-primary-lighten-10: #4A73E8;
+  --brand-primary-lighten-30: #D6E2FA;
+
+  --btn-primary-bg: #1E4BD2;
+  --btn-primary-border: #1E4BD2;
+  --btn-primary-hover-bg: #163AA8;
+  --btn-primary-hover-border: #163AA8;
+  --btn-primary-active-bg: #122F8A;
+  --btn-primary-active-border: #122F8A;
+  --btn-primary-color: #FFFFFF;
+
+  --text-color: #101726;
+  --text-gray-color: #475569;
+  --text-muted-color: #64748B;
+  --link-color: #1E4BD2;
+  --link-hover-color: #163AA8;
+  --text-link-color: #1E4BD2;
+  --text-link-hover-color: #163AA8;
+
+  --border-radius: 8px;
+  --border-radius-small: 6px;
+  --dropdown-border-radius: 10px;
+  --input-height-base: 38px;
+  --input-border: #CBD5E1;
+  --input-border-focus: #1E4BD2;
+  --input-border-focus-rgba: rgba(30, 75, 210, 0.22);
+
+  /* Midnight Observatory Left Navigation Rail + Crisp White Top Bar */
+  --navbar-width: 244px;
+  --navbar-header-height: 68px;
+  --navbar-bg: #FFFFFF;
+  --navbar-inverse-bg: #0D1526;
+  --navbar-inverse-bg-7: #152038;
+  --navbar-inverse-border: rgba(255, 255, 255, 0.08);
+  --navbar-inverse-color: #94A3B8;
+  --navbar-inverse-link-color: #CBD5E1;
+  --navbar-inverse-link-hover-bg: rgba(255, 255, 255, 0.08);
+  --navbar-inverse-link-hover-color: #FFFFFF;
+  --navbar-inverse-link-active-bg: #1E4BD2;
+  --navbar-inverse-link-icon-color: #94A3B8;
+  --navbar-inverse-link-icon-hover-color: #FFFFFF;
+  --navbar-inverse-toggle-hover-bg: rgba(255, 255, 255, 0.1);
+  --navbar-link-color: #475569;
+  --navbar-link-hover-color: #101726;
+  --navbar-link-hover-bg: #F1F5F9;
+  --navbar-link-active-bg: #1E4BD2;
+
+  --login-panel-heading-bg: #0D1526;
+  --table-cell-padding: 11px;
+  --scroll-thumb-bg: #94A3B8;
+  --default-box-shadow: 0 8px 24px -16px rgba(16, 23, 38, 0.14);
+}
+
+/* Smooth modern typography */
+body {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: var(--text-color);
+  background-color: var(--body-bg);
+}
+
+h1, h2, h3, h4, .header-title {
+  letter-spacing: -0.02em;
+  color: #101726;
+}
+
+/* Left Rail Midnight Observatory Surface & Top Utility Bar */
+body[data-navbar="side"] #navbar .navbar,
+body[data-navbar="side"] #navbar .navbar-body,
+body[data-navbar="side"] #navbar .navbar-left-container,
+body[data-navbar="side"] #navbar ul.nav.navbar-nav.tabs,
+#navbar .navbar.navbar-inverse {
+  background-color: #0D1526 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+#navbar .navbar-header,
+body[data-navbar="side"] #navbar .navbar-header {
+  background: linear-gradient(180deg, #0B1222 0%, #0D1526 100%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  padding: 10px 14px;
+}
+
+#navbar .navbar-logo-container {
+  display: flex !important;
+  align-items: center;
+  padding: 2px 4px;
+  width: 218px !important;
+}
+
+#navbar .navbar-brand {
+  width: 214px !important;
+  height: 46px !important;
+  display: flex !important;
+  align-items: center;
+}
+
+#navbar .navbar-logo-container img.logo,
+#navbar .navbar-brand img {
+  height: 40px !important;
+  max-height: 42px !important;
+  width: auto !important;
+  max-width: 210px !important;
+  object-fit: contain;
+}
+
+/* Left Rail Navigation Items — crisp contrast + Cobalt active pill */
+#navbar .navbar-nav > li.tab > a,
+#navbar ul.tabs > li > a {
+  margin: 2px 10px;
+  border-radius: 9px;
+  padding-top: 9px;
+  padding-bottom: 9px;
+  font-weight: 500;
+  font-size: 13.5px;
+  color: #CBD5E1 !important;
+  transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+#navbar .navbar-nav > li.tab > a > span.nav-icon,
+#navbar ul.tabs > li > a .fas,
+#navbar ul.tabs > li > a .far {
+  color: #94A3B8 !important;
+}
+
+#navbar .navbar-nav > li.tab > a:hover,
+#navbar ul.tabs > li > a:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  color: #FFFFFF !important;
+}
+
+#navbar .navbar-nav > li.tab > a:hover > span.nav-icon,
+#navbar ul.tabs > li > a:hover .fas,
+#navbar ul.tabs > li > a:hover .far {
+  color: #FFFFFF !important;
+}
+
+#navbar .navbar-nav > li.active > a,
+#navbar .navbar-nav > li.active > a:hover,
+#navbar .navbar-nav > li.active > a:focus {
+  background: linear-gradient(135deg, #1E4BD2 0%, #2563EB 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 16px -6px rgba(30, 75, 210, 0.65);
+}
+
+#navbar .navbar-nav > li.active > a .nav-icon,
+#navbar .navbar-nav > li.active > a > span.fas,
+#navbar .navbar-nav > li.active > a > span.far {
+  color: #FFFFFF !important;
+}
+
+#navbar .side-menu-footer,
+#navbar .minimizer,
+body[data-navbar="side"] #navbar a.minimizer {
+  background-color: #0D1526 !important;
+  color: #94A3B8 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Crisp White Top Global Search / Utility Header */
+body[data-navbar="side"] #navbar .navbar-right,
+#navbar .navbar-right-container {
+  background-color: #FFFFFF !important;
+  border-bottom: 1px solid rgba(16, 23, 38, 0.08) !important;
+  color: #334155 !important;
+}
+
+body[data-navbar="side"] #navbar .navbar-right > li > a {
+  color: #475569 !important;
+}
+
+body[data-navbar="side"] #navbar .navbar-right > li > a:hover {
+  color: #101726 !important;
+  background-color: #F1F5F9 !important;
+}
+
+#global-search-input,
+.global-search-container .form-control {
+  border-radius: 999px !important;
+  background-color: #F1F5F9 !important;
+  border-color: rgba(16, 23, 38, 0.08) !important;
+  padding-left: 16px;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+#global-search-input:focus,
+.global-search-container .form-control:focus {
+  background-color: #FFFFFF !important;
+  border-color: #1E4BD2 !important;
+  box-shadow: 0 0 0 3px rgba(30, 75, 210, 0.16) !important;
+}
+
+/* Page Header & Action Bar */
+.page-header {
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid rgba(16, 23, 38, 0.08);
+}
+
+.page-header .header-title {
+  font-weight: 700;
+  font-size: 22px;
+}
+
+/* Elevated Panels, Dashlets, and Record Detail Cards */
+.panel {
+  border-radius: 12px !important;
+  border: 1px solid rgba(16, 23, 38, 0.09) !important;
+  box-shadow: 0 8px 24px -18px rgba(16, 23, 38, 0.18) !important;
+  overflow: hidden;
+  background-color: #FFFFFF;
+}
+
+.panel > .panel-heading {
+  background-color: #F8FAFC;
+  border-bottom: 1px solid rgba(16, 23, 38, 0.07);
+  padding: 12px 16px;
+  font-weight: 600;
+  font-size: 13.5px;
+  color: #101726;
+}
+
+.panel-default > .panel-heading .panel-title {
+  font-weight: 600;
+  font-size: 14px;
+  color: #101726;
+}
+
+/* Crisp Primary & Secondary Buttons */
+.btn {
+  border-radius: 8px !important;
+  font-weight: 500;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 120ms ease;
+}
+
+.btn-primary {
+  background-color: #1E4BD2 !important;
+  border-color: #1E4BD2 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px -4px rgba(30, 75, 210, 0.45);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: #163AA8 !important;
+  border-color: #163AA8 !important;
+  box-shadow: 0 6px 16px -4px rgba(30, 75, 210, 0.55);
+}
+
+.btn-default {
+  background-color: #FFFFFF;
+  border-color: rgba(16, 23, 38, 0.16);
+  color: #1E293B;
+}
+
+.btn-default:hover {
+  background-color: #F8FAFC;
+  border-color: rgba(16, 23, 38, 0.28);
+}
+
+/* Form Controls & Focus States */
+.form-control {
+  border-radius: 8px !important;
+  border-color: #CBD5E1;
+  box-shadow: none;
+  color: #101726;
+}
+
+.form-control:focus {
+  border-color: #1E4BD2 !important;
+  box-shadow: 0 0 0 3px rgba(30, 75, 210, 0.16) !important;
+}
+
+/* Clean Readable Tables */
+.list > table.table > thead > tr > th {
+  background-color: #F8FAFC;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid #E2E8F0;
+  padding: 10px 12px;
+}
+
+.list > table.table > tbody > tr {
+  transition: background-color 120ms ease;
+}
+
+.list > table.table > tbody > tr:hover > td {
+  background-color: #F4F7FF !important;
+}
+
+.list > table.table > tbody > tr > td {
+  padding: 11px 12px;
+  vertical-align: middle;
+  border-top-color: #F1F5F9;
+  font-size: 13.5px;
+}
+
+.label {
+  border-radius: 999px !important;
+  padding: 3px 9px !important;
+  font-weight: 600 !important;
+  font-size: 11.5px !important;
+}
+
+/* ==========================================================================
+   Showstopping Login Screen Styling (#login)
+   ========================================================================== */
+
+body:has(#login),
+#main:has(#login) {
+  background:
+    radial-gradient(circle at 20% 15%, rgba(30, 75, 210, 0.10), transparent 45%),
+    radial-gradient(circle at 80% 85%, rgba(13, 21, 38, 0.08), transparent 50%),
+    #F5F7FA !important;
+}
+
+#login.panel {
+  max-width: 430px;
+  margin: 0 auto;
+  border-radius: 16px !important;
+  border: 1px solid rgba(16, 23, 38, 0.1) !important;
+  box-shadow: 0 28px 64px -24px rgba(13, 21, 38, 0.28) !important;
+  background-color: #FFFFFF;
+}
+
+#login.panel > .panel-heading {
+  background: linear-gradient(135deg, #0D1526 0%, #152038 70%, #1E4BD2 150%) !important;
+  padding: 24px 26px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+#login .logo-container {
+  width: 100% !important;
+  height: 48px !important;
+  display: flex !important;
+  align-items: center !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+}
+
+#login .logo-container img.logo {
+  height: 44px !important;
+  width: auto !important;
+  max-width: 100% !important;
+  object-fit: contain;
+}
+
+#login.panel > .panel-body {
+  padding: 28px 26px 26px !important;
+}
+
+#login #btn-login {
+  width: 100%;
+  height: 42px;
+  font-size: 14.5px;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+/* Modals & Dropdowns */
+.modal-content {
+  border-radius: 14px !important;
+  border: 1px solid rgba(16, 23, 38, 0.1) !important;
+  box-shadow: 0 24px 56px -16px rgba(13, 21, 38, 0.28) !important;
+  overflow: hidden;
+}
+
+.dropdown-menu {
+  border-radius: 10px !important;
+  border: 1px solid rgba(16, 23, 38, 0.1) !important;
+  box-shadow: 0 14px 32px -12px rgba(13, 21, 38, 0.2) !important;
+  padding: 6px !important;
+}
+
+.dropdown-menu > li > a {
+  border-radius: 6px;
+  padding: 7px 12px;
+}

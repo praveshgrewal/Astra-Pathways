@@ -1,0 +1,32 @@
+{
+    "Standard": {
+        "astra-leads": {
+            "title": "Recent Leads & Inquiries",
+            "entityType": "Lead",
+            "displayRecords": 8,
+            "sortBy": "createdAt",
+            "sortDirection": "desc"
+        },
+        "astra-students": {
+            "title": "Registered Students",
+            "entityType": "CStudent",
+            "displayRecords": 8,
+            "sortBy": "createdAt",
+            "sortDirection": "desc"
+        },
+        "astra-forms": {
+            "title": "Formal Form Submissions",
+            "entityType": "CFormSubmission",
+            "displayRecords": 8,
+            "sortBy": "createdAt",
+            "sortDirection": "desc"
+        },
+        "astra-assignments": {
+            "title": "Student Milestones",
+            "entityType": "CAssignment",
+            "displayRecords": 8,
+            "sortBy": "modifiedAt",
+            "sortDirection": "desc"
+        }
+    }
+}

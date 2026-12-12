@@ -17,13 +17,21 @@ if [ -d /var/www/html/data/lost+found ]; then
   rmdir /var/www/html/data/lost+found 2>/dev/null || true
 fi
 
-# Sync versioned custom Astra entity schemas into EspoCRM custom/ directories
+# Sync versioned custom Astra schemas, CSS themes, and brand logos into EspoCRM directories
 mkdir -p /var/www/html/custom /var/www/html/client/custom
 if [ -d /opt/astra-custom/Espo ]; then
   cp -a /opt/astra-custom/Espo /var/www/html/custom/
 fi
-if [ -d /opt/astra-custom/client-custom/modules ]; then
-  cp -a /opt/astra-custom/client-custom/modules /var/www/html/client/custom/
+if [ -d /opt/astra-custom/client-custom ]; then
+  cp -a /opt/astra-custom/client-custom/. /var/www/html/client/custom/
+fi
+if [ -f /var/www/html/client/custom/img/astra-crm-logo.svg ]; then
+  cp -f /var/www/html/client/custom/img/astra-crm-logo.svg /var/www/html/client/img/logo.svg
+  cp -f /var/www/html/client/custom/img/astra-crm-logo.svg /var/www/html/client/img/logo-light.svg
+  [ -f /var/www/html/client/img/logo-dark.svg ] && cp -f /var/www/html/client/custom/img/astra-crm-logo.svg /var/www/html/client/img/logo-dark.svg || true
+fi
+if [ -f /var/www/html/client/custom/img/astra-favicon.svg ]; then
+  cp -f /var/www/html/client/custom/img/astra-favicon.svg /var/www/html/client/img/favicon.svg
 fi
 chown -R www-data:www-data /var/www/html/custom /var/www/html/client/custom /var/www/html/data
 

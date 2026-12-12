@@ -1,0 +1,32 @@
+[
+    {
+        "name": "name",
+        "link": true,
+        "width": 18
+    },
+    {
+        "name": "emailAddress",
+        "notSortable": true,
+        "width": 18
+    },
+    {
+        "name": "cRawPhone",
+        "width": 13
+    },
+    {
+        "name": "cProgramOfInterest",
+        "width": 20
+    },
+    {
+        "name": "cAstraStatus",
+        "width": 10
+    },
+    {
+        "name": "cSourceLabel",
+        "width": 11
+    },
+    {
+        "name": "createdAt",
+        "width": 10
+    }
+]

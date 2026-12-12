@@ -1,0 +1,41 @@
+{
+    "Standard": [
+        {
+            "name": "Astra Overview",
+            "layout": [
+                {
+                    "id": "astra-leads",
+                    "name": "Records",
+                    "x": 0,
+                    "y": 0,
+                    "width": 2,
+                    "height": 4
+                },
+                {
+                    "id": "astra-students",
+                    "name": "Records",
+                    "x": 2,
+                    "y": 0,
+                    "width": 2,
+                    "height": 4
+                },
+                {
+                    "id": "astra-forms",
+                    "name": "Records",
+                    "x": 0,
+                    "y": 4,
+                    "width": 2,
+                    "height": 4
+                },
+                {
+                    "id": "astra-assignments",
+                    "name": "Records",
+                    "x": 2,
+                    "y": 4,
+                    "width": 2,
+                    "height": 4
+                }
+            ]
+        }
+    ]
+}
