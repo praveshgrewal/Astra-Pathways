@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+
+# Provision custom Astra tables, Role, API User, and Tabs before opening Apache
+php /opt/astra-custom/provision-astra.php
+chown -R www-data:www-data /var/www/html/data /var/www/html/custom /var/www/html/client/custom
+
+exec apache2-foreground

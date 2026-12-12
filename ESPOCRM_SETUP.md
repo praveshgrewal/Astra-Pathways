@@ -85,3 +85,22 @@ While signed in to the Astra Pathways Admin Console:
 - `GET /api/admin/crm/status` — verifies live EspoCRM reachability, API authentication, and entity counts across Leads, Forms, Students, Programs, Enrollments, and Assignments.
 - `POST /api/admin/crm/sync-pending` — recalculates and refreshes live student progress/assignment aggregates directly on **CStudent** records in EspoCRM.
 - `npm --prefix server run seed` (`tsx src/db/seedEspo.ts`) — idempotently ensures starter programs, FAQs, blogs, announcements, and default accounts exist in EspoCRM.
+
+## 6. Deploying EspoCRM + Astra Pathways to Render (Paid Starter Blueprint)
+
+`render.yaml` defines a complete 3-service Blueprint for paid Render plans (`starter`):
+
+1. **`astra-espocrm-db`** (Private Service, Docker, MariaDB 11 + 5 GB persistent disk `/var/lib/mysql`)
+2. **`astra-espocrm`** (Public Web Service, Docker + 2 GB persistent disk `/var/www/html/data` + baked-in custom Astra schemas in `espocrm/custom/`)
+3. **`astra-pathways`** (Public Node Web Service linked automatically to `astra-espocrm` via `fromService` internal `hostport` + shared `ESPOCRM_BACKEND_API_KEY`)
+
+### Steps in Render Dashboard
+
+1. Commit and push all repository changes (`render.yaml`, `espocrm/`, `espocrm-db/`, `.gitignore`, `server/`).
+2. In Render, open **New + -> Blueprint** (or open your existing Blueprint) and select this repository on branch `main`.
+3. When Render prompts for `ESPOCRM_ADMIN_PASSWORD` on `astra-espocrm`, enter your desired EspoCRM admin password (e.g., `Astra@2026`).
+4. Click **Apply** and wait ~2–4 minutes for:
+   - `astra-espocrm-db` to initialize MariaDB
+   - `astra-espocrm` to run its first-time setup and auto-provision all 11 Astra entities, role `Astra Backend CRM`, and API user `astra-backend-api`
+   - `astra-pathways` to connect and auto-seed the 10 programs, 3 blogs, 8 FAQs, announcement, starter leads, and default portal accounts
+5. Visit `https://<your-espocrm-service>.onrender.com` to open the EspoCRM Admin UI (`astrapathway` / your password) and `https://<your-app-service>.onrender.com/api/health` to confirm `"storage": "espocrm"` and `"connected": true`.

@@ -1,0 +1,31 @@
+[
+    {
+        "label": "Announcement Banner",
+        "rows": [
+            [
+                {
+                    "name": "title"
+                },
+                {
+                    "name": "badge"
+                }
+            ],
+            [
+                {
+                    "name": "linkUrl"
+                },
+                {
+                    "name": "isActive"
+                }
+            ],
+            [
+                {
+                    "name": "externalId"
+                },
+                {
+                    "name": "createdAtIso"
+                }
+            ]
+        ]
+    }
+]

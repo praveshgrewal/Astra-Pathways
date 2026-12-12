@@ -1,0 +1,18 @@
+{
+    "fields": {
+        "externalId": "Enrollment ID",
+        "userId": "Student User ID",
+        "studentEmail": "Student Email",
+        "programId": "Program Slug ID",
+        "programTitle": "Program Title",
+        "programCategory": "Program Category",
+        "programLevel": "Program Level",
+        "progressPercent": "Progress (%)",
+        "enrolledAtIso": "Enrolled At (UTC)",
+        "completedAtIso": "Completed At (UTC)"
+    },
+    "links": [],
+    "labels": {
+        "Create CEnrollment": "Create Enrollment"
+    }
+}

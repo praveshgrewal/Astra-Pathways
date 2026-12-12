@@ -1,0 +1,71 @@
+[
+    {
+        "label": "Assignment Milestone",
+        "rows": [
+            [
+                {
+                    "name": "title"
+                },
+                {
+                    "name": "assignmentStatus"
+                }
+            ],
+            [
+                {
+                    "name": "studentName"
+                },
+                {
+                    "name": "studentEmail"
+                }
+            ],
+            [
+                {
+                    "name": "userId"
+                },
+                {
+                    "name": "externalId"
+                }
+            ],
+            [
+                {
+                    "name": "programTitle"
+                },
+                {
+                    "name": "programId"
+                }
+            ],
+            [
+                {
+                    "name": "submissionLink"
+                },
+                {
+                    "name": "score"
+                }
+            ],
+            [
+                {
+                    "name": "submittedAtIso"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "description",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "notes",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "feedback",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    }
+]

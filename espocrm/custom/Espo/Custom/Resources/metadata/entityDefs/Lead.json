@@ -1,0 +1,65 @@
+{
+    "fields": {
+        "cExternalId": {
+            "type": "varchar",
+            "maxLength": 64,
+            "isCustom": true
+        },
+        "cAstraStatus": {
+            "type": "varchar",
+            "maxLength": 40,
+            "default": "New",
+            "isCustom": true
+        },
+        "cProgramOfInterest": {
+            "type": "varchar",
+            "maxLength": 200,
+            "isCustom": true
+        },
+        "cCurrentExperience": {
+            "type": "varchar",
+            "maxLength": 160,
+            "isCustom": true
+        },
+        "cPreferredContact": {
+            "type": "varchar",
+            "maxLength": 60,
+            "isCustom": true
+        },
+        "cBestTimeToConnect": {
+            "type": "varchar",
+            "maxLength": 100,
+            "isCustom": true
+        },
+        "cMessageText": {
+            "type": "text",
+            "rows": 4,
+            "isCustom": true
+        },
+        "cSourceLabel": {
+            "type": "varchar",
+            "maxLength": 120,
+            "isCustom": true
+        },
+        "cNotes": {
+            "type": "text",
+            "rows": 4,
+            "isCustom": true
+        },
+        "cFollowUpDate": {
+            "type": "varchar",
+            "maxLength": 64,
+            "isCustom": true
+        },
+        "cAssignedToName": {
+            "type": "varchar",
+            "maxLength": 120,
+            "isCustom": true
+        },
+        "cRawPhone": {
+            "type": "varchar",
+            "maxLength": 64,
+            "isCustom": true
+        }
+    }
+}

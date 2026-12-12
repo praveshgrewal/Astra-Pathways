@@ -1,0 +1,27 @@
+[
+    {
+        "name": "referenceNumber",
+        "link": true,
+        "width": 18
+    },
+    {
+        "name": "fullName",
+        "width": 18
+    },
+    {
+        "name": "email",
+        "width": 20
+    },
+    {
+        "name": "formType",
+        "width": 14
+    },
+    {
+        "name": "programName",
+        "width": 18
+    },
+    {
+        "name": "formStatus",
+        "width": 12
+    }
+]

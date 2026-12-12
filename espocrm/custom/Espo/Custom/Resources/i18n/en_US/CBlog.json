@@ -1,0 +1,20 @@
+{
+    "fields": {
+        "externalId": "Blog ID",
+        "slug": "Slug",
+        "title": "Title",
+        "category": "Category",
+        "tagsJson": "Tags (JSON)",
+        "readTime": "Read Time",
+        "summary": "Summary",
+        "content": "Content (Markdown)",
+        "authorName": "Author Name",
+        "authorRole": "Author Role",
+        "publishedAtIso": "Published At",
+        "published": "Published"
+    },
+    "links": [],
+    "labels": {
+        "Create CBlog": "Create Blog Post"
+    }
+}

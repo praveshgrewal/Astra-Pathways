@@ -1,0 +1,256 @@
+{
+    "fields": {
+        "name": {
+            "type": "personName",
+            "isPersonalData": true
+        },
+        "salutationName": {
+            "type": "enum",
+            "options": [
+                "",
+                "Mr.",
+                "Ms.",
+                "Mrs.",
+                "Dr."
+            ]
+        },
+        "firstName": {
+            "type": "varchar",
+            "maxLength": 100
+        },
+        "lastName": {
+            "type": "varchar",
+            "maxLength": 100,
+            "required": true
+        },
+        "description": {
+            "type": "text"
+        },
+        "emailAddress": {
+            "type": "email",
+            "isPersonalData": true
+        },
+        "phoneNumber": {
+            "type": "phone",
+            "typeList": [
+                "Mobile",
+                "Office",
+                "Home",
+                "Fax",
+                "Other"
+            ],
+            "defaultType": "Mobile",
+            "isPersonalData": true
+        },
+        "address": {
+            "type": "address",
+            "isPersonalData": true
+        },
+        "addressStreet": {
+            "type": "text",
+            "maxLength": 255,
+            "dbType": "varchar"
+        },
+        "addressCity": {
+            "type": "varchar"
+        },
+        "addressState": {
+            "type": "varchar"
+        },
+        "addressCountry": {
+            "type": "varchar"
+        },
+        "addressPostalCode": {
+            "type": "varchar"
+        },
+        "createdAt": {
+            "type": "datetime",
+            "readOnly": true
+        },
+        "modifiedAt": {
+            "type": "datetime",
+            "readOnly": true
+        },
+        "createdBy": {
+            "type": "link",
+            "readOnly": true,
+            "view": "views/fields/user"
+        },
+        "modifiedBy": {
+            "type": "link",
+            "readOnly": true,
+            "view": "views/fields/user"
+        },
+        "assignedUser": {
+            "type": "link",
+            "required": false,
+            "view": "views/fields/assigned-user"
+        },
+        "teams": {
+            "type": "linkMultiple",
+            "view": "views/fields/teams"
+        },
+        "studentUserId": {
+            "type": "varchar",
+            "maxLength": 64,
+            "isCustom": true
+        },
+        "program": {
+            "type": "varchar",
+            "maxLength": 180,
+            "isCustom": true
+        },
+        "enrolledPrograms": {
+            "type": "text",
+            "rows": 3,
+            "isCustom": true
+        },
+        "cohort": {
+            "type": "varchar",
+            "maxLength": 120,
+            "isCustom": true
+        },
+        "portalStatus": {
+            "type": "enum",
+            "options": [
+                "Active",
+                "Enrolled",
+                "Completed",
+                "Paused"
+            ],
+            "default": "Active",
+            "maxLength": 100,
+            "isCustom": true
+        },
+        "progressPercent": {
+            "type": "int",
+            "min": 0,
+            "max": 100,
+            "default": 0,
+            "isCustom": true
+        },
+        "assignmentsSubmitted": {
+            "type": "int",
+            "min": 0,
+            "default": 0,
+            "isCustom": true
+        },
+        "latestSubmissionUrl": {
+            "type": "url",
+            "maxLength": 255,
+            "isCustom": true
+        },
+        "bio": {
+            "type": "text",
+            "rows": 3,
+            "isCustom": true
+        },
+        "registrationSource": {
+            "type": "varchar",
+            "maxLength": 120,
+            "isCustom": true
+        },
+        "lastActiveAt": {
+            "type": "varchar",
+            "maxLength": 64,
+            "isCustom": true
+        },
+        "contact": {
+            "type": "link"
+        },
+        "passwordHash": {
+            "type": "varchar",
+            "maxLength": 255,
+            "isCustom": true
+        },
+        "userRole": {
+            "type": "varchar",
+            "maxLength": 32,
+            "default": "student",
+            "isCustom": true
+        },
+        "rawPhone": {
+            "type": "varchar",
+            "maxLength": 64,
+            "isCustom": true
+        }
+    },
+    "links": {
+        "createdBy": {
+            "type": "belongsTo",
+            "entity": "User"
+        },
+        "modifiedBy": {
+            "type": "belongsTo",
+            "entity": "User"
+        },
+        "assignedUser": {
+            "type": "belongsTo",
+            "entity": "User"
+        },
+        "teams": {
+            "type": "hasMany",
+            "entity": "Team",
+            "relationName": "entityTeam",
+            "layoutRelationshipsDisabled": true
+        },
+        "meetings": {
+            "type": "hasMany",
+            "entity": "Meeting",
+            "foreign": "parent"
+        },
+        "calls": {
+            "type": "hasMany",
+            "entity": "Call",
+            "foreign": "parent"
+        },
+        "tasks": {
+            "type": "hasChildren",
+            "entity": "Task",
+            "foreign": "parent"
+        },
+        "contact": {
+            "type": "belongsTo",
+            "foreign": "cCStudents",
+            "entity": "Contact",
+            "audited": false,
+            "isCustom": true
+        }
+    },
+    "collection": {
+        "orderBy": "createdAt",
+        "order": "desc"
+    },
+    "indexes": {
+        "firstName": {
+            "columns": [
+                "firstName",
+                "deleted"
+            ]
+        },
+        "name": {
+            "columns": [
+                "firstName",
+                "lastName"
+            ]
+        },
+        "assignedUser": {
+            "columns": [
+                "assignedUserId",
+                "deleted"
+            ]
+        },
+        "createdAt": {
+            "columns": [
+                "createdAt"
+            ]
+        },
+        "createdAtId": {
+            "unique": true,
+            "columns": [
+                "createdAt",
+                "id"
+            ]
+        }
+    }
+}

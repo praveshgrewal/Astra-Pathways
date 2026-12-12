@@ -1,0 +1,18 @@
+{
+    "links": {
+        "cCStudents": {
+            "type": "hasMany",
+            "foreign": "contact",
+            "entity": "CStudent",
+            "audited": false,
+            "isCustom": true
+        }
+    },
+    "fields": {
+        "cRawPhone": {
+            "type": "varchar",
+            "maxLength": 64,
+            "isCustom": true
+        }
+    }
+}

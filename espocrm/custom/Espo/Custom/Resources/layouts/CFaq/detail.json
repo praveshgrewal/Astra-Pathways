@@ -1,0 +1,35 @@
+[
+    {
+        "label": "FAQ Item",
+        "rows": [
+            [
+                {
+                    "name": "name"
+                },
+                {
+                    "name": "category"
+                }
+            ],
+            [
+                {
+                    "name": "orderNum"
+                },
+                {
+                    "name": "externalId"
+                }
+            ],
+            [
+                {
+                    "name": "question",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "answer",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    }
+]

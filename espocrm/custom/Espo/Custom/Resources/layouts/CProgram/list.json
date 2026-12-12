@@ -1,0 +1,23 @@
+[
+    {
+        "name": "title",
+        "link": true,
+        "width": 32
+    },
+    {
+        "name": "category",
+        "width": 26
+    },
+    {
+        "name": "level",
+        "width": 20
+    },
+    {
+        "name": "featured",
+        "width": 11
+    },
+    {
+        "name": "published",
+        "width": 11
+    }
+]

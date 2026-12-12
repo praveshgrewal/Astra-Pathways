@@ -45,6 +45,10 @@ const envOrigins = process.env.CLIENT_ORIGIN
   ? process.env.CLIENT_ORIGIN.split(',').map(normalizeOrigin).filter(Boolean)
   : [];
 
+if (process.env.RENDER_EXTERNAL_URL) {
+  envOrigins.push(normalizeOrigin(process.env.RENDER_EXTERNAL_URL));
+}
+
 const allowedOriginsSet = new Set([...defaultAllowedOrigins, ...envOrigins]);
 
 const corsOptions: cors.CorsOptions = {
@@ -199,13 +203,22 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
 });
 
 // 8. Initialize EspoCRM Starter Data & Bind Server
-async function bootstrap() {
+async function ensureSeedWithRetry(attemptsLeft = 12) {
   try {
     await ensureEspoDatabaseSeeded(false);
     console.log('✅ EspoCRM schema & starter catalog verified.');
   } catch (err: any) {
     console.warn('⚠️ EspoCRM auto-seed note:', err?.message || err);
+    if (attemptsLeft > 1) {
+      setTimeout(() => {
+        void ensureSeedWithRetry(attemptsLeft - 1);
+      }, 15000);
+    }
   }
+}
+
+async function bootstrap() {
+  await ensureSeedWithRetry();
 
   const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`🚀 Astra Pathways Server (100% EspoCRM) running on port ${PORT}`);

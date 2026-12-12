@@ -1,0 +1,23 @@
+[
+    {
+        "name": "name",
+        "link": true,
+        "width": 26
+    },
+    {
+        "name": "studentEmail",
+        "width": 24
+    },
+    {
+        "name": "programTitle",
+        "width": 26
+    },
+    {
+        "name": "progressPercent",
+        "width": 10
+    },
+    {
+        "name": "enrolledAtIso",
+        "width": 14
+    }
+]

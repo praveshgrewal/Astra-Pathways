@@ -1,0 +1,23 @@
+[
+    {
+        "name": "title",
+        "link": true,
+        "width": 34
+    },
+    {
+        "name": "category",
+        "width": 20
+    },
+    {
+        "name": "authorName",
+        "width": 18
+    },
+    {
+        "name": "published",
+        "width": 12
+    },
+    {
+        "name": "publishedAtIso",
+        "width": 16
+    }
+]

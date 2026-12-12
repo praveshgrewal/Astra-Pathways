@@ -1,0 +1,29 @@
+{
+    "fields": {
+        "address": "Address",
+        "studentUserId": "Portal Student ID",
+        "program": "Primary Program",
+        "enrolledPrograms": "Enrolled Programs",
+        "cohort": "Track / Cohort",
+        "portalStatus": "Portal Status",
+        "progressPercent": "Progress (%)",
+        "assignmentsSubmitted": "Projects Submitted",
+        "latestSubmissionUrl": "Latest Project URL",
+        "bio": "Career / Learning Goal",
+        "registrationSource": "Registration Source",
+        "lastActiveAt": "Last Portal Sync (UTC)",
+        "contact": "CRM Contact",
+        "passwordHash": "Password Hash (Internal)",
+        "userRole": "Portal Role",
+        "rawPhone": "Raw Submitted Phone"
+    },
+    "links": {
+        "meetings": "Meetings",
+        "calls": "Calls",
+        "tasks": "Tasks",
+        "contact": "CRM Contact"
+    },
+    "labels": {
+        "Create CStudent": "Create Student"
+    }
+}

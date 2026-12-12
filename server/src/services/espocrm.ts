@@ -109,7 +109,9 @@ export interface EspoListResponse<T = any> {
  * Reads live EspoCRM configuration from environment variables.
  */
 export function getEspoConfig(): EspoConfig {
-  const baseUrl = (process.env.ESPOCRM_URL || '').trim().replace(/\/+$/, '');
+  const rawUrl = (process.env.ESPOCRM_URL || '').trim().replace(/\/+$/, '');
+  const baseUrl =
+    rawUrl && !/^https?:\/\//i.test(rawUrl) ? `http://${rawUrl}` : rawUrl;
   const apiKey = (process.env.ESPOCRM_API_KEY || '').trim();
   const secretKey = (process.env.ESPOCRM_SECRET_KEY || '').trim();
   const studentEntity = (process.env.ESPOCRM_STUDENT_ENTITY || 'CStudent').trim();

@@ -1,0 +1,53 @@
+[
+    {
+        "label": "Enrollment Details",
+        "rows": [
+            [
+                {
+                    "name": "name"
+                },
+                {
+                    "name": "externalId"
+                }
+            ],
+            [
+                {
+                    "name": "userId"
+                },
+                {
+                    "name": "studentEmail"
+                }
+            ],
+            [
+                {
+                    "name": "programId"
+                },
+                {
+                    "name": "programTitle"
+                }
+            ],
+            [
+                {
+                    "name": "programCategory"
+                },
+                {
+                    "name": "programLevel"
+                }
+            ],
+            [
+                {
+                    "name": "progressPercent"
+                },
+                {
+                    "name": "enrolledAtIso"
+                }
+            ],
+            [
+                {
+                    "name": "completedAtIso"
+                },
+                false
+            ]
+        ]
+    }
+]

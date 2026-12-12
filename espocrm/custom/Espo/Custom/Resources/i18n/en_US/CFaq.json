@@ -1,0 +1,13 @@
+{
+    "fields": {
+        "externalId": "FAQ ID",
+        "category": "Category",
+        "question": "Question",
+        "answer": "Answer",
+        "orderNum": "Display Order"
+    },
+    "links": [],
+    "labels": {
+        "Create CFaq": "Create FAQ"
+    }
+}

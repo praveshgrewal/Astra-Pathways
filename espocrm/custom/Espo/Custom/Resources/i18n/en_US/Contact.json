@@ -1,0 +1,9 @@
+{
+    "fields": {
+        "cCStudents": "Student Records",
+        "cRawPhone": "Raw Submitted Phone"
+    },
+    "links": {
+        "cCStudents": "Student Records"
+    }
+}

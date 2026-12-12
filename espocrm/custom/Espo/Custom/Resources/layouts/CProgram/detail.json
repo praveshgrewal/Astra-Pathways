@@ -1,0 +1,128 @@
+[
+    {
+        "label": "Program Identity",
+        "rows": [
+            [
+                {
+                    "name": "title"
+                },
+                {
+                    "name": "slugId"
+                }
+            ],
+            [
+                {
+                    "name": "category"
+                },
+                {
+                    "name": "level"
+                }
+            ],
+            [
+                {
+                    "name": "learningFormat"
+                },
+                {
+                    "name": "sortOrder"
+                }
+            ],
+            [
+                {
+                    "name": "featured"
+                },
+                {
+                    "name": "published"
+                }
+            ],
+            [
+                {
+                    "name": "shortDescription",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "fullOverview",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    },
+    {
+        "label": "Curriculum & Outcomes (JSON)",
+        "rows": [
+            [
+                {
+                    "name": "whoIsItFor",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "prerequisites",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "learningObjectives",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "skillsCovered",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "toolsTechnologies",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "curriculumModules",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "sampleProjects",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "careerPathways",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "learningMethodology",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "mentorshipSupport",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "assessmentApproach",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "placementSupportInfo",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    }
+]

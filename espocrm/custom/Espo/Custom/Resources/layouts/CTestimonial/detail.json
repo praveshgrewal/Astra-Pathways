@@ -1,0 +1,37 @@
+[
+    {
+        "label": "Testimonial Details",
+        "rows": [
+            [
+                {
+                    "name": "author"
+                },
+                {
+                    "name": "role"
+                }
+            ],
+            [
+                {
+                    "name": "programName"
+                },
+                {
+                    "name": "externalId"
+                }
+            ],
+            [
+                {
+                    "name": "isVerified"
+                },
+                {
+                    "name": "isActive"
+                }
+            ],
+            [
+                {
+                    "name": "quote",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    }
+]

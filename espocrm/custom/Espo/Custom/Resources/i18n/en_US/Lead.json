@@ -1,0 +1,16 @@
+{
+    "fields": {
+        "cExternalId": "Astra Lead ID",
+        "cAstraStatus": "Pipeline Status",
+        "cProgramOfInterest": "Program of Interest",
+        "cCurrentExperience": "Current Experience",
+        "cPreferredContact": "Preferred Contact",
+        "cBestTimeToConnect": "Best Time to Connect",
+        "cMessageText": "Inquiry Message",
+        "cSourceLabel": "Source Label",
+        "cNotes": "Advisor Notes",
+        "cFollowUpDate": "Follow-up Date",
+        "cAssignedToName": "Assigned Advisor",
+        "cRawPhone": "Raw Submitted Phone"
+    }
+}

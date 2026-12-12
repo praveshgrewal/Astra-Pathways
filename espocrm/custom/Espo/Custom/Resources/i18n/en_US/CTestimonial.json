@@ -1,0 +1,15 @@
+{
+    "fields": {
+        "externalId": "Testimonial ID",
+        "quote": "Quote",
+        "author": "Author",
+        "role": "Role",
+        "programName": "Program Name",
+        "isVerified": "Verified",
+        "isActive": "Active"
+    },
+    "links": [],
+    "labels": {
+        "Create CTestimonial": "Create Testimonial"
+    }
+}

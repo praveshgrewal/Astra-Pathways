@@ -1,0 +1,84 @@
+[
+    {
+        "label": "Student Profile & Registration",
+        "rows": [
+            [
+                {
+                    "name": "name"
+                },
+                {
+                    "name": "studentUserId"
+                }
+            ],
+            [
+                {
+                    "name": "emailAddress"
+                },
+                {
+                    "name": "phoneNumber"
+                }
+            ],
+            [
+                {
+                    "name": "portalStatus"
+                },
+                {
+                    "name": "registrationSource"
+                }
+            ],
+            [
+                {
+                    "name": "contact"
+                },
+                {
+                    "name": "lastActiveAt"
+                }
+            ]
+        ]
+    },
+    {
+        "label": "Curriculum Progress & Milestones",
+        "rows": [
+            [
+                {
+                    "name": "program"
+                },
+                {
+                    "name": "cohort"
+                }
+            ],
+            [
+                {
+                    "name": "progressPercent"
+                },
+                {
+                    "name": "assignmentsSubmitted"
+                }
+            ],
+            [
+                {
+                    "name": "latestSubmissionUrl"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "enrolledPrograms",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "bio",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "description",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    }
+]

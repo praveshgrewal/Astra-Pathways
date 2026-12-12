@@ -1,0 +1,73 @@
+[
+    {
+        "label": "Submission Overview",
+        "rows": [
+            [
+                {
+                    "name": "name"
+                },
+                {
+                    "name": "referenceNumber"
+                }
+            ],
+            [
+                {
+                    "name": "formType"
+                },
+                {
+                    "name": "formStatus"
+                }
+            ],
+            [
+                {
+                    "name": "fullName"
+                },
+                {
+                    "name": "email"
+                }
+            ],
+            [
+                {
+                    "name": "phone"
+                },
+                {
+                    "name": "priority"
+                }
+            ],
+            [
+                {
+                    "name": "programName"
+                },
+                {
+                    "name": "cohort"
+                }
+            ],
+            [
+                {
+                    "name": "ipAddress"
+                },
+                {
+                    "name": "submittedAtIso"
+                }
+            ],
+            [
+                {
+                    "name": "notes",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "resolution",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "payloadJson",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    }
+]

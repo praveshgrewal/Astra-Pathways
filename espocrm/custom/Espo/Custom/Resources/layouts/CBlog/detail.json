@@ -1,0 +1,63 @@
+[
+    {
+        "label": "Article Details",
+        "rows": [
+            [
+                {
+                    "name": "title"
+                },
+                {
+                    "name": "slug"
+                }
+            ],
+            [
+                {
+                    "name": "category"
+                },
+                {
+                    "name": "readTime"
+                }
+            ],
+            [
+                {
+                    "name": "authorName"
+                },
+                {
+                    "name": "authorRole"
+                }
+            ],
+            [
+                {
+                    "name": "published"
+                },
+                {
+                    "name": "publishedAtIso"
+                }
+            ],
+            [
+                {
+                    "name": "externalId"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "tagsJson",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "summary",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "content",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    }
+]

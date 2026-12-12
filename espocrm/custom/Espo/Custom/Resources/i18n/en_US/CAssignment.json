@@ -1,0 +1,21 @@
+{
+    "fields": {
+        "externalId": "Assignment ID",
+        "userId": "Student User ID",
+        "studentEmail": "Student Email",
+        "studentName": "Student Name",
+        "programId": "Program Slug ID",
+        "programTitle": "Program Title",
+        "title": "Milestone Title",
+        "submissionLink": "Submission Link",
+        "notes": "Student Notes",
+        "assignmentStatus": "Status",
+        "feedback": "Mentor Feedback",
+        "score": "Score",
+        "submittedAtIso": "Submitted At (UTC)"
+    },
+    "links": [],
+    "labels": {
+        "Create CAssignment": "Create Assignment"
+    }
+}

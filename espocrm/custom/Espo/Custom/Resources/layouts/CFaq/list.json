@@ -1,0 +1,19 @@
+[
+    {
+        "name": "name",
+        "link": true,
+        "width": 42
+    },
+    {
+        "name": "category",
+        "width": 24
+    },
+    {
+        "name": "orderNum",
+        "width": 14
+    },
+    {
+        "name": "externalId",
+        "width": 20
+    }
+]

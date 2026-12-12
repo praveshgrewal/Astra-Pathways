@@ -1,0 +1,14 @@
+{
+    "fields": {
+        "externalId": "Announcement ID",
+        "title": "Title",
+        "badge": "Badge",
+        "linkUrl": "Link URL",
+        "isActive": "Active",
+        "createdAtIso": "Created At (UTC)"
+    },
+    "links": [],
+    "labels": {
+        "Create CAnnouncement": "Create Announcement"
+    }
+}

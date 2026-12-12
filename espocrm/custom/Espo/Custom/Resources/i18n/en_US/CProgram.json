@@ -1,0 +1,30 @@
+{
+    "fields": {
+        "slugId": "Program Slug ID",
+        "title": "Program Title",
+        "category": "Domain Category",
+        "level": "Track / Level",
+        "shortDescription": "Short Description",
+        "fullOverview": "Full Overview",
+        "whoIsItFor": "Who Is It For (JSON)",
+        "prerequisites": "Prerequisites (JSON)",
+        "learningObjectives": "Learning Objectives (JSON)",
+        "skillsCovered": "Skills Covered (JSON)",
+        "toolsTechnologies": "Tools & Technologies (JSON)",
+        "curriculumModules": "Curriculum Modules (JSON)",
+        "sampleProjects": "Sample Projects (JSON)",
+        "learningMethodology": "Learning Methodology",
+        "mentorshipSupport": "Mentorship Support",
+        "assessmentApproach": "Assessment Approach",
+        "careerPathways": "Career Pathways (JSON)",
+        "placementSupportInfo": "Career Support Info",
+        "learningFormat": "Learning Format",
+        "featured": "Featured",
+        "published": "Published",
+        "sortOrder": "Sort Order"
+    },
+    "links": [],
+    "labels": {
+        "Create CProgram": "Create Program"
+    }
+}

@@ -1,0 +1,27 @@
+[
+    {
+        "name": "title",
+        "link": true,
+        "width": 28
+    },
+    {
+        "name": "studentName",
+        "width": 18
+    },
+    {
+        "name": "programTitle",
+        "width": 22
+    },
+    {
+        "name": "assignmentStatus",
+        "width": 12
+    },
+    {
+        "name": "score",
+        "width": 10
+    },
+    {
+        "name": "submittedAtIso",
+        "width": 10
+    }
+]

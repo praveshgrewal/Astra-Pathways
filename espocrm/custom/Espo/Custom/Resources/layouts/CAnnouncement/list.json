@@ -1,0 +1,19 @@
+[
+    {
+        "name": "title",
+        "link": true,
+        "width": 42
+    },
+    {
+        "name": "badge",
+        "width": 18
+    },
+    {
+        "name": "linkUrl",
+        "width": 22
+    },
+    {
+        "name": "isActive",
+        "width": 18
+    }
+]

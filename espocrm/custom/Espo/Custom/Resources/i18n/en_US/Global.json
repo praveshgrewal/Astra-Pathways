@@ -1,0 +1,24 @@
+{
+    "scopeNames": {
+        "CStudent": "Student",
+        "CFormSubmission": "Form Submission",
+        "CProgram": "Program",
+        "CEnrollment": "Enrollment",
+        "CAssignment": "Assignment",
+        "CBlog": "Blog Post",
+        "CFaq": "FAQ",
+        "CAnnouncement": "Announcement",
+        "CTestimonial": "Testimonial"
+    },
+    "scopeNamesPlural": {
+        "CStudent": "Students",
+        "CFormSubmission": "Form Submissions",
+        "CProgram": "Programs",
+        "CEnrollment": "Enrollments",
+        "CAssignment": "Assignments",
+        "CBlog": "Blog Posts",
+        "CFaq": "FAQs",
+        "CAnnouncement": "Announcements",
+        "CTestimonial": "Testimonials"
+    }
+}

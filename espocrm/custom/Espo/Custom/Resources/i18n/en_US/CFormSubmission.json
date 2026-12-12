@@ -1,0 +1,22 @@
+{
+    "fields": {
+        "referenceNumber": "Reference Number",
+        "formType": "Form Type",
+        "fullName": "Full Name",
+        "email": "Email",
+        "phone": "Phone",
+        "programName": "Program",
+        "cohort": "Cohort",
+        "formStatus": "Status",
+        "priority": "Priority",
+        "payloadJson": "Submitted Payload (JSON)",
+        "notes": "Reviewer Notes",
+        "resolution": "Resolution Summary",
+        "ipAddress": "Client IP",
+        "submittedAtIso": "Submitted At (UTC)"
+    },
+    "links": [],
+    "labels": {
+        "Create CFormSubmission": "Create Form Submission"
+    }
+}

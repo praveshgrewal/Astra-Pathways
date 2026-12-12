@@ -1,8 +1,69 @@
 services:
+  # 1. Private MariaDB Database for EspoCRM (Paid Render Starter + Persistent Disk)
+  - type: pserv
+    name: astra-espocrm-db
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./espocrm-db/Dockerfile
+    dockerContext: ./espocrm-db
+    port: 3306
+    disk:
+      name: espocrm-db-data
+      mountPath: /var/lib/mysql
+      sizeGB: 5
+    envVars:
+      - key: MARIADB_DATABASE
+        value: espocrm
+      - key: MARIADB_USER
+        value: espocrm
+      - key: MARIADB_PASSWORD
+        generateValue: true
+      - key: MARIADB_ROOT_PASSWORD
+        generateValue: true
+
+  # 2. EspoCRM Web Service (Admin Dashboard + REST API, Paid Render Starter + Persistent Disk)
+  - type: web
+    name: astra-espocrm
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./espocrm/Dockerfile
+    dockerContext: ./espocrm
+    healthCheckPath: /
+    disk:
+      name: espocrm-data
+      mountPath: /var/www/html/data
+      sizeGB: 2
+    envVars:
+      - key: ESPOCRM_DATABASE_PLATFORM
+        value: Mysql
+      - key: ESPOCRM_DATABASE_HOST
+        fromService:
+          type: pserv
+          name: astra-espocrm-db
+          property: host
+      - key: ESPOCRM_DATABASE_PORT
+        value: "3306"
+      - key: ESPOCRM_DATABASE_NAME
+        value: espocrm
+      - key: ESPOCRM_DATABASE_USER
+        value: espocrm
+      - key: ESPOCRM_DATABASE_PASSWORD
+        fromService:
+          type: pserv
+          name: astra-espocrm-db
+          envVarKey: MARIADB_PASSWORD
+      - key: ESPOCRM_ADMIN_USERNAME
+        value: astrapathway
+      - key: ESPOCRM_ADMIN_PASSWORD
+        sync: false
+      - key: ESPOCRM_BACKEND_API_KEY
+        generateValue: true
+
+  # 3. Astra Pathways Web Platform (React + Express API linked directly to EspoCRM)
   - type: web
     name: astra-pathways
-    env: node
-    plan: free
+    runtime: node
+    plan: starter
     buildCommand: npm run build
     startCommand: npm start
     healthCheckPath: /api/health
@@ -13,4 +74,19 @@ services:
         generateValue: true
       - key: CLIENT_ORIGIN
         value: "https://astra-pathways.onrender.com,https://madyanholdings.com,https://www.madyanholdings.com"
-    # Note: All application data is stored in the configured EspoCRM instance (set ESPOCRM_URL & ESPOCRM_API_KEY in Render dashboard).
+      - key: ESPOCRM_SYNC_ENABLED
+        value: "true"
+      - key: ESPOCRM_STUDENT_ENTITY
+        value: CStudent
+      - key: ESPOCRM_TIMEOUT_MS
+        value: "10000"
+      - key: ESPOCRM_URL
+        fromService:
+          type: web
+          name: astra-espocrm
+          property: hostport
+      - key: ESPOCRM_API_KEY
+        fromService:
+          type: web
+          name: astra-espocrm
+          envVarKey: ESPOCRM_BACKEND_API_KEY

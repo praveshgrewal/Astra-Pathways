@@ -1,0 +1,23 @@
+[
+    {
+        "name": "author",
+        "link": true,
+        "width": 24
+    },
+    {
+        "name": "role",
+        "width": 22
+    },
+    {
+        "name": "programName",
+        "width": 26
+    },
+    {
+        "name": "isVerified",
+        "width": 14
+    },
+    {
+        "name": "isActive",
+        "width": 14
+    }
+]
