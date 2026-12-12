@@ -15,8 +15,8 @@ server/.env
 client/.env
 
 # Local Database & Uploads
-data/
-server/data/
+/data/
+/server/data/
 uploads/
 server/uploads/
 *.db
