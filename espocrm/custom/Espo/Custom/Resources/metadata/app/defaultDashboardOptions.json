@@ -3,30 +3,78 @@
         "astra-leads": {
             "title": "Recent Leads & Inquiries",
             "entityType": "Lead",
-            "displayRecords": 8,
+            "displayRecords": 6,
             "sortBy": "createdAt",
-            "sortDirection": "desc"
+            "sortDirection": "desc",
+            "expandedLayout": {
+                "rows": [
+                    [
+                        { "name": "name", "link": true },
+                        { "name": "cAstraStatus" }
+                    ],
+                    [
+                        { "name": "cProgramOfInterest" },
+                        { "name": "emailAddress" }
+                    ]
+                ]
+            }
         },
         "astra-students": {
             "title": "Registered Students",
             "entityType": "CStudent",
-            "displayRecords": 8,
+            "displayRecords": 6,
             "sortBy": "createdAt",
-            "sortDirection": "desc"
+            "sortDirection": "desc",
+            "expandedLayout": {
+                "rows": [
+                    [
+                        { "name": "name", "link": true },
+                        { "name": "portalStatus" }
+                    ],
+                    [
+                        { "name": "program" },
+                        { "name": "progressPercent" }
+                    ]
+                ]
+            }
         },
         "astra-forms": {
             "title": "Formal Form Submissions",
             "entityType": "CFormSubmission",
-            "displayRecords": 8,
+            "displayRecords": 6,
             "sortBy": "createdAt",
-            "sortDirection": "desc"
+            "sortDirection": "desc",
+            "expandedLayout": {
+                "rows": [
+                    [
+                        { "name": "referenceNumber", "link": true },
+                        { "name": "formStatus" }
+                    ],
+                    [
+                        { "name": "fullName" },
+                        { "name": "formType" }
+                    ]
+                ]
+            }
         },
         "astra-assignments": {
             "title": "Student Milestones",
             "entityType": "CAssignment",
-            "displayRecords": 8,
+            "displayRecords": 6,
             "sortBy": "modifiedAt",
-            "sortDirection": "desc"
+            "sortDirection": "desc",
+            "expandedLayout": {
+                "rows": [
+                    [
+                        { "name": "title", "link": true },
+                        { "name": "assignmentStatus" }
+                    ],
+                    [
+                        { "name": "studentName" },
+                        { "name": "score" }
+                    ]
+                ]
+            }
         }
     }
 }

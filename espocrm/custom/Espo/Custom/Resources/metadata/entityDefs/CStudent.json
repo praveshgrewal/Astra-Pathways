@@ -118,6 +118,13 @@
                 "Completed",
                 "Paused"
             ],
+            "style": {
+                "Active": "info",
+                "Enrolled": "primary",
+                "Completed": "success",
+                "Paused": "warning"
+            },
+            "displayAsLabel": true,
             "default": "Active",
             "maxLength": 100,
             "isCustom": true

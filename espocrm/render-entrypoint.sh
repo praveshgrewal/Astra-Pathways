@@ -33,6 +33,14 @@ fi
 if [ -f /var/www/html/client/custom/img/astra-favicon.svg ]; then
   cp -f /var/www/html/client/custom/img/astra-favicon.svg /var/www/html/client/img/favicon.svg
 fi
+if [ -f /var/www/html/client/custom/img/astra-favicon.ico ]; then
+  cp -f /var/www/html/client/custom/img/astra-favicon.ico /var/www/html/client/img/favicon.ico
+  cp -f /var/www/html/client/custom/img/astra-favicon.ico /var/www/html/favicon.ico
+  [ -d /var/www/html/public ] && cp -f /var/www/html/client/custom/img/astra-favicon.ico /var/www/html/public/favicon.ico || true
+fi
+if [ -f /var/www/html/client/custom/img/astra-favicon-64.png ]; then
+  cp -f /var/www/html/client/custom/img/astra-favicon-64.png /var/www/html/client/img/apple-touch-icon.png
+fi
 chown -R www-data:www-data /var/www/html/custom /var/www/html/client/custom /var/www/html/data
 
 exec /usr/local/bin/docker-entrypoint.sh "$@"

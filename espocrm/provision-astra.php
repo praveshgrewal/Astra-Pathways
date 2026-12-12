@@ -29,32 +29,20 @@ $dataManager->rebuild();
 $desiredTabs = [
     'Lead',
     'CStudent',
-    'Contact',
-    'CFormSubmission',
     'CEnrollment',
     'CAssignment',
+    'CFormSubmission',
     'CProgram',
+    'Contact',
     'CBlog',
     'CFaq',
     'CAnnouncement',
     'CTestimonial',
 ];
 
-$currentTabs = $config->get('tabList') ?? [];
-if (!is_array($currentTabs)) {
-    $currentTabs = [];
-}
-
-$nextTabs = $desiredTabs;
-foreach ($currentTabs as $tab) {
-    if (is_string($tab) && !in_array($tab, $nextTabs, true)) {
-        $nextTabs[] = $tab;
-    }
-}
-
 /** @var ConfigWriter $configWriter */
 $configWriter = $factory->create(ConfigWriter::class);
-$configWriter->set('tabList', $nextTabs);
+$configWriter->set('tabList', $desiredTabs);
 $configWriter->set('applicationName', 'Astra Pathways CRM');
 $configWriter->set('useCache', true);
 
@@ -65,7 +53,7 @@ if ($siteUrl !== '') {
 }
 $configWriter->save();
 
-// 1b. Apply the Astra Overview 4-widget dashboard to admin user if still on default 'My Espo'
+// 1b. Apply compact Astra Overview 4-widget dashboard with columns to admin user
 $adminUsername = trim((string) (getenv('ESPOCRM_ADMIN_USERNAME') ?: 'astrapathway'));
 $adminUser = $em->getRDBRepository('User')->where(['userName' => $adminUsername])->findOne();
 if ($adminUser) {
@@ -73,15 +61,18 @@ if ($adminUser) {
     if ($prefs) {
         $existingDash = $prefs->get('dashboardLayout');
         $firstTabName = is_array($existingDash) && isset($existingDash[0]->name) ? $existingDash[0]->name : null;
-        if (!$existingDash || $firstTabName === 'My Espo') {
+        $firstHeight = is_array($existingDash) && isset($existingDash[0]->layout[0]->height)
+            ? (int) $existingDash[0]->layout[0]->height
+            : null;
+        if (!$existingDash || $firstTabName === 'My Espo' || ($firstTabName === 'Astra Overview' && $firstHeight === 4)) {
             $prefs->set('dashboardLayout', [
                 (object) [
                     'name' => 'Astra Overview',
                     'layout' => [
-                        (object) ['id' => 'astra-leads', 'name' => 'Records', 'x' => 0, 'y' => 0, 'width' => 2, 'height' => 4],
-                        (object) ['id' => 'astra-students', 'name' => 'Records', 'x' => 2, 'y' => 0, 'width' => 2, 'height' => 4],
-                        (object) ['id' => 'astra-forms', 'name' => 'Records', 'x' => 0, 'y' => 4, 'width' => 2, 'height' => 4],
-                        (object) ['id' => 'astra-assignments', 'name' => 'Records', 'x' => 2, 'y' => 4, 'width' => 2, 'height' => 4],
+                        (object) ['id' => 'astra-leads', 'name' => 'Records', 'x' => 0, 'y' => 0, 'width' => 2, 'height' => 3],
+                        (object) ['id' => 'astra-students', 'name' => 'Records', 'x' => 2, 'y' => 0, 'width' => 2, 'height' => 3],
+                        (object) ['id' => 'astra-forms', 'name' => 'Records', 'x' => 0, 'y' => 3, 'width' => 2, 'height' => 3],
+                        (object) ['id' => 'astra-assignments', 'name' => 'Records', 'x' => 2, 'y' => 3, 'width' => 2, 'height' => 3],
                     ],
                 ],
             ]);
@@ -89,30 +80,54 @@ if ($adminUser) {
                 'astra-leads' => (object) [
                     'title' => 'Recent Leads & Inquiries',
                     'entityType' => 'Lead',
-                    'displayRecords' => 8,
+                    'displayRecords' => 6,
                     'sortBy' => 'createdAt',
                     'sortDirection' => 'desc',
+                    'expandedLayout' => (object) [
+                        'rows' => [
+                            [(object) ['name' => 'name', 'link' => true], (object) ['name' => 'cAstraStatus']],
+                            [(object) ['name' => 'cProgramOfInterest'], (object) ['name' => 'emailAddress']],
+                        ],
+                    ],
                 ],
                 'astra-students' => (object) [
                     'title' => 'Registered Students',
                     'entityType' => 'CStudent',
-                    'displayRecords' => 8,
+                    'displayRecords' => 6,
                     'sortBy' => 'createdAt',
                     'sortDirection' => 'desc',
+                    'expandedLayout' => (object) [
+                        'rows' => [
+                            [(object) ['name' => 'name', 'link' => true], (object) ['name' => 'portalStatus']],
+                            [(object) ['name' => 'program'], (object) ['name' => 'progressPercent']],
+                        ],
+                    ],
                 ],
                 'astra-forms' => (object) [
                     'title' => 'Formal Form Submissions',
                     'entityType' => 'CFormSubmission',
-                    'displayRecords' => 8,
+                    'displayRecords' => 6,
                     'sortBy' => 'createdAt',
                     'sortDirection' => 'desc',
+                    'expandedLayout' => (object) [
+                        'rows' => [
+                            [(object) ['name' => 'referenceNumber', 'link' => true], (object) ['name' => 'formStatus']],
+                            [(object) ['name' => 'fullName'], (object) ['name' => 'formType']],
+                        ],
+                    ],
                 ],
                 'astra-assignments' => (object) [
                     'title' => 'Student Milestones',
                     'entityType' => 'CAssignment',
-                    'displayRecords' => 8,
+                    'displayRecords' => 6,
                     'sortBy' => 'modifiedAt',
                     'sortDirection' => 'desc',
+                    'expandedLayout' => (object) [
+                        'rows' => [
+                            [(object) ['name' => 'title', 'link' => true], (object) ['name' => 'assignmentStatus']],
+                            [(object) ['name' => 'studentName'], (object) ['name' => 'score']],
+                        ],
+                    ],
                 ],
             ]);
             $em->saveEntity($prefs);
