@@ -2,6 +2,12 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, AlertCircle, Shield, Copy, Check, Send } from 'lucide-react';
 import { api } from '../../services/api';
+import { DocumentUploadField, UploadedDocumentItem } from '../../components/common/DocumentUploadField';
+import {
+  OFFERED_DOMAINS,
+  PROGRAM_TRACKS,
+  formatTrackAndDomainSelection,
+} from '../../constants/catalogOptions';
 
 export const PlacementAssistanceFormPage: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -9,7 +15,8 @@ export const PlacementAssistanceFormPage: React.FC = () => {
     email: '',
     phone: '',
     student_id: '',
-    program_name: 'Artificial Intelligence & Machine Learning',
+    program_track: PROGRAM_TRACKS[1].value,
+    offered_domain: OFFERED_DOMAINS[0].label,
     best_time_to_connect: '',
     graduation_date: '',
     target_roles: '',
@@ -29,20 +36,13 @@ export const PlacementAssistanceFormPage: React.FC = () => {
     website_hp: ''
   });
 
+  const [uploadedDocs, setUploadedDocs] = useState<UploadedDocumentItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const programs = [
-    'Artificial Intelligence & Machine Learning',
-    'Data Science & Business Analytics',
-    'Cybersecurity & Defensive Engineering',
-    'Cloud Computing & DevOps Engineering',
-    'Applied AI Engineer',
-    "Learner's Program (6–9 Months)",
-    'Skill-to-Scale Program (12–15 Months)'
-  ];
+  const domains = OFFERED_DOMAINS.map((d) => d.label);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,14 +55,20 @@ export const PlacementAssistanceFormPage: React.FC = () => {
 
     setLoading(true);
     try {
+      const combinedProgram = formatTrackAndDomainSelection(
+        formData.program_track,
+        formData.offered_domain
+      );
       const res = await api.submitForm({
         form_type: 'placement_assistance',
         full_name: formData.full_name,
         email: formData.email,
         phone: formData.phone,
-        program_name: formData.program_name,
+        program_name: combinedProgram,
         priority: 'Important',
         payload: {
+          program_track: formData.program_track,
+          offered_domain: formData.offered_domain,
           student_id: formData.student_id,
           graduation_date: formData.graduation_date,
           target_roles: formData.target_roles,
@@ -73,6 +79,7 @@ export const PlacementAssistanceFormPage: React.FC = () => {
           resume_link: formData.resume_link,
           services_requested: formData.services_requested,
           best_time_to_connect: formData.best_time_to_connect,
+          uploaded_documents: uploadedDocs,
           transparency_accepted: formData.transparency_accepted
         },
         website_hp: formData.website_hp
@@ -243,20 +250,36 @@ export const PlacementAssistanceFormPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label htmlFor="pl-prog" className="block text-xs font-medium text-ink-2 mb-1.5">
+                  <label htmlFor="pl-track" className="block text-xs font-medium text-ink-2 mb-1.5">
                     Program track (required)
                   </label>
                   <select
-                    id="pl-prog"
-                    value={formData.program_name}
-                    onChange={e => setFormData({ ...formData, program_name: e.target.value })}
+                    id="pl-track"
+                    value={formData.program_track}
+                    onChange={e => setFormData({ ...formData, program_track: e.target.value })}
                     className="field-input"
                   >
-                    {programs.map(p => (
-                      <option key={p} value={p}>{p}</option>
+                    {PROGRAM_TRACKS.map(t => (
+                      <option key={t.value} value={t.value}>{t.label}</option>
                     ))}
                   </select>
                 </div>
+              </div>
+
+              <div>
+                <label htmlFor="pl-domain" className="block text-xs font-medium text-ink-2 mb-1.5">
+                  Offered domain (required)
+                </label>
+                <select
+                  id="pl-domain"
+                  value={formData.offered_domain}
+                  onChange={e => setFormData({ ...formData, offered_domain: e.target.value })}
+                  className="field-input"
+                >
+                  {domains.map(d => (
+                    <option key={d} value={d}>{d}</option>
+                  ))}
+                </select>
               </div>
 
               <div>
@@ -412,6 +435,13 @@ export const PlacementAssistanceFormPage: React.FC = () => {
                   <span>LinkedIn Presence &amp; Brand Optimization</span>
                 </label>
               </div>
+
+              <DocumentUploadField
+                value={uploadedDocs}
+                onChange={setUploadedDocs}
+                label="Upload resume, cover letter, or portfolio document (optional)"
+                helperText="Upload your current CV/resume, cover letter, or certificates for career review (PDF, DOC/DOCX, PNG, JPG)."
+              />
 
               <div className="pt-2">
                 <label className="flex items-start gap-3 cursor-pointer">

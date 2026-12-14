@@ -4,13 +4,21 @@ import {
   AlertCircle, ShieldCheck, Clock
 } from 'lucide-react';
 import { api } from '../services/api';
+import { DocumentUploadField, UploadedDocumentItem } from '../components/common/DocumentUploadField';
+import {
+  OFFERED_DOMAINS,
+  PROGRAM_TRACKS,
+  formatTrackAndDomainSelection,
+} from '../constants/catalogOptions';
 
 export const ContactPage: React.FC = () => {
+  const [programTrack, setProgramTrack] = useState(PROGRAM_TRACKS[0].value);
+  const [offeredDomain, setOfferedDomain] = useState(OFFERED_DOMAINS[0].label);
+  const [uploadedDocs, setUploadedDocs] = useState<UploadedDocumentItem[]>([]);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
-    program_of_interest: "AI & Machine Learning: Learner's Program (6-9 Months)",
     current_experience: 'Beginner / Student',
     preferred_contact: 'Email',
     best_time_to_connect: '',
@@ -31,6 +39,8 @@ export const ContactPage: React.FC = () => {
     try {
       await api.submitLead({
         ...formData,
+        program_of_interest: formatTrackAndDomainSelection(programTrack, offeredDomain),
+        uploaded_documents: uploadedDocs,
         source: 'Contact Page Form'
       });
       setSubmitted(true);
@@ -261,61 +271,61 @@ export const ContactPage: React.FC = () => {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                       <div>
-                        <label htmlFor="contact-program" className="block text-xs font-medium text-ink-2 mb-1.5">
-                          Program of interest
+                        <label htmlFor="contact-track" className="block text-xs font-medium text-ink-2 mb-1.5">
+                          Program track
                         </label>
                         <select
-                          id="contact-program"
-                          name="program_of_interest"
-                          value={formData.program_of_interest}
-                          onChange={(e) => setFormData({ ...formData, program_of_interest: e.target.value })}
+                          id="contact-track"
+                          value={programTrack}
+                          onChange={(e) => setProgramTrack(e.target.value)}
                           className="field-input"
                         >
-                          <optgroup label="Artificial Intelligence & Machine Learning">
-                            <option value="AI & Machine Learning: Learner's Program (6-9 Months)">AI &amp; ML: Learner’s Program (6-9 Months)</option>
-                            <option value="AI & Machine Learning: Skill-to-Scale Program (12-15 Months)">AI &amp; ML: Skill-to-Scale Program (12-15 Months)</option>
-                          </optgroup>
-                          <optgroup label="Data Science & Business Analytics">
-                            <option value="Data Science & Business Analytics: Learner's Program (6-9 Months)">Data Science &amp; Analytics: Learner’s Program (6-9 Months)</option>
-                            <option value="Data Science & Business Analytics: Skill-to-Scale Program (12-15 Months)">Data Science &amp; Analytics: Skill-to-Scale Program (12-15 Months)</option>
-                          </optgroup>
-                          <optgroup label="Cybersecurity & Defensive Engineering">
-                            <option value="Cybersecurity & Defensive Engineering: Learner's Program (6-9 Months)">Cybersecurity: Learner’s Program (6-9 Months)</option>
-                            <option value="Cybersecurity & Defensive Engineering: Skill-to-Scale Program (12-15 Months)">Cybersecurity: Skill-to-Scale Program (12-15 Months)</option>
-                          </optgroup>
-                          <optgroup label="Cloud Computing & DevOps Engineering">
-                            <option value="Cloud Computing & DevOps Engineering: Learner's Program (6-9 Months)">Cloud &amp; DevOps: Learner’s Program (6-9 Months)</option>
-                            <option value="Cloud Computing & DevOps Engineering: Skill-to-Scale Program (12-15 Months)">Cloud &amp; DevOps: Skill-to-Scale Program (12-15 Months)</option>
-                          </optgroup>
-                          <optgroup label="Applied AI Engineer">
-                            <option value="Applied AI Engineer: Learner's Program (6-9 Months)">Applied AI Engineer: Learner’s Program (6-9 Months)</option>
-                            <option value="Applied AI Engineer: Skill-to-Scale Program (12-15 Months)">Applied AI Engineer: Skill-to-Scale Program (12-15 Months)</option>
-                          </optgroup>
-                          <optgroup label="Tracks & General Advising">
-                            <option value="Learner's Program (6-9 Months)">Learner’s Program (6-9 Months)</option>
-                            <option value="Skill-to-Scale Program (12-15 Months)">Skill-to-Scale Program (12-15 Months)</option>
-                            <option value="General Academic Advising">General Academic Advising</option>
-                          </optgroup>
+                          {PROGRAM_TRACKS.map((t) => (
+                            <option key={t.value} value={t.value}>
+                              {t.label}
+                            </option>
+                          ))}
+                          <option value="Custom & Corporate Track">Custom &amp; Corporate Track</option>
+                          <option value="General Academic Advising">General Academic Advising</option>
                         </select>
                       </div>
 
                       <div>
-                        <label htmlFor="contact-experience" className="block text-xs font-medium text-ink-2 mb-1.5">
-                          Current experience level
+                        <label htmlFor="contact-domain" className="block text-xs font-medium text-ink-2 mb-1.5">
+                          Offered domain
                         </label>
                         <select
-                          id="contact-experience"
-                          name="current_experience"
-                          value={formData.current_experience}
-                          onChange={(e) => setFormData({ ...formData, current_experience: e.target.value })}
+                          id="contact-domain"
+                          value={offeredDomain}
+                          onChange={(e) => setOfferedDomain(e.target.value)}
                           className="field-input"
                         >
-                          <option value="Beginner / Student">Beginner / Student</option>
-                          <option value="Career Switcher (Non-tech to tech)">Career Switcher (Non-tech to tech)</option>
-                          <option value="Working Professional (1-3 yrs)">Working Professional (1-3 yrs)</option>
-                          <option value="Experienced Engineer (3+ yrs)">Experienced Engineer (3+ yrs)</option>
+                          {OFFERED_DOMAINS.map((d) => (
+                            <option key={d.label} value={d.label}>
+                              {d.label}
+                            </option>
+                          ))}
+                          <option value="General Academic Advising">General Academic Advising</option>
                         </select>
                       </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="contact-experience" className="block text-xs font-medium text-ink-2 mb-1.5">
+                        Current experience level
+                      </label>
+                      <select
+                        id="contact-experience"
+                        name="current_experience"
+                        value={formData.current_experience}
+                        onChange={(e) => setFormData({ ...formData, current_experience: e.target.value })}
+                        className="field-input"
+                      >
+                        <option value="Beginner / Student">Beginner / Student</option>
+                        <option value="Career Switcher (Non-tech to tech)">Career Switcher (Non-tech to tech)</option>
+                        <option value="Working Professional (1-3 yrs)">Working Professional (1-3 yrs)</option>
+                        <option value="Experienced Engineer (3+ yrs)">Experienced Engineer (3+ yrs)</option>
+                      </select>
                     </div>
 
                     <div>
@@ -332,6 +342,13 @@ export const ContactPage: React.FC = () => {
                         className="field-input min-h-[7rem] resize-y"
                       />
                     </div>
+
+                    <DocumentUploadField
+                      value={uploadedDocs}
+                      onChange={setUploadedDocs}
+                      label="Upload resume or supporting documents (optional)"
+                      helperText="Attach CV, transcripts, or reference files (PDF, PNG, JPG, DOC/DOCX)."
+                    />
 
                     <div className="flex items-start gap-2.5 pt-1 text-xs text-ink-2">
                       <input

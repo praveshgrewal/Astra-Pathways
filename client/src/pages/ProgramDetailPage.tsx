@@ -8,6 +8,11 @@ import {
 import { api } from '../services/api';
 import { Program } from '../types';
 import { EnquiryModal } from '../components/common/EnquiryModal';
+import { ProgramQualifyWizard } from '../components/common/ProgramQualifyWizard';
+import {
+  LEARNERS_SERVICES_OFFERED,
+  SKILL_TO_SCALE_SERVICES_OFFERED,
+} from '../constants/catalogOptions';
 
 interface ProgramDetailPageProps {
   onOpenAdvisorModal: (programTitle?: string) => void;
@@ -353,13 +358,24 @@ Availability: Monday to Sunday (7 days a week), 9am to 9pm EST.`;
                               Core topics &amp; guided labs
                             </span>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                              {mod.topics.map((t, tIdx) => (
+                              {mod.topics.filter((t) => !t.startsWith('You build:')).map((t, tIdx) => (
                                 <div key={tIdx} className="flex items-center gap-2 text-sm text-ink-2 bg-paper-2 p-2.5 rounded-[var(--radius-input)]">
                                   <CheckCircle2 className="w-3.5 h-3.5 text-accent-2 shrink-0" aria-hidden="true" />
                                   <span>{t}</span>
                                 </div>
                               ))}
                             </div>
+                            {mod.topics
+                              .filter((t) => t.startsWith('You build:'))
+                              .map((buildLine, bIdx) => (
+                                <div
+                                  key={bIdx}
+                                  className="mt-3 p-3 rounded-[var(--radius-input)] bg-paper-2 border border-accent/25 text-sm text-ink"
+                                >
+                                  <strong className="font-semibold text-accent-2">You build:</strong>{' '}
+                                  <span>{buildLine.replace(/^You build:\s*/i, '')}</span>
+                                </div>
+                              ))}
                           </div>
                         </div>
                       )}
@@ -416,6 +432,32 @@ Availability: Monday to Sunday (7 days a week), 9am to 9pm EST.`;
                 <CheckCircle2 className="w-5 h-5 text-success" aria-hidden="true" />
                 <h3 className="text-base font-medium text-ink">Assessment approach</h3>
                 <p className="text-base text-ink-2 leading-relaxed">{program.assessment_approach}</p>
+              </div>
+            </div>
+
+            {/* Services Offered in this Track */}
+            <div className="pt-8 border-t border-rule space-y-4">
+              <div>
+                <span className="text-xs font-semibold uppercase tracking-wider text-accent-2 block mb-1">
+                  Track Delivery &amp; Inclusions
+                </span>
+                <h2 className="text-2xl font-medium text-ink">
+                  Services Offered — {isCurrentSkillToScale ? 'Skill-to-Scale Program (12–15 Months)' : "Learner's Program (6–9 Months)"}
+                </h2>
+              </div>
+              <div className="stock-surface p-6">
+                <ol className="grid grid-cols-1 md:grid-cols-2 gap-3 list-none p-0 m-0 text-sm text-ink">
+                  {(isCurrentSkillToScale ? SKILL_TO_SCALE_SERVICES_OFFERED : LEARNERS_SERVICES_OFFERED).map(
+                    (srv, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5 p-2.5 rounded-[var(--radius-input)] bg-paper-2 border border-rule">
+                        <span className="num text-xs font-semibold text-accent-2 mt-0.5 shrink-0">
+                          {idx + 1})
+                        </span>
+                        <span className="leading-snug">{srv}</span>
+                      </li>
+                    )
+                  )}
+                </ol>
               </div>
             </div>
 
@@ -566,6 +608,21 @@ Availability: Monday to Sunday (7 days a week), 9am to 9pm EST.`;
             </div>
           </aside>
         </div>
+
+        {/* Interactive 3-Step Eligibility Check */}
+        <section className="mt-16 pt-12 border-t border-rule">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-5 space-y-3">
+              <h2 className="text-2xl font-medium text-ink">Check if {program.category} fits your background</h2>
+              <p className="text-base text-ink-2 leading-relaxed">
+                Answer three quick questions so our admissions advisor can confirm your starting cohort and prerequisite track options the same day.
+              </p>
+            </div>
+            <div className="lg:col-span-7">
+              <ProgramQualifyWizard defaultDomainLabel={program.category} />
+            </div>
+          </div>
+        </section>
 
         {/* Related Programs */}
         {relatedPrograms.length > 0 && (

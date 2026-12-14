@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, AlertCircle, Copy, Check, Send } from 'lucide-react';
 import { api } from '../../services/api';
+import { DocumentUploadField, UploadedDocumentItem } from '../../components/common/DocumentUploadField';
 
 export const QueryFormPage: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -16,6 +17,7 @@ export const QueryFormPage: React.FC = () => {
     website_hp: ''
   });
 
+  const [uploadedDocs, setUploadedDocs] = useState<UploadedDocumentItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -47,7 +49,8 @@ export const QueryFormPage: React.FC = () => {
           subject: formData.subject,
           category: formData.category,
           best_time_to_connect: formData.best_time_to_connect,
-          query_details: formData.query_details
+          query_details: formData.query_details,
+          uploaded_documents: uploadedDocs,
         },
         website_hp: formData.website_hp
       });
@@ -260,6 +263,13 @@ export const QueryFormPage: React.FC = () => {
                   className="field-input min-h-[8rem] resize-y"
                 />
               </div>
+
+              <DocumentUploadField
+                value={uploadedDocs}
+                onChange={setUploadedDocs}
+                label="Upload screenshots or documents (optional)"
+                helperText="Attach screenshots, assignment files, or billing documents (PDF, PNG, JPG, DOC/DOCX)."
+              />
 
               <button
                 type="submit"

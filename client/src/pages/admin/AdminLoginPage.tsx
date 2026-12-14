@@ -33,13 +33,19 @@ export const AdminLoginPage: React.FC = () => {
   return (
     <div className="min-h-screen desk-surface text-ink flex flex-col justify-center py-16 px-4 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center mb-8 space-y-3">
-        <Link to="/" className="inline-flex items-center gap-3 no-underline">
-          <div className="w-10 h-10 rounded-[var(--radius-card)] overflow-hidden bg-cotton border border-rule flex items-center justify-center">
-            <img src="/logo.png" alt="Astra Pathways logo" className="w-full h-full object-cover" width={40} height={40} />
+        <Link to="/" className="inline-flex items-center gap-3.5 no-underline">
+          <div className="w-12 h-12 rounded-[var(--radius-card)] overflow-hidden bg-cotton border border-rule shadow-[var(--shadow-card)] flex items-center justify-center">
+            <img src="/logo.png" alt="Astra Pathways logo" className="w-full h-full object-cover" width={48} height={48} />
           </div>
-          <span className="text-xl font-semibold tracking-tight text-ink">
-            Astra Pathways
-          </span>
+          <div className="text-left">
+            <span className="block text-2xl font-semibold tracking-tight text-ink leading-tight">
+              Astra Pathways
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted mt-0.5">
+              <img src="/madyan-holdings.png" alt="Madyan Holdings" className="h-4 w-auto object-contain rounded-[3px]" width={32} height={16} />
+              <span>by Madyan Holdings</span>
+            </span>
+          </div>
         </Link>
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[var(--radius-input)] text-xs font-medium bg-cotton text-ink-2 border border-rule">
           <Shield className="w-3.5 h-3.5 text-accent-2" aria-hidden="true" />

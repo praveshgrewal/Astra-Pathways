@@ -1,20 +1,23 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Search, Filter, CheckCircle2, BookOpen, Calendar, Award, Briefcase, GraduationCap, FileCheck, Layers, X, AlertCircle } from 'lucide-react';
+import { Search, Filter, BookOpen, Briefcase, GraduationCap, X, AlertCircle } from 'lucide-react';
 import { api } from '../services/api';
 import { Program } from '../types';
+import { ProgramQualifyWizard } from '../components/common/ProgramQualifyWizard';
+import {
+  OFFERED_DOMAINS,
+  LEARNERS_SERVICES_OFFERED,
+  SKILL_TO_SCALE_SERVICES_OFFERED,
+} from '../constants/catalogOptions';
 
 interface ProgramsPageProps {
   onOpenAdvisorModal: (programTitle?: string) => void;
 }
 
-const DOMAIN_LABELS: Record<string, string> = {
-  'Artificial Intelligence and Machine Learning': '1. Artificial Intelligence & Machine Learning',
-  'Data Science': '2. Data Science & Business Analytics',
-  'Cybersecurity': '3. Cyber Security',
-  'Cloud Computing and DevOps': '4. Cloud & DevOps',
-  'Applied AI Engineer': '5. Applied AI Engineer',
-};
+const DOMAIN_LABELS: Record<string, string> = OFFERED_DOMAINS.reduce((acc, d, i) => {
+  acc[d.category] = `${i + 1}. ${d.label}`;
+  return acc;
+}, {} as Record<string, string>);
 
 export const ProgramsPage: React.FC<ProgramsPageProps> = ({ onOpenAdvisorModal }) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -109,9 +112,9 @@ export const ProgramsPage: React.FC<ProgramsPageProps> = ({ onOpenAdvisorModal }
       <section className="desk-surface border-b border-rule py-14 sm:py-20">
         <div className="container-shell">
           <div className="max-w-3xl space-y-4">
-            <h1 className="text-ink">Training programs across five domains</h1>
+            <h1 className="text-ink">Training programs across six domains</h1>
             <p className="lead text-ink-2">
-              Filter by engineering specialty, pacing track, or technical skill.
+              Choose between our two paced delivery tracks (Learner’s or Skill-to-Scale) and six offered technical domains, including our new Agentic AI engineering curriculum.
             </p>
 
             {/* Search Bar */}
@@ -174,50 +177,53 @@ export const ProgramsPage: React.FC<ProgramsPageProps> = ({ onOpenAdvisorModal }
                 <div className="flex items-center justify-between gap-2 pb-4 border-b border-rule">
                   <span className="inline-flex items-center gap-2 text-sm font-medium text-ink">
                     <BookOpen className="w-4 h-4 text-accent-2" aria-hidden="true" />
-                    <span>Track 01</span>
+                    <span>Program Track 01</span>
                   </span>
                   <span className="num text-xs font-medium text-ink bg-paper-2 px-3 py-1 rounded-[var(--radius-input)] border border-rule">
-                    6-9 Months
+                    Duration: 6-9 Months
                   </span>
                 </div>
 
-                <h3 className="text-2xl font-medium text-ink">
-                  1. Learner’s Program (6-9 Months)
-                </h3>
+                <div>
+                  <h3 className="text-2xl font-medium text-ink">
+                    1) Learner’s Program
+                  </h3>
+                  <p className="text-sm font-medium text-accent-2 mt-1">
+                    Duration: 6-9 Months
+                  </p>
+                </div>
 
-                <p className="text-base text-ink-2 leading-relaxed">
-                  <strong className="text-ink font-medium">Best for:</strong> Beginners and working professionals building practical tech skills and earning certifications at a manageable weekend pace.
-                </p>
-
-                <div className="space-y-3.5 pt-2 text-base">
-                  <div className="flex items-start gap-3">
-                    <Calendar className="w-4 h-4 text-accent-2 shrink-0 mt-1" aria-hidden="true" />
-                    <p className="text-ink-2">
-                      Live weekend classes on <strong className="text-ink font-medium">Saturday &amp; Sunday</strong> (1.5-2 hours per session), with recordings and transcripts included.
-                    </p>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <Layers className="w-4 h-4 text-accent-2 shrink-0 mt-1" aria-hidden="true" />
-                    <p className="text-ink-2">
-                      <strong className="text-ink font-medium">Basic-to-advanced</strong> curriculum starting with foundational computer operation sessions, plus live projects and labs.
-                    </p>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <Award className="w-4 h-4 text-accent-2 shrink-0 mt-1" aria-hidden="true" />
-                    <p className="text-ink-2">
-                      <strong className="text-ink font-medium">Lifetime access</strong> to class recordings and study materials, plus certification support.
-                    </p>
-                  </div>
+                <div className="pt-3 border-t border-rule space-y-2.5">
+                  <span className="block text-xs font-semibold uppercase tracking-wider text-muted">
+                    Services Offered
+                  </span>
+                  <ol className="space-y-2.5 text-sm sm:text-base text-ink-2 list-none p-0 m-0">
+                    {LEARNERS_SERVICES_OFFERED.map((srv, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <span className="num text-xs font-semibold text-accent-2 mt-1 shrink-0">
+                          {idx + 1})
+                        </span>
+                        <span className="text-ink leading-snug">{srv}</span>
+                      </li>
+                    ))}
+                  </ol>
                 </div>
               </div>
 
-              <div className="pt-6 border-t border-rule mt-8">
+              <div className="pt-6 border-t border-rule mt-8 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleTrackChange("Learner's Program (6–9 Months)")}
+                  className="btn-card flex-1 justify-center whitespace-nowrap"
+                >
+                  Filter Learner’s domains
+                </button>
                 <button
                   type="button"
                   onClick={() => onOpenAdvisorModal("Learner's Program (6-9 Months)")}
-                  className="btn-card w-full justify-center whitespace-nowrap"
+                  className="btn-ink flex-1 justify-center whitespace-nowrap"
                 >
-                  <span>Enquire for Learner’s</span>
+                  <span>Enquire: Learner’s</span>
                 </button>
               </div>
             </div>
@@ -228,73 +234,51 @@ export const ProgramsPage: React.FC<ProgramsPageProps> = ({ onOpenAdvisorModal }
                 <div className="flex items-center justify-between gap-2 pb-4 border-b border-rule">
                   <span className="inline-flex items-center gap-2 text-sm font-medium text-accent-2">
                     <Briefcase className="w-4 h-4" aria-hidden="true" />
-                    <span>Track 02: Career Accelerator</span>
+                    <span>Program Track 02: Career Accelerator</span>
                   </span>
                   <span className="num text-xs font-medium text-accent-ink bg-accent px-3 py-1 rounded-[var(--radius-input)]">
-                    12-15 Months
+                    Duration: 12-15 Months
                   </span>
                 </div>
 
-                <h3 className="text-2xl font-medium text-ink">
-                  2. Skill-to-Scale Program (12-15 Months)
-                </h3>
+                <div>
+                  <h3 className="text-2xl font-medium text-ink">
+                    2) Skill-to-Scale Program
+                  </h3>
+                  <p className="text-sm font-medium text-accent-2 mt-1">
+                    Duration: 12-15 Months
+                  </p>
+                </div>
 
-                <p className="text-base text-ink-2 leading-relaxed">
-                  <strong className="text-ink font-medium">Best for:</strong> Career switchers and job seekers who want the full technical roadmap plus structured job-readiness and transition support.
-                </p>
-
-                <div className="space-y-3.5 pt-2 text-base">
-                  <div className="flex items-start gap-3">
-                    <Calendar className="w-4 h-4 text-accent-2 shrink-0 mt-1" aria-hidden="true" />
-                    <p className="text-ink-2">
-                      Live weekend classes on <strong className="text-ink font-medium">Saturday &amp; Sunday</strong> (1.5-2 hours per session), with recordings and transcripts.
-                    </p>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <Layers className="w-4 h-4 text-accent-2 shrink-0 mt-1" aria-hidden="true" />
-                    <p className="text-ink-2">
-                      Full <strong className="text-ink font-medium">basic-to-advanced</strong> training starting from foundational computer sessions, backed by projects and labs.
-                    </p>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <Award className="w-4 h-4 text-accent-2 shrink-0 mt-1" aria-hidden="true" />
-                    <p className="text-ink-2">
-                      <strong className="text-ink font-medium">Lifetime access</strong> to recordings and materials, certification support, plus dedicated career transition prep.
-                    </p>
-                  </div>
-
-                  <div className="pt-4 border-t border-rule">
-                    <div className="flex items-center gap-2 mb-2 text-accent-2 font-medium text-sm">
-                      <FileCheck className="w-4 h-4" aria-hidden="true" />
-                      <span>Career transition services included</span>
-                    </div>
-                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-ink list-none p-0 m-0">
-                      <li className="flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" aria-hidden="true" />
-                        <span>Resume &amp; cover letter writing</span>
+                <div className="pt-3 border-t border-rule space-y-2.5">
+                  <span className="block text-xs font-semibold uppercase tracking-wider text-muted">
+                    Services Offered
+                  </span>
+                  <ol className="space-y-2.5 text-sm sm:text-base text-ink-2 list-none p-0 m-0">
+                    {SKILL_TO_SCALE_SERVICES_OFFERED.map((srv, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <span className="num text-xs font-semibold text-accent-2 mt-1 shrink-0">
+                          {idx + 1})
+                        </span>
+                        <span className="text-ink leading-snug">{srv}</span>
                       </li>
-                      <li className="flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" aria-hidden="true" />
-                        <span>LinkedIn &amp; GitHub optimization</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" aria-hidden="true" />
-                        <span>Mock interview drills &amp; screening</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" aria-hidden="true" />
-                        <span>Profile marketing support</span>
-                      </li>
-                    </ul>
-                  </div>
+                    ))}
+                  </ol>
                 </div>
               </div>
 
-              <div className="pt-6 border-t border-rule mt-8">
+              <div className="pt-6 border-t border-rule mt-8 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleTrackChange('Skill-to-Scale Program (12–15 Months)')}
+                  className="btn-card flex-1 justify-center whitespace-nowrap"
+                >
+                  Filter Skill-to-Scale
+                </button>
                 <button
                   type="button"
                   onClick={() => onOpenAdvisorModal('Skill-to-Scale Program (12-15 Months)')}
-                  className="btn-ink w-full justify-center whitespace-nowrap"
+                  className="btn-ink flex-1 justify-center whitespace-nowrap"
                 >
                   <span>Enquire: Skill-to-Scale</span>
                 </button>
@@ -302,70 +286,29 @@ export const ProgramsPage: React.FC<ProgramsPageProps> = ({ onOpenAdvisorModal }
             </div>
           </div>
 
-          {/* 5 Core Domains Quick Selector */}
+          {/* 6 Offered Domains Quick Selector */}
           <div className="bg-cotton rounded-[var(--radius-card)] p-6 border border-rule">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
                 <span className="text-base font-medium text-ink block">
-                  Jump to a domain catalog (two tracks each)
+                  Jump to an offered domain (each runs in both tracks above)
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleCategoryChange('Artificial Intelligence and Machine Learning')}
-                  className={`min-h-[42px] px-3.5 sm:px-4 py-2 rounded-[var(--radius-input)] text-sm font-medium border transition-colors text-left sm:text-center ${
-                    selectedCategory === 'Artificial Intelligence and Machine Learning'
-                      ? 'bg-accent text-accent-ink border-accent'
-                      : 'bg-paper text-ink border-rule hover:bg-paper-2'
-                  }`}
-                >
-                  1. Artificial Intelligence &amp; Machine Learning
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleCategoryChange('Data Science')}
-                  className={`min-h-[42px] px-3.5 sm:px-4 py-2 rounded-[var(--radius-input)] text-sm font-medium border transition-colors text-left sm:text-center ${
-                    selectedCategory === 'Data Science'
-                      ? 'bg-accent text-accent-ink border-accent'
-                      : 'bg-paper text-ink border-rule hover:bg-paper-2'
-                  }`}
-                >
-                  2. Data Science &amp; Business Analytics
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleCategoryChange('Cybersecurity')}
-                  className={`min-h-[42px] px-3.5 sm:px-4 py-2 rounded-[var(--radius-input)] text-sm font-medium border transition-colors text-left sm:text-center ${
-                    selectedCategory === 'Cybersecurity'
-                      ? 'bg-accent text-accent-ink border-accent'
-                      : 'bg-paper text-ink border-rule hover:bg-paper-2'
-                  }`}
-                >
-                  3. Cyber Security
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleCategoryChange('Cloud Computing and DevOps')}
-                  className={`min-h-[42px] px-3.5 sm:px-4 py-2 rounded-[var(--radius-input)] text-sm font-medium border transition-colors text-center whitespace-nowrap ${
-                    selectedCategory === 'Cloud Computing and DevOps'
-                      ? 'bg-accent text-accent-ink border-accent'
-                      : 'bg-paper text-ink border-rule hover:bg-paper-2'
-                  }`}
-                >
-                  4. Cloud &amp; DevOps
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleCategoryChange('Applied AI Engineer')}
-                  className={`min-h-[42px] px-3.5 sm:px-4 py-2 rounded-[var(--radius-input)] text-sm font-medium border transition-colors text-center whitespace-nowrap ${
-                    selectedCategory === 'Applied AI Engineer'
-                      ? 'bg-accent text-accent-ink border-accent'
-                      : 'bg-paper text-ink border-rule hover:bg-paper-2'
-                  }`}
-                >
-                  5. Applied AI Engineer
-                </button>
+                {OFFERED_DOMAINS.map((dom, idx) => (
+                  <button
+                    key={dom.category}
+                    type="button"
+                    onClick={() => handleCategoryChange(dom.category)}
+                    className={`min-h-[42px] px-3.5 sm:px-4 py-2 rounded-[var(--radius-input)] text-sm font-medium border transition-colors text-left sm:text-center ${
+                      selectedCategory === dom.category
+                        ? 'bg-accent text-accent-ink border-accent'
+                        : 'bg-paper text-ink border-rule hover:bg-paper-2'
+                    }`}
+                  >
+                    {idx + 1}. {dom.label}
+                  </button>
+                ))}
               </div>
             </div>
           </div>
@@ -375,34 +318,13 @@ export const ProgramsPage: React.FC<ProgramsPageProps> = ({ onOpenAdvisorModal }
         <div className="bg-cotton rounded-[var(--radius-card)] p-5 border border-rule space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-medium text-muted flex items-center gap-1.5 shrink-0 mr-1">
-              <Filter className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Course domain</span>
-            </span>
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => handleCategoryChange(cat)}
-                className={`min-h-[38px] px-3.5 py-2 rounded-[var(--radius-input)] text-xs font-medium text-left sm:text-center transition-colors ${
-                  selectedCategory === cat
-                    ? 'bg-accent text-accent-ink'
-                    : 'bg-paper-2 text-ink-2 hover:bg-paper-3'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-rule">
-            <span className="text-xs font-medium text-muted flex items-center gap-1.5 shrink-0 mr-1">
               <GraduationCap className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Program track</span>
+              <span>1. Program track</span>
             </span>
             {[
-              { value: 'All', label: 'All tracks (both per course)' },
-              { value: "Learner's Program (6–9 Months)", label: "1. Learner’s Program (6-9 Months)" },
-              { value: 'Skill-to-Scale Program (12–15 Months)', label: '2. Skill-to-Scale Program (12-15 Months)' },
+              { value: 'All', label: 'All tracks (both per domain)' },
+              { value: "Learner's Program (6–9 Months)", label: "1) Learner’s Program (6-9 Months)" },
+              { value: 'Skill-to-Scale Program (12–15 Months)', label: '2) Skill-to-Scale Program (12-15 Months)' },
             ].map((trackOpt) => (
               <button
                 key={trackOpt.value}
@@ -415,6 +337,27 @@ export const ProgramsPage: React.FC<ProgramsPageProps> = ({ onOpenAdvisorModal }
                 }`}
               >
                 {trackOpt.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-rule">
+            <span className="text-xs font-medium text-muted flex items-center gap-1.5 shrink-0 mr-1">
+              <Filter className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>2. Offered domains</span>
+            </span>
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => handleCategoryChange(cat)}
+                className={`min-h-[38px] px-3.5 py-2 rounded-[var(--radius-input)] text-xs font-medium text-left sm:text-center transition-colors ${
+                  selectedCategory === cat
+                    ? 'bg-accent text-accent-ink'
+                    : 'bg-paper-2 text-ink-2 hover:bg-paper-3'
+                }`}
+              >
+                {DOMAIN_LABELS[cat] ? DOMAIN_LABELS[cat].replace(/^\d+\.\s*/, '') : cat}
               </button>
             ))}
           </div>
@@ -562,6 +505,31 @@ export const ProgramsPage: React.FC<ProgramsPageProps> = ({ onOpenAdvisorModal }
             ))}
           </div>
         )}
+
+        {/* Interactive 3-Step Eligibility & Qualification Section */}
+        <section className="pt-12 border-t border-rule">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-5 space-y-4">
+              <span className="text-xs font-semibold uppercase tracking-wider text-accent-2 block">
+                Admissions Fit Check
+              </span>
+              <h2 className="text-ink">
+                Ready for Agentic AI or transitioning tracks?
+              </h2>
+              <p className="text-base text-ink-2 leading-relaxed">
+                Complete this 3-step check to tell our admissions team which role and schedule suit you. An advisor follows up the same day with tailored track &amp; domain guidance.
+              </p>
+              <div className="pt-2 space-y-2 text-sm text-ink-2">
+                <div>• Available for both <strong className="text-ink">Learner’s (6–9 Months)</strong> and <strong className="text-ink">Skill-to-Scale (12–15 Months)</strong></div>
+                <div>• No prior coding required — starts with basic computer operation sessions</div>
+                <div>• Includes live weekend workshops, 8 portfolio builds (Agentic AI), &amp; cert support</div>
+              </div>
+            </div>
+            <div className="lg:col-span-7">
+              <ProgramQualifyWizard defaultDomainLabel={selectedCategory === 'All' ? 'Agentic AI' : selectedCategory} />
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );

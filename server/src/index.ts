@@ -113,7 +113,7 @@ const authLimiter = rateLimit({
 
 const leadsLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  max: 25,
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, message: 'Inquiry rate limit reached, please wait a few minutes.' },
@@ -133,11 +133,20 @@ app.use('/uploads', express.static(uploadsDir));
 app.use('/api/', apiLimiter);
 app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/programs', programsRoutes);
-app.use('/api/leads', leadsLimiter, leadsRoutes);
+app.use(
+  '/api/leads',
+  (req, res, next) => (req.method === 'POST' ? leadsLimiter(req, res, next) : next()),
+  leadsRoutes
+);
 app.use('/api/content', contentRoutes);
 app.use('/api/student', studentRoutes);
 app.use('/api/admin', adminRoutes);
-app.use('/api/forms', leadsLimiter, formsRoutes);
+app.use(
+  '/api/forms',
+  (req, res, next) =>
+    req.method === 'POST' && req.path !== '/upload' ? leadsLimiter(req, res, next) : next(),
+  formsRoutes
+);
 
 // Health check endpoint verifying live EspoCRM backend
 app.get('/api/health', async (_req, res) => {

@@ -2,6 +2,12 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, AlertCircle, Copy, Check, Send } from 'lucide-react';
 import { api } from '../../services/api';
+import { DocumentUploadField, UploadedDocumentItem } from '../../components/common/DocumentUploadField';
+import {
+  OFFERED_DOMAINS,
+  PROGRAM_TRACKS,
+  formatTrackAndDomainSelection,
+} from '../../constants/catalogOptions';
 
 export const ComplaintFormPage: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -9,7 +15,8 @@ export const ComplaintFormPage: React.FC = () => {
     email: '',
     phone: '',
     relationship: 'Enrolled Student',
-    program_name: 'Artificial Intelligence & Machine Learning',
+    program_track: PROGRAM_TRACKS[0].value,
+    offered_domain: OFFERED_DOMAINS[0].label,
     best_time_to_connect: '',
     complaint_category: 'Billing / Payment Dispute',
     incident_date: '',
@@ -20,21 +27,13 @@ export const ComplaintFormPage: React.FC = () => {
     website_hp: ''
   });
 
+  const [uploadedDocs, setUploadedDocs] = useState<UploadedDocumentItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const programs = [
-    'Artificial Intelligence & Machine Learning',
-    'Data Science & Business Analytics',
-    'Cybersecurity & Defensive Engineering',
-    'Cloud Computing & DevOps Engineering',
-    'Applied AI Engineer',
-    "Learner's Program (6–9 Months)",
-    'Skill-to-Scale Program (12–15 Months)',
-    'Emerging Technologies / General'
-  ];
+  const domains = [...OFFERED_DOMAINS.map((d) => d.label), 'General Advising'];
 
   const categories = [
     'Billing / Payment Dispute',
@@ -56,14 +55,20 @@ export const ComplaintFormPage: React.FC = () => {
 
     setLoading(true);
     try {
+      const combinedProgram = formatTrackAndDomainSelection(
+        formData.program_track,
+        formData.offered_domain
+      );
       const res = await api.submitForm({
         form_type: 'complaint',
         full_name: formData.full_name,
         email: formData.email,
         phone: formData.phone,
-        program_name: formData.program_name,
+        program_name: combinedProgram,
         priority: 'Important',
         payload: {
+          program_track: formData.program_track,
+          offered_domain: formData.offered_domain,
           relationship: formData.relationship,
           complaint_category: formData.complaint_category,
           incident_date: formData.incident_date,
@@ -71,6 +76,7 @@ export const ComplaintFormPage: React.FC = () => {
           description: formData.description,
           desired_remedy: formData.desired_remedy,
           best_time_to_connect: formData.best_time_to_connect,
+          uploaded_documents: uploadedDocs,
           policy_acknowledgment: formData.policy_acknowledgment
         },
         website_hp: formData.website_hp
@@ -233,26 +239,43 @@ export const ComplaintFormPage: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="cmp-program" className="block text-xs font-medium text-ink-2 mb-1.5">
-                    Program involved
+                  <label htmlFor="cmp-track" className="block text-xs font-medium text-ink-2 mb-1.5">
+                    Program track involved
                   </label>
                   <select
-                    id="cmp-program"
-                    value={formData.program_name}
-                    onChange={e => setFormData({ ...formData, program_name: e.target.value })}
+                    id="cmp-track"
+                    value={formData.program_track}
+                    onChange={e => setFormData({ ...formData, program_track: e.target.value })}
                     className="field-input"
                   >
-                    {programs.map(p => (
-                      <option key={p} value={p}>{p}</option>
+                    {PROGRAM_TRACKS.map(t => (
+                      <option key={t.value} value={t.value}>{t.label}</option>
                     ))}
                   </select>
                 </div>
 
                 <div>
-                  <label htmlFor="cmp-cat" className="block text-xs font-medium text-ink-2 mb-1.5">
-                    Grievance category (required)
+                  <label htmlFor="cmp-domain" className="block text-xs font-medium text-ink-2 mb-1.5">
+                    Offered domain involved
                   </label>
                   <select
+                    id="cmp-domain"
+                    value={formData.offered_domain}
+                    onChange={e => setFormData({ ...formData, offered_domain: e.target.value })}
+                    className="field-input"
+                  >
+                    {domains.map(d => (
+                      <option key={d} value={d}>{d}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="cmp-cat" className="block text-xs font-medium text-ink-2 mb-1.5">
+                  Grievance category (required)
+                </label>
+                <select
                     id="cmp-cat"
                     value={formData.complaint_category}
                     onChange={e => setFormData({ ...formData, complaint_category: e.target.value })}
@@ -263,7 +286,6 @@ export const ComplaintFormPage: React.FC = () => {
                     ))}
                   </select>
                 </div>
-              </div>
 
               <div>
                 <label htmlFor="cmp-time" className="block text-xs font-medium text-ink-2 mb-1.5">
@@ -337,6 +359,13 @@ export const ComplaintFormPage: React.FC = () => {
                   className="field-input min-h-[5rem] resize-y"
                 />
               </div>
+
+              <DocumentUploadField
+                value={uploadedDocs}
+                onChange={setUploadedDocs}
+                label="Upload supporting evidence or documents (optional)"
+                helperText="Attach invoices, email threads, screenshots, or documentation (PDF, PNG, JPG, DOC/DOCX)."
+              />
 
               <div className="pt-2">
                 <label className="flex items-start gap-3 cursor-pointer">

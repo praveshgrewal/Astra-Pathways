@@ -26,6 +26,7 @@ const CATEGORY_CURRICULUM_FILES: Record<string, string> = {
   'Cybersecurity': '03_Cybersecurity_and_Defensive_Engineering_Curriculum.pdf',
   'Cloud Computing and DevOps': '04_Cloud_Computing_and_DevOps_Engineering_Curriculum.pdf',
   'Applied AI Engineer': '05_Applied_AI_Engineer_Curriculum.pdf',
+  'Agentic AI': '05_Applied_AI_Engineer_Curriculum.pdf',
 };
 
 function resolveCurriculaDir(): string | null {

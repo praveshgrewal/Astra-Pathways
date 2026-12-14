@@ -55,10 +55,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAdvisorModal }) => {
             className="flex items-center gap-3 shrink-0 no-underline group"
             aria-label="Astra Pathways home"
           >
-            <div className="w-9 h-9 rounded-[var(--radius-input)] overflow-hidden bg-paper-2 border border-rule flex items-center justify-center shrink-0">
-              <img src="/logo.png" alt="" className="w-full h-full object-cover" width={36} height={36} />
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-[var(--radius-card)] overflow-hidden bg-cotton border border-rule shadow-[var(--shadow-card)] flex items-center justify-center shrink-0">
+              <img src="/logo.png" alt="Astra Pathways logo" className="w-full h-full object-cover" width={48} height={48} />
             </div>
-            <span className="text-lg font-medium tracking-tight text-ink whitespace-nowrap">
+            <span className="text-lg sm:text-xl font-semibold tracking-tight text-ink whitespace-nowrap">
               Astra Pathways
             </span>
           </Link>

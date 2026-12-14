@@ -4,13 +4,20 @@ import {
   ArrowLeft, CheckCircle2, AlertCircle, Shield, Copy, Check, Send
 } from 'lucide-react';
 import { api } from '../../services/api';
+import { DocumentUploadField, UploadedDocumentItem } from '../../components/common/DocumentUploadField';
+import {
+  OFFERED_DOMAINS,
+  PROGRAM_TRACKS,
+  formatTrackAndDomainSelection,
+} from '../../constants/catalogOptions';
 
 export const CancellationFormPage: React.FC = () => {
   const [formData, setFormData] = useState({
     full_name: '',
     email: '',
     phone: '',
-    program_name: 'Artificial Intelligence & Machine Learning',
+    program_track: PROGRAM_TRACKS[0].value,
+    offered_domain: OFFERED_DOMAINS[0].label,
     best_time_to_connect: '',
     cohort: '',
     enrollment_date: '',
@@ -21,21 +28,13 @@ export const CancellationFormPage: React.FC = () => {
     website_hp: ''
   });
 
+  const [uploadedDocs, setUploadedDocs] = useState<UploadedDocumentItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const programs = [
-    'Artificial Intelligence & Machine Learning',
-    'Data Science & Business Analytics',
-    'Cybersecurity & Defensive Engineering',
-    'Cloud Computing & DevOps Engineering',
-    'Applied AI Engineer',
-    "Learner's Program (6–9 Months)",
-    'Skill-to-Scale Program (12–15 Months)',
-    'Emerging Technologies / General'
-  ];
+  const domains = [...OFFERED_DOMAINS.map((d) => d.label), 'General Advising'];
 
   const reasons = [
     'Schedule conflict / Time constraints',
@@ -57,20 +56,27 @@ export const CancellationFormPage: React.FC = () => {
 
     setLoading(true);
     try {
+      const combinedProgram = formatTrackAndDomainSelection(
+        formData.program_track,
+        formData.offered_domain
+      );
       const res = await api.submitForm({
         form_type: 'cancellation',
         full_name: formData.full_name,
         email: formData.email,
         phone: formData.phone,
-        program_name: formData.program_name,
+        program_name: combinedProgram,
         cohort: formData.cohort,
         priority: 'Important',
         payload: {
+          program_track: formData.program_track,
+          offered_domain: formData.offered_domain,
           enrollment_date: formData.enrollment_date,
           payment_method: formData.payment_method,
           cancellation_reason: formData.cancellation_reason,
           reason_details: formData.reason_details,
           best_time_to_connect: formData.best_time_to_connect,
+          uploaded_documents: uploadedDocs,
           policy_acknowledgment: formData.policy_acknowledgment
         },
         website_hp: formData.website_hp
@@ -252,34 +258,52 @@ export const CancellationFormPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label htmlFor="can-program" className="block text-xs font-medium text-ink-2 mb-1.5">
-                    Program enrolled in (required)
+                  <label htmlFor="can-track" className="block text-xs font-medium text-ink-2 mb-1.5">
+                    Program track enrolled in (required)
                   </label>
                   <select
-                    id="can-program"
-                    value={formData.program_name}
-                    onChange={e => setFormData({ ...formData, program_name: e.target.value })}
+                    id="can-track"
+                    value={formData.program_track}
+                    onChange={e => setFormData({ ...formData, program_track: e.target.value })}
                     className="field-input"
                   >
-                    {programs.map(p => (
-                      <option key={p} value={p}>{p}</option>
+                    {PROGRAM_TRACKS.map(t => (
+                      <option key={t.value} value={t.value}>{t.label}</option>
                     ))}
                   </select>
                 </div>
               </div>
 
-              <div>
-                <label htmlFor="can-time" className="block text-xs font-medium text-ink-2 mb-1.5">
-                  Best time to connect
-                </label>
-                <input
-                  id="can-time"
-                  type="text"
-                  placeholder="12–2pm EST, morning, weekday afternoons"
-                  value={formData.best_time_to_connect}
-                  onChange={e => setFormData({ ...formData, best_time_to_connect: e.target.value })}
-                  className="field-input"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="can-domain" className="block text-xs font-medium text-ink-2 mb-1.5">
+                    Offered domain (required)
+                  </label>
+                  <select
+                    id="can-domain"
+                    value={formData.offered_domain}
+                    onChange={e => setFormData({ ...formData, offered_domain: e.target.value })}
+                    className="field-input"
+                  >
+                    {domains.map(d => (
+                      <option key={d} value={d}>{d}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="can-time" className="block text-xs font-medium text-ink-2 mb-1.5">
+                    Best time to connect
+                  </label>
+                  <input
+                    id="can-time"
+                    type="text"
+                    placeholder="12–2pm EST, morning, weekday afternoons"
+                    value={formData.best_time_to_connect}
+                    onChange={e => setFormData({ ...formData, best_time_to_connect: e.target.value })}
+                    className="field-input"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -357,6 +381,13 @@ export const CancellationFormPage: React.FC = () => {
                   className="field-input min-h-[6rem] resize-y"
                 />
               </div>
+
+              <DocumentUploadField
+                value={uploadedDocs}
+                onChange={setUploadedDocs}
+                label="Upload supporting documents (optional)"
+                helperText="Attach enrollment confirmation, medical notes, or correspondence (PDF, PNG, JPG, DOC/DOCX)."
+              />
 
               <div className="pt-2">
                 <label className="flex items-start gap-3 cursor-pointer">

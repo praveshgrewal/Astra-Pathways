@@ -1,32 +1,38 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Send, CheckCircle2, AlertCircle, ShieldCheck, Download } from 'lucide-react';
 import { api } from '../../services/api';
+import { DocumentUploadField, UploadedDocumentItem } from './DocumentUploadField';
+import {
+  OFFERED_DOMAINS,
+  PROGRAM_TRACKS,
+  formatTrackAndDomainSelection,
+} from '../../constants/catalogOptions';
 
-const PRESET_PROGRAMS = [
-  "AI & Machine Learning: Learner's Program (6-9 Months)",
-  "AI & Machine Learning: Skill-to-Scale Program (12-15 Months)",
-  "Data Science & Business Analytics: Learner's Program (6-9 Months)",
-  "Data Science & Business Analytics: Skill-to-Scale Program (12-15 Months)",
-  "Cybersecurity & Defensive Engineering: Learner's Program (6-9 Months)",
-  "Cybersecurity & Defensive Engineering: Skill-to-Scale Program (12-15 Months)",
-  "Cloud Computing & DevOps Engineering: Learner's Program (6-9 Months)",
-  "Cloud Computing & DevOps Engineering: Skill-to-Scale Program (12-15 Months)",
-  "Applied AI Engineer: Learner's Program (6-9 Months)",
-  "Applied AI Engineer: Skill-to-Scale Program (12-15 Months)",
-  "Learner's Program (6-9 Months)",
-  "Skill-to-Scale Program (12-15 Months)",
-  'Custom & Corporate Track',
-  'General Academic Advising'
-];
+const parseTrackAndDomain = (value?: string): { track: string; domain: string } => {
+  const raw = (value || '').toLowerCase();
+  const track = raw.includes('skill-to-scale') || raw.includes('12-15') || raw.includes('12–15')
+    ? PROGRAM_TRACKS[1].value
+    : PROGRAM_TRACKS[0].value;
 
-const normalizeProgramKey = (value: string) =>
-  value.toLowerCase().replace(/[—–:\-\s’']+/g, ' ').trim();
+  const matchedDomain = OFFERED_DOMAINS.find((d) => {
+    const label = d.label.toLowerCase();
+    const cat = d.category.toLowerCase();
+    return (
+      raw.includes(label) ||
+      raw.includes(cat) ||
+      (d.category === 'Agentic AI' && raw.includes('agentic')) ||
+      (d.category === 'Applied AI Engineer' && raw.includes('applied ai')) ||
+      (d.category === 'Data Science' && raw.includes('data science')) ||
+      (d.category === 'Cybersecurity' && raw.includes('cyber')) ||
+      (d.category === 'Cloud Computing and DevOps' && raw.includes('cloud')) ||
+      (d.category === 'Artificial Intelligence and Machine Learning' && (raw.includes('machine learning') || raw.includes('ai & ml')))
+    );
+  });
 
-const resolveInitialProgram = (value?: string) => {
-  if (!value) return PRESET_PROGRAMS[0];
-  const target = normalizeProgramKey(value);
-  const matched = PRESET_PROGRAMS.find((option) => normalizeProgramKey(option) === target);
-  return matched || value;
+  return {
+    track,
+    domain: matchedDomain ? matchedDomain.label : OFFERED_DOMAINS[0].label,
+  };
 };
 
 interface EnquiryModalProps {
@@ -51,11 +57,14 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
   downloadingSyllabus = false
 }) => {
   const isSyllabusMode = mode === 'syllabus';
+  const initialSelection = parseTrackAndDomain(initialProgram);
+  const [programTrack, setProgramTrack] = useState(initialSelection.track);
+  const [offeredDomain, setOfferedDomain] = useState(initialSelection.domain);
+  const [uploadedDocs, setUploadedDocs] = useState<UploadedDocumentItem[]>([]);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
-    program_of_interest: resolveInitialProgram(initialProgram),
     current_experience: 'Beginner / Student',
     preferred_contact: 'Email',
     best_time_to_connect: '',
@@ -78,7 +87,9 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
 
   useEffect(() => {
     if (initialProgram) {
-      setFormData(prev => ({ ...prev, program_of_interest: resolveInitialProgram(initialProgram) }));
+      const parsed = parseTrackAndDomain(initialProgram);
+      setProgramTrack(parsed.track);
+      setOfferedDomain(parsed.domain);
     }
   }, [initialProgram]);
 
@@ -135,6 +146,8 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
     try {
       await api.submitLead({
         ...formData,
+        program_of_interest: formatTrackAndDomainSelection(programTrack, offeredDomain),
+        uploaded_documents: uploadedDocs,
         source
       });
       setSuccess(true);
@@ -356,65 +369,60 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="modal-program" className="block text-xs font-medium text-ink-2 mb-1.5">
-                      Program of interest
+                    <label htmlFor="modal-track" className="block text-xs font-medium text-ink-2 mb-1.5">
+                      Program track
                     </label>
                     <select
-                      id="modal-program"
-                      name="program_of_interest"
-                      value={formData.program_of_interest}
-                      onChange={(e) => setFormData({ ...formData, program_of_interest: e.target.value })}
+                      id="modal-track"
+                      value={programTrack}
+                      onChange={(e) => setProgramTrack(e.target.value)}
                       className="field-input"
                     >
-                      {!PRESET_PROGRAMS.includes(formData.program_of_interest) && formData.program_of_interest && (
-                        <option value={formData.program_of_interest}>{formData.program_of_interest}</option>
-                      )}
-                      <optgroup label="Artificial Intelligence & Machine Learning">
-                        <option value="AI & Machine Learning: Learner's Program (6-9 Months)">AI &amp; ML: Learner’s Program (6-9 Months)</option>
-                        <option value="AI & Machine Learning: Skill-to-Scale Program (12-15 Months)">AI &amp; ML: Skill-to-Scale Program (12-15 Months)</option>
-                      </optgroup>
-                      <optgroup label="Data Science & Business Analytics">
-                        <option value="Data Science & Business Analytics: Learner's Program (6-9 Months)">Data Science &amp; Analytics: Learner’s Program (6-9 Months)</option>
-                        <option value="Data Science & Business Analytics: Skill-to-Scale Program (12-15 Months)">Data Science &amp; Analytics: Skill-to-Scale Program (12-15 Months)</option>
-                      </optgroup>
-                      <optgroup label="Cybersecurity & Defensive Engineering">
-                        <option value="Cybersecurity & Defensive Engineering: Learner's Program (6-9 Months)">Cybersecurity: Learner’s Program (6-9 Months)</option>
-                        <option value="Cybersecurity & Defensive Engineering: Skill-to-Scale Program (12-15 Months)">Cybersecurity: Skill-to-Scale Program (12-15 Months)</option>
-                      </optgroup>
-                      <optgroup label="Cloud Computing & DevOps Engineering">
-                        <option value="Cloud Computing & DevOps Engineering: Learner's Program (6-9 Months)">Cloud &amp; DevOps: Learner’s Program (6-9 Months)</option>
-                        <option value="Cloud Computing & DevOps Engineering: Skill-to-Scale Program (12-15 Months)">Cloud &amp; DevOps: Skill-to-Scale Program (12-15 Months)</option>
-                      </optgroup>
-                      <optgroup label="Applied AI Engineer">
-                        <option value="Applied AI Engineer: Learner's Program (6-9 Months)">Applied AI Engineer: Learner’s Program (6-9 Months)</option>
-                        <option value="Applied AI Engineer: Skill-to-Scale Program (12-15 Months)">Applied AI Engineer: Skill-to-Scale Program (12-15 Months)</option>
-                      </optgroup>
-                      <optgroup label="Tracks & General Advising">
-                        <option value="Learner's Program (6-9 Months)">Learner’s Program (6-9 Months)</option>
-                        <option value="Skill-to-Scale Program (12-15 Months)">Skill-to-Scale Program (12-15 Months)</option>
-                        <option value="Custom & Corporate Track">Custom &amp; Corporate Track</option>
-                        <option value="General Academic Advising">General Academic Advising</option>
-                      </optgroup>
+                      {PROGRAM_TRACKS.map((t) => (
+                        <option key={t.value} value={t.value}>
+                          {t.label}
+                        </option>
+                      ))}
+                      <option value="Custom & Corporate Track">Custom &amp; Corporate Track</option>
                     </select>
                   </div>
 
                   <div>
-                    <label htmlFor="modal-experience" className="block text-xs font-medium text-ink-2 mb-1.5">
-                      Current experience level
+                    <label htmlFor="modal-domain" className="block text-xs font-medium text-ink-2 mb-1.5">
+                      Offered domain
                     </label>
                     <select
-                      id="modal-experience"
-                      name="current_experience"
-                      value={formData.current_experience}
-                      onChange={(e) => setFormData({ ...formData, current_experience: e.target.value })}
+                      id="modal-domain"
+                      value={offeredDomain}
+                      onChange={(e) => setOfferedDomain(e.target.value)}
                       className="field-input"
                     >
-                      <option value="Beginner / Student">Beginner / Student</option>
-                      <option value="Career Switcher (Non-tech to tech)">Career Switcher (Non-tech to tech)</option>
-                      <option value="Working Professional (1-3 yrs)">Working Professional (1-3 yrs)</option>
-                      <option value="Experienced Engineer (3+ yrs)">Experienced Engineer (3+ yrs)</option>
+                      {OFFERED_DOMAINS.map((d) => (
+                        <option key={d.label} value={d.label}>
+                          {d.label}
+                        </option>
+                      ))}
+                      <option value="General Academic Advising">General Academic Advising</option>
                     </select>
                   </div>
+                </div>
+
+                <div>
+                  <label htmlFor="modal-experience" className="block text-xs font-medium text-ink-2 mb-1.5">
+                    Current experience level
+                  </label>
+                  <select
+                    id="modal-experience"
+                    name="current_experience"
+                    value={formData.current_experience}
+                    onChange={(e) => setFormData({ ...formData, current_experience: e.target.value })}
+                    className="field-input"
+                  >
+                    <option value="Beginner / Student">Beginner / Student</option>
+                    <option value="Career Switcher (Non-tech to tech)">Career Switcher (Non-tech to tech)</option>
+                    <option value="Working Professional (1-3 yrs)">Working Professional (1-3 yrs)</option>
+                    <option value="Experienced Engineer (3+ yrs)">Experienced Engineer (3+ yrs)</option>
+                  </select>
                 </div>
 
                 <div>
@@ -431,6 +439,14 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                     className="field-input min-h-[6rem] resize-y"
                   />
                 </div>
+
+                <DocumentUploadField
+                  value={uploadedDocs}
+                  onChange={setUploadedDocs}
+                  label="Upload resume or supporting documents (optional)"
+                  helperText="Attach CV, transcripts, or reference files (PDF, PNG, JPG, DOC/DOCX)."
+                  compact
+                />
 
                 <div className="flex items-start gap-2.5 pt-1 text-xs text-muted">
                   <input

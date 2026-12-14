@@ -9,14 +9,27 @@ export const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-board-rule">
           {/* Colophon & Contact Block */}
           <div className="lg:col-span-5 space-y-5">
-            <Link to="/" className="inline-flex items-center gap-3 no-underline">
-              <div className="w-9 h-9 rounded-[var(--radius-input)] overflow-hidden bg-board-2 border border-board-rule flex items-center justify-center shrink-0">
-                <img src="/logo.png" alt="Astra Pathways logo" className="w-full h-full object-cover" width={36} height={36} />
+            <Link to="/" className="inline-flex items-center gap-3.5 no-underline">
+              <div className="w-12 h-12 rounded-[var(--radius-card)] overflow-hidden bg-cotton border border-board-rule flex items-center justify-center shrink-0">
+                <img src="/logo.png" alt="Astra Pathways logo" className="w-full h-full object-cover" width={48} height={48} />
               </div>
-              <span className="text-xl font-medium tracking-tight text-board-type">
+              <span className="text-2xl font-semibold tracking-tight text-board-type">
                 Astra Pathways
               </span>
             </Link>
+
+            <div className="inline-flex items-center gap-3 px-3.5 py-2 rounded-[var(--radius-card)] bg-cotton border border-board-rule text-ink">
+              <img
+                src="/madyan-holdings.png"
+                alt="Madyan Holdings"
+                className="h-9 w-auto object-contain rounded-[4px]"
+                width={80}
+                height={36}
+              />
+              <span className="text-xs font-medium text-ink-2">
+                An EdTech Division of <strong className="text-ink">Madyan Holdings LLC</strong>
+              </span>
+            </div>
 
             <p className="text-sm text-board-muted leading-relaxed max-w-sm">
               Practical engineering training through hands-on projects, personal mentor code reviews, and structured career preparation.
@@ -83,6 +96,11 @@ export const Footer: React.FC = () => {
               <li>
                 <Link to="/programs?category=Applied+AI+Engineer" className="text-board-muted hover:text-board-type transition-colors">
                   Applied AI Engineer
+                </Link>
+              </li>
+              <li>
+                <Link to="/programs?category=Agentic+AI" className="text-board-muted hover:text-board-type transition-colors">
+                  Agentic AI
                 </Link>
               </li>
               <li className="pt-1">

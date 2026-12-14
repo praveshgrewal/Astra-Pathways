@@ -29,14 +29,18 @@ import {
 export async function ensureEspoDatabaseSeeded(force = false): Promise<void> {
   const studentEntity = getEspoConfig().studentEntity || 'CStudent';
 
-  // 1. Seed Programs (10 dual-track programs)
+  // 1. Seed Programs (12 dual-track programs across 6 domains, including Agentic AI + AI-enriched tracks)
   const existingPrograms = await espoGetAll('CProgram', { maxSize: 200 });
   const existingProgramSlugs = new Set(
     existingPrograms.map((p: any) => p.slugId).filter(Boolean)
   );
+  const needsCatalogSync =
+    force ||
+    !existingProgramSlugs.has('agentic-ai-learners') ||
+    !existingProgramSlugs.has('agentic-ai-skill-to-scale');
   for (let idx = 0; idx < programsData.length; idx++) {
     const p = programsData[idx];
-    if (!existingProgramSlugs.has(p.id) || force) {
+    if (!existingProgramSlugs.has(p.id) || needsCatalogSync) {
       const payload = buildProgramEspoPayload({ ...p, sort_order: idx + 1 });
       const match = existingPrograms.find((ep: any) => ep.slugId === p.id);
       if (match?.id) {

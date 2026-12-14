@@ -2,13 +2,20 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, AlertCircle, Copy, Check, Send } from 'lucide-react';
 import { api } from '../../services/api';
+import { DocumentUploadField, UploadedDocumentItem } from '../../components/common/DocumentUploadField';
+import {
+  OFFERED_DOMAINS,
+  PROGRAM_TRACKS,
+  formatTrackAndDomainSelection,
+} from '../../constants/catalogOptions';
 
 export const InquiryFormPage: React.FC = () => {
   const [formData, setFormData] = useState({
     full_name: '',
     email: '',
     phone: '',
-    program_name: 'Artificial Intelligence & Machine Learning',
+    program_track: PROGRAM_TRACKS[0].value,
+    offered_domain: OFFERED_DOMAINS[0].label,
     background: 'Career Switcher (Non-Tech)',
     start_timing: 'Next Available Cohort',
     preferred_contact: 'Email',
@@ -17,21 +24,13 @@ export const InquiryFormPage: React.FC = () => {
     website_hp: ''
   });
 
+  const [uploadedDocs, setUploadedDocs] = useState<UploadedDocumentItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const programs = [
-    'Artificial Intelligence & Machine Learning',
-    'Data Science & Business Analytics',
-    'Cybersecurity & Defensive Engineering',
-    'Cloud Computing & DevOps Engineering',
-    'Applied AI Engineer',
-    "Learner's Program (6–9 Months)",
-    'Skill-to-Scale Program (12–15 Months)',
-    'General Educational Consultation'
-  ];
+  const domains = [...OFFERED_DOMAINS.map((d) => d.label), 'General Educational Consultation'];
 
   const backgrounds = [
     'Complete Beginner (No prior coding experience)',
@@ -47,19 +46,26 @@ export const InquiryFormPage: React.FC = () => {
     setLoading(true);
 
     try {
+      const combinedProgram = formatTrackAndDomainSelection(
+        formData.program_track,
+        formData.offered_domain
+      );
       const res = await api.submitForm({
         form_type: 'inquiry',
         full_name: formData.full_name,
         email: formData.email,
         phone: formData.phone,
-        program_name: formData.program_name,
+        program_name: combinedProgram,
         priority: 'Standard',
         payload: {
+          program_track: formData.program_track,
+          offered_domain: formData.offered_domain,
           background: formData.background,
           start_timing: formData.start_timing,
           preferred_contact: formData.preferred_contact,
           best_time_to_connect: formData.best_time_to_connect,
-          questions: formData.questions
+          questions: formData.questions,
+          uploaded_documents: uploadedDocs,
         },
         website_hp: formData.website_hp
       });
@@ -195,20 +201,36 @@ export const InquiryFormPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label htmlFor="inq-program" className="block text-xs font-medium text-ink-2 mb-1.5">
-                    Program of interest (required)
+                  <label htmlFor="inq-track" className="block text-xs font-medium text-ink-2 mb-1.5">
+                    Program track (required)
                   </label>
                   <select
-                    id="inq-program"
-                    value={formData.program_name}
-                    onChange={e => setFormData({ ...formData, program_name: e.target.value })}
+                    id="inq-track"
+                    value={formData.program_track}
+                    onChange={e => setFormData({ ...formData, program_track: e.target.value })}
                     className="field-input"
                   >
-                    {programs.map(p => (
-                      <option key={p} value={p}>{p}</option>
+                    {PROGRAM_TRACKS.map(t => (
+                      <option key={t.value} value={t.value}>{t.label}</option>
                     ))}
                   </select>
                 </div>
+              </div>
+
+              <div>
+                <label htmlFor="inq-domain" className="block text-xs font-medium text-ink-2 mb-1.5">
+                  Offered domain of interest (required)
+                </label>
+                <select
+                  id="inq-domain"
+                  value={formData.offered_domain}
+                  onChange={e => setFormData({ ...formData, offered_domain: e.target.value })}
+                  className="field-input"
+                >
+                  {domains.map(d => (
+                    <option key={d} value={d}>{d}</option>
+                  ))}
+                </select>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -295,6 +317,13 @@ export const InquiryFormPage: React.FC = () => {
                   className="field-input min-h-[7rem] resize-y"
                 />
               </div>
+
+              <DocumentUploadField
+                value={uploadedDocs}
+                onChange={setUploadedDocs}
+                label="Upload resume, transcripts, or supporting documents (optional)"
+                helperText="Attach CV, prior coursework, or ID/verification documents for advisor evaluation (PDF, PNG, JPG, DOC/DOCX)."
+              />
 
               <button
                 type="submit"

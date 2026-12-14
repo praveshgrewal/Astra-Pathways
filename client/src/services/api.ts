@@ -80,6 +80,22 @@ export const api = {
   exportLeadsUrl: () => `${API_BASE}/leads/export/csv`,
 
   // Forms Submissions (Cancellation, Refund, Complaint, Inquiry, Enrollment, Query, Placement Assistance)
+  uploadDocuments: (files: File[]) => {
+    const formData = new FormData();
+    files.forEach((f) => formData.append('documents', f));
+    return request<{
+      success: boolean;
+      files: Array<{
+        filename: string;
+        original_name: string;
+        mime_type: string;
+        size_bytes: number;
+        url: string;
+        uploaded_at: string;
+      }>;
+      message: string;
+    }>('/forms/upload', { method: 'POST', body: formData });
+  },
   submitForm: (formData: any) => request<any>('/forms/submit', { method: 'POST', body: JSON.stringify(formData) }),
   lookupSubmission: (ref: string) => request<any>(`/forms/lookup/${encodeURIComponent(ref)}`),
   getFormSubmissions: (params?: { form_type?: string; status?: string; search?: string }) => {

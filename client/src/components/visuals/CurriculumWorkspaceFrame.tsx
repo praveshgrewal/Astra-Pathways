@@ -23,7 +23,7 @@ export const CurriculumWorkspaceFrame: React.FC<CurriculumWorkspaceFrameProps> =
       className="hero-frame overflow-hidden hero-media-settle border-t-2 border-t-accent"
       data-slot="hero"
       data-kind="product"
-      data-alt="Astra Pathways Curriculum and Lab Workspace across five engineering domains"
+      data-alt="Astra Pathways Curriculum and Lab Workspace across six engineering domains"
     >
       {/* Window Chrome */}
       <div className="px-5 py-3.5 bg-paper-2 border-b border-rule flex items-center justify-between gap-3">
@@ -142,7 +142,7 @@ export const CurriculumWorkspaceFrame: React.FC<CurriculumWorkspaceFrameProps> =
             </span>
           </div>
           <Link to="/programs" className="text-accent-2 font-medium link-draw whitespace-nowrap">
-            All 10 tracks
+            All 12 tracks
           </Link>
         </div>
       </div>

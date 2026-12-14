@@ -49,7 +49,21 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onOpenAdvisorModal }) => {
       {/* Header Banner */}
       <section className="desk-surface border-b border-rule py-14 sm:py-20">
         <div className="container-shell">
-          <div className="max-w-3xl space-y-4">
+          <div className="max-w-3xl space-y-5">
+            <div className="inline-flex flex-wrap items-center gap-4 px-4 py-2.5 rounded-[var(--radius-card)] bg-cotton border border-rule shadow-[var(--shadow-card)]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-11 h-11 rounded-[var(--radius-card)] overflow-hidden border border-rule shrink-0">
+                  <img src="/logo.png" alt="Astra Pathways logo" className="w-full h-full object-cover" width={44} height={44} />
+                </div>
+                <span className="text-base font-semibold text-ink">Astra Pathways</span>
+              </div>
+              <span className="text-rule font-light" aria-hidden="true">|</span>
+              <div className="flex items-center gap-2.5">
+                <img src="/madyan-holdings.png" alt="Madyan Holdings" className="h-9 w-auto object-contain rounded-[4px]" width={80} height={36} />
+                <span className="text-xs font-medium text-ink-2">Operated by Madyan Holdings LLC</span>
+              </div>
+            </div>
+
             <h1 className="text-ink">
               Building careers through practical technical education
             </h1>

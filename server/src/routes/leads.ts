@@ -26,6 +26,15 @@ const leadSchema = z.object({
   message: z.string().max(2000, 'Message is too long').optional(),
   source: z.string().optional(),
   consent: z.boolean().optional(),
+  uploaded_documents: z
+    .array(
+      z.object({
+        original_name: z.string(),
+        url: z.string(),
+        size_bytes: z.number().optional(),
+      })
+    )
+    .optional(),
   website_hp: z.string().optional(),
 });
 
@@ -62,6 +71,7 @@ router.post('/', async (req, res, next) => {
       message,
       source,
       consent,
+      uploaded_documents,
       website_hp,
     } = result.data;
 
@@ -95,6 +105,14 @@ router.post('/', async (req, res, next) => {
     }
 
     const leadId = 'lead_' + uuidv4().slice(0, 8);
+    const docsList =
+      Array.isArray(uploaded_documents) && uploaded_documents.length > 0
+        ? `Attached documents: ${uploaded_documents.map((d) => `${d.original_name} (${d.url})`).join(', ')}`
+        : '';
+    const notesParts = [
+      consent !== undefined ? `Consent given: ${Boolean(consent)}` : '',
+      docsList,
+    ].filter(Boolean);
     const payload = await buildLeadEspoPayload({
       externalId: leadId,
       name: name.trim(),
@@ -104,10 +122,10 @@ router.post('/', async (req, res, next) => {
       current_experience: current_experience || 'Not specified',
       preferred_contact: preferred_contact || 'Email',
       best_time_to_connect: best_time_to_connect || 'Anytime',
-      message: message ? message.trim() : '',
+      message: [message ? message.trim() : '', docsList].filter(Boolean).join('\n\n'),
       source: source || 'Website Contact Form',
       status: 'New',
-      notes: consent !== undefined ? `Consent given: ${Boolean(consent)}` : '',
+      notes: notesParts.join(' | '),
     });
 
     const created = await espoCreate('Lead', payload, { skipDuplicateCheck: true });

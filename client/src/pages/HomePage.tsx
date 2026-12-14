@@ -8,18 +8,17 @@ import { api } from '../services/api';
 import { Program, Blog, FAQ } from '../types';
 import { CurriculumWorkspaceFrame } from '../components/visuals/CurriculumWorkspaceFrame';
 import { EngineeringArtifactPreview } from '../components/visuals/EngineeringArtifactPreview';
+import {
+  DOMAIN_LABELS_BY_CATEGORY,
+  LEARNERS_SERVICES_OFFERED,
+  SKILL_TO_SCALE_SERVICES_OFFERED,
+} from '../constants/catalogOptions';
 
 interface HomePageProps {
   onOpenAdvisorModal: (programTitle?: string) => void;
 }
 
-const DOMAIN_TITLES: Record<string, string> = {
-  'Artificial Intelligence and Machine Learning': 'Artificial Intelligence & Machine Learning',
-  'Data Science': 'Data Science & Business Analytics',
-  'Cybersecurity': 'Cyber Security',
-  'Cloud Computing and DevOps': 'Cloud & DevOps',
-  'Applied AI Engineer': 'Applied AI Engineer',
-};
+const DOMAIN_TITLES: Record<string, string> = DOMAIN_LABELS_BY_CATEGORY;
 
 export const HomePage: React.FC<HomePageProps> = ({ onOpenAdvisorModal }) => {
   const [featuredPrograms, setFeaturedPrograms] = useState<Program[]>([]);
@@ -139,6 +138,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAdvisorModal }) => {
           'Cybersecurity',
           'Cloud Computing and DevOps',
           'Applied AI Engineer',
+          'Agentic AI',
         ];
 
   return (
@@ -159,7 +159,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAdvisorModal }) => {
               </h1>
 
               <p className="lead text-ink-2 hero-settle-1">
-                Live weekend labs across five domains with 1-on-1 code reviews and portfolios.
+                Live weekend labs across six domains with 1-on-1 code reviews and portfolios.
               </p>
 
               <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1 hero-settle-2">
@@ -176,15 +176,25 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAdvisorModal }) => {
                 </button>
               </div>
 
-              <div className="inline-flex items-center gap-3 pt-2 text-xs text-muted hero-settle-3">
+              <div className="inline-flex flex-wrap items-center gap-3.5 px-4 py-2.5 rounded-[var(--radius-card)] bg-cotton border border-rule shadow-[var(--shadow-card)] text-xs text-ink-2 hero-settle-3">
+                <img
+                  src="/logo.png"
+                  alt="Astra Pathways"
+                  className="h-9 w-9 object-cover rounded-[var(--radius-input)] border border-rule shrink-0"
+                  width={36}
+                  height={36}
+                />
+                <span className="text-rule font-light" aria-hidden="true">|</span>
                 <img
                   src="/madyan-holdings.png"
                   alt="Madyan Holdings"
-                  className="h-5 w-auto object-contain rounded-[4px]"
-                  width={44}
-                  height={20}
+                  className="h-9 sm:h-10 w-auto object-contain rounded-[4px]"
+                  width={84}
+                  height={40}
                 />
-                <span>Astra Pathways, operated by Madyan Holdings</span>
+                <span className="font-medium text-ink">
+                  Astra Pathways <span className="text-muted font-normal">· by Madyan Holdings LLC</span>
+                </span>
               </div>
             </div>
 
@@ -232,27 +242,31 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAdvisorModal }) => {
 
                 <div>
                   <h3 className="text-2xl font-medium text-ink">
-                    1. Learner’s Program (6-9 Months)
+                    1) Learner’s Program
                   </h3>
+                  <p className="text-sm font-medium text-accent-2 mt-1">
+                    Duration: 6–9 Months
+                  </p>
                   <p className="text-base text-ink-2 mt-2.5 leading-relaxed">
                     Designed for beginners and working professionals building hands-on proficiency and earning technical certifications at a manageable weekend pace.
                   </p>
                 </div>
 
-                <dl className="divide-y divide-rule border-t border-b border-rule text-base m-0">
-                  <div className="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
-                    <dt className="text-sm font-medium text-muted">Schedule</dt>
-                    <dd className="sm:col-span-2 text-ink">Live Sat &amp; Sun (1.5-2 hrs), recordings included</dd>
-                  </div>
-                  <div className="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
-                    <dt className="text-sm font-medium text-muted">Progression</dt>
-                    <dd className="sm:col-span-2 text-ink">Computer foundations through live lab systems</dd>
-                  </div>
-                  <div className="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
-                    <dt className="text-sm font-medium text-muted">Credentials</dt>
-                    <dd className="sm:col-span-2 text-ink">Lifetime curriculum access &amp; certification prep</dd>
-                  </div>
-                </dl>
+                <div className="pt-4 border-t border-rule space-y-2.5">
+                  <span className="block text-xs font-semibold uppercase tracking-wider text-muted">
+                    Services Offered
+                  </span>
+                  <ol className="space-y-2 text-sm text-ink-2 list-none p-0 m-0">
+                    {LEARNERS_SERVICES_OFFERED.map((srv, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <span className="num text-xs font-semibold text-accent-2 mt-0.5 shrink-0">
+                          {idx + 1})
+                        </span>
+                        <span className="text-ink leading-snug">{srv}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
               </div>
 
               <div className="pt-6 mt-6">
@@ -281,27 +295,31 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAdvisorModal }) => {
 
                 <div>
                   <h3 className="text-2xl font-medium text-ink">
-                    2. Skill-to-Scale Program (12-15 Months)
+                    2) Skill-to-Scale Program
                   </h3>
+                  <p className="text-sm font-medium text-accent-2 mt-1">
+                    Duration: 12–15 Months
+                  </p>
                   <p className="text-base text-ink-2 mt-2.5 leading-relaxed">
-                    Built for career switchers seeking the complete technical roadmap paired with structured resume, GitHub, mock interview, and job-search support.
+                    Built for career switchers seeking the complete technical roadmap paired with Career Transition Services and post-placement support up to 6 months.
                   </p>
                 </div>
 
-                <dl className="divide-y divide-rule border-t border-b border-rule text-base m-0">
-                  <div className="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
-                    <dt className="text-sm font-medium text-muted">Technical core</dt>
-                    <dd className="sm:col-span-2 text-ink">Full basic-to-advanced labs &amp; milestone PR reviews</dd>
-                  </div>
-                  <div className="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
-                    <dt className="text-sm font-medium text-muted">Career prep</dt>
-                    <dd className="sm:col-span-2 text-ink">Resume &amp; cover letter writing, GitHub &amp; LinkedIn polish</dd>
-                  </div>
-                  <div className="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
-                    <dt className="text-sm font-medium text-muted">Readiness</dt>
-                    <dd className="sm:col-span-2 text-ink">Mock coding &amp; system design drills + profile marketing</dd>
-                  </div>
-                </dl>
+                <div className="pt-4 border-t border-rule space-y-2.5">
+                  <span className="block text-xs font-semibold uppercase tracking-wider text-muted">
+                    Services Offered
+                  </span>
+                  <ol className="space-y-2 text-sm text-ink-2 list-none p-0 m-0">
+                    {SKILL_TO_SCALE_SERVICES_OFFERED.map((srv, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <span className="num text-xs font-semibold text-accent-2 mt-0.5 shrink-0">
+                          {idx + 1})
+                        </span>
+                        <span className="text-ink leading-snug">{srv}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
               </div>
 
               <div className="pt-6 mt-6">
@@ -318,12 +336,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAdvisorModal }) => {
         </div>
       </section>
 
-      {/* ================= SCREEN 3: 5 CORE DOMAINS INTERACTIVE SHOWCASE ================= */}
+      {/* ================= SCREEN 3: 6 CORE DOMAINS INTERACTIVE SHOWCASE ================= */}
       <section className="py-24 lg:py-32 bg-paper">
         <div className="container-shell">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
             <div>
-              <h2 className="text-ink">Five core engineering domains</h2>
+              <h2 className="text-ink">Six core engineering domains</h2>
               <p className="lead text-ink-2 mt-2">
                 Select a discipline to inspect both paced tracks, project counts, and core stack.
               </p>

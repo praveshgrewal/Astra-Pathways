@@ -1,4 +1,7 @@
-import { Router } from 'express';
+import { Router, Request, Response, NextFunction } from 'express';
+import path from 'path';
+import fs from 'fs';
+import multer from 'multer';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { authenticateToken, requireAdmin, AuthRequest } from '../middleware/auth.js';
@@ -19,6 +22,106 @@ import {
 } from '../services/espoStore.js';
 
 const router = Router();
+
+const formUploadsDir = path.join(process.cwd(), 'uploads', 'forms');
+if (!fs.existsSync(formUploadsDir)) {
+  fs.mkdirSync(formUploadsDir, { recursive: true });
+}
+
+const ALLOWED_UPLOAD_EXTS = new Set([
+  '.pdf',
+  '.png',
+  '.jpg',
+  '.jpeg',
+  '.webp',
+  '.doc',
+  '.docx',
+  '.txt',
+  '.csv',
+]);
+
+const uploadStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    if (!fs.existsSync(formUploadsDir)) {
+      fs.mkdirSync(formUploadsDir, { recursive: true });
+    }
+    cb(null, formUploadsDir);
+  },
+  filename: (_req, file, cb) => {
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    const base = path
+      .basename(file.originalname || 'document', ext)
+      .replace(/[^a-zA-Z0-9._-]+/g, '_')
+      .slice(0, 60);
+    cb(null, `${Date.now()}-${uuidv4().slice(0, 8)}-${base}${ext}`);
+  },
+});
+
+const uploadMiddleware = multer({
+  storage: uploadStorage,
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10 MB per document
+    files: 5,
+  },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    if (!ALLOWED_UPLOAD_EXTS.has(ext)) {
+      cb(
+        new Error(
+          'Unsupported file type. Allowed formats: PDF, PNG, JPG, WEBP, DOC, DOCX, TXT, CSV.'
+        )
+      );
+      return;
+    }
+    cb(null, true);
+  },
+});
+
+function escapeHtml(str: string): string {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// POST /api/forms/upload - Public supporting document upload for all forms
+router.post('/upload', (req: Request, res: Response, next: NextFunction) => {
+  uploadMiddleware.array('documents', 5)(req, res, (err: any) => {
+    if (err) {
+      res.status(400).json({
+        success: false,
+        message: err.message || 'Document upload failed.',
+      });
+      return;
+    }
+
+    const uploaded = (req.files as Express.Multer.File[] | undefined) || [];
+    if (uploaded.length === 0) {
+      res.status(400).json({
+        success: false,
+        message: 'No documents uploaded. Please attach at least one valid file.',
+      });
+      return;
+    }
+
+    const files = uploaded.map((f) => ({
+      filename: f.filename,
+      original_name: f.originalname,
+      mime_type: f.mimetype,
+      size_bytes: f.size,
+      url: `/uploads/forms/${f.filename}`,
+      uploaded_at: new Date().toISOString(),
+    }));
+
+    res.status(201).json({
+      success: true,
+      files,
+      message: `${files.length} document${files.length > 1 ? 's' : ''} uploaded successfully.`,
+    });
+  });
+});
 
 const formSubmitSchema = z.object({
   form_type: z.enum([
@@ -165,6 +268,16 @@ router.post('/submit', async (req, res, next) => {
       .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
       .join(' ');
 
+    const uploadedDocs = Array.isArray(payload.uploaded_documents)
+      ? payload.uploaded_documents.filter((d: any) => d && (d.original_name || d.filename))
+      : [];
+    const docsSummary =
+      uploadedDocs.length > 0
+        ? ` | Uploaded Documents: ${uploadedDocs
+            .map((d: any) => `${d.original_name || d.filename} (${d.url || ''})`)
+            .join(', ')}`
+        : '';
+
     const summaryMessage =
       payload.reason ||
       payload.message ||
@@ -185,7 +298,7 @@ router.post('/submit', async (req, res, next) => {
       formStatus: 'New',
       priority: priority || 'Standard',
       payloadJson: JSON.stringify(enrichedPayload),
-      notes: '',
+      notes: uploadedDocs.length > 0 ? docsSummary.replace(/^ \| /, '') : '',
       resolution: '',
       ipAddress: clientIp,
       submittedAtIso: submissionTimestamp,
@@ -201,10 +314,10 @@ router.post('/submit', async (req, res, next) => {
       program_of_interest: cleanProgram || 'General',
       current_experience: `Form Type: ${formattedFormName}`,
       preferred_contact: 'Email',
-      message: String(summaryMessage),
+      message: `${String(summaryMessage)}${docsSummary}`,
       source: `Form: ${formattedFormName}`,
       status: 'New',
-      notes: `Ref: ${referenceNumber} | Status: New`,
+      notes: `Ref: ${referenceNumber} | Status: New${docsSummary}`,
     });
     const leadRec = await espoCreate('Lead', leadPayload, { skipDuplicateCheck: true });
 
@@ -380,6 +493,19 @@ router.get('/evidence/:ref', async (req, res, next) => {
       </tr>
     </table>
   </div>
+
+  ${Array.isArray(payload.uploaded_documents) && payload.uploaded_documents.length > 0 ? `
+  <div class="box">
+    <h3 style="margin-top: 0;">Attached Supporting Documents</h3>
+    <table>
+      ${payload.uploaded_documents
+        .map(
+          (doc: any, idx: number) =>
+            `<tr><th>Document ${idx + 1}</th><td><a href="${escapeHtml(doc.url || '')}" target="_blank" rel="noopener noreferrer">${escapeHtml(doc.original_name || doc.filename || 'Document')}</a></td></tr>`
+        )
+        .join('')}
+    </table>
+  </div>` : ''}
 
   <div class="terms-box">
     <h4 style="margin-top: 0;">Governing Terms & Dispute Policy Text at Time of Submission</h4>

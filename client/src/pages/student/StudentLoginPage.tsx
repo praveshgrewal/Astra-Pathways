@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { User, Lock, Mail, Phone, ArrowRight, AlertCircle, BookOpen } from 'lucide-react';
+import { User, Lock, Mail, Phone, ArrowRight, AlertCircle, BookOpen, Layers } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
 import { Program } from '../../types';
+import { DocumentUploadField, UploadedDocumentItem } from '../../components/common/DocumentUploadField';
+import { OFFERED_DOMAINS, PROGRAM_TRACKS } from '../../constants/catalogOptions';
 
 export const StudentLoginPage: React.FC = () => {
   const [isRegister, setIsRegister] = useState(false);
@@ -11,8 +13,11 @@ export const StudentLoginPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [selectedTrack, setSelectedTrack] = useState<string>(PROGRAM_TRACKS[0].value);
+  const [selectedCategory, setSelectedCategory] = useState<string>(OFFERED_DOMAINS[0].category);
   const [programId, setProgramId] = useState('ai-and-machine-learning-learners');
   const [bio, setBio] = useState('');
+  const [uploadedDocs, setUploadedDocs] = useState<UploadedDocumentItem[]>([]);
   const [programs, setPrograms] = useState<Program[]>([]);
   const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(false);
@@ -25,13 +30,22 @@ export const StudentLoginPage: React.FC = () => {
       .then((res) => {
         if (res.success && Array.isArray(res.programs) && res.programs.length > 0) {
           setPrograms(res.programs);
-          setProgramId((prev) =>
-            res.programs.some((p: Program) => p.id === prev) ? prev : res.programs[0].id
-          );
         }
       })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    const isScale = selectedTrack.toLowerCase().includes('skill-to-scale');
+    const match = programs.find((p) => {
+      const pIsScale =
+        p.level.toLowerCase().includes('skill-to-scale') || p.id.includes('skill-to-scale');
+      return p.category === selectedCategory && pIsScale === isScale;
+    });
+    if (match) {
+      setProgramId(match.id);
+    }
+  }, [selectedTrack, selectedCategory, programs]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,7 +54,11 @@ export const StudentLoginPage: React.FC = () => {
 
     try {
       if (isRegister) {
-        await register({ name, email, password, phone, program_id: programId, bio });
+        const docsNote =
+          uploadedDocs.length > 0
+            ? `\n\nAttached Documents: ${uploadedDocs.map((d) => `${d.original_name} (${d.url})`).join(', ')}`
+            : '';
+        await register({ name, email, password, phone, program_id: programId, bio: `${bio}${docsNote}`.trim() });
       } else {
         await login({ email, password });
       }
@@ -55,13 +73,19 @@ export const StudentLoginPage: React.FC = () => {
   return (
     <div className="min-h-screen desk-surface text-ink flex flex-col justify-center py-16 px-4 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center mb-8 space-y-3">
-        <Link to="/" className="inline-flex items-center gap-3 no-underline">
-          <div className="w-10 h-10 rounded-[var(--radius-card)] overflow-hidden bg-cotton border border-rule flex items-center justify-center">
-            <img src="/logo.png" alt="Astra Pathways logo" className="w-full h-full object-cover" width={40} height={40} />
+        <Link to="/" className="inline-flex items-center gap-3.5 no-underline">
+          <div className="w-12 h-12 rounded-[var(--radius-card)] overflow-hidden bg-cotton border border-rule flex items-center justify-center shadow-[var(--shadow-card)]">
+            <img src="/logo.png" alt="Astra Pathways logo" className="w-full h-full object-cover" width={48} height={48} />
           </div>
-          <span className="text-xl font-semibold tracking-tight text-ink">
-            Astra Pathways
-          </span>
+          <div className="text-left">
+            <span className="block text-2xl font-semibold tracking-tight text-ink leading-tight">
+              Astra Pathways
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted mt-0.5">
+              <img src="/madyan-holdings.png" alt="Madyan Holdings" className="h-4 w-auto object-contain rounded-[3px]" width={32} height={16} />
+              <span>by Madyan Holdings</span>
+            </span>
+          </div>
         </Link>
         <h1 className="text-2xl sm:text-3xl font-semibold text-ink mx-auto">
           {isRegister ? 'Create your student account' : 'Student learning portal'}
@@ -187,28 +211,43 @@ export const StudentLoginPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label htmlFor="stu-program" className="block text-xs font-medium text-ink-2 mb-1.5">
+                  <label htmlFor="stu-track" className="block text-xs font-medium text-ink-2 mb-1.5">
                     Program track
+                  </label>
+                  <div className="relative">
+                    <Layers className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                    <select
+                      id="stu-track"
+                      value={selectedTrack}
+                      onChange={(e) => setSelectedTrack(e.target.value)}
+                      className="field-input pl-10"
+                    >
+                      {PROGRAM_TRACKS.map((t) => (
+                        <option key={t.value} value={t.value}>
+                          {t.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="stu-program" className="block text-xs font-medium text-ink-2 mb-1.5">
+                    Offered domain
                   </label>
                   <div className="relative">
                     <BookOpen className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                     <select
                       id="stu-program"
-                      value={programId}
-                      onChange={(e) => setProgramId(e.target.value)}
+                      value={selectedCategory}
+                      onChange={(e) => setSelectedCategory(e.target.value)}
                       className="field-input pl-10"
                     >
-                      {programs.length > 0 ? (
-                        programs.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.title}
-                          </option>
-                        ))
-                      ) : (
-                        <option value="ai-and-machine-learning-learners">
-                          AI &amp; Machine Learning — Learner's Program (6–9 Months)
+                      {OFFERED_DOMAINS.map((d) => (
+                        <option key={d.category} value={d.category}>
+                          {d.label}
                         </option>
-                      )}
+                      ))}
                     </select>
                   </div>
                 </div>
@@ -226,6 +265,14 @@ export const StudentLoginPage: React.FC = () => {
                     className="field-input min-h-[4.5rem] resize-y"
                   />
                 </div>
+
+                <DocumentUploadField
+                  value={uploadedDocs}
+                  onChange={setUploadedDocs}
+                  label="Upload resume or verification documents (optional)"
+                  helperText="Attach CV, ID, or academic transcripts (PDF, PNG, JPG, DOC/DOCX)."
+                  compact
+                />
               </>
             )}
 

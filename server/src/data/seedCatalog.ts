@@ -275,10 +275,10 @@ export const programsData = [
       'Design executive-ready visual dashboards and earn industry certifications'
     ]),
     skills_covered: JSON.stringify([
-      'Foundational Computer Ops', 'Excel & Power Query Modeling', 'PostgreSQL & CTEs', 'Python & Pandas EDA', 'Applied Statistics & A/B Tests', 'Power BI & Tableau Dashboards', 'PL-300 Certification Readiness'
+      'Foundational Computer Ops', 'Excel & Power Query Modeling', 'PostgreSQL & CTEs', 'Python & Pandas EDA', 'Applied Statistics & A/B Tests', 'Power BI & Tableau Dashboards', 'AI-Assisted Analytics & Copilot BI', 'PL-300 Certification Readiness'
     ]),
     tools_technologies: JSON.stringify([
-      'Excel / Power Query', 'PostgreSQL', 'Python & Pandas', 'Seaborn & Plotly', 'Power BI (DAX)', 'Tableau'
+      'Excel / Power Query', 'PostgreSQL', 'Python & Pandas', 'Seaborn & Plotly', 'Power BI (DAX & Copilot)', 'Tableau', 'AI SQL & Narrative Copilots'
     ]),
     curriculum_modules: JSON.stringify([
       {
@@ -322,13 +322,13 @@ export const programsData = [
         ]
       },
       {
-        title: 'MOD 05: Interactive BI Dashboards — Power BI & Tableau',
-        description: 'Weeks 24–29 (6 Weeks) • 44 Hours — Design self-service executive dashboards backed by star schemas, interactive slicers, and clear visual storytelling.',
+        title: 'MOD 05: Interactive BI Dashboards & AI-Assisted Business Intelligence',
+        description: 'Weeks 24–29 (6 Weeks) • 44 Hours — Design self-service executive dashboards backed by star schemas, interactive slicers, AI-assisted SQL/DAX generation, and clear visual storytelling.',
         topics: [
           'Visual Design & Chart Choice: Matching bars, lines, scatter plots, and KPI cards to business questions',
           'Power BI Modeling & Intro DAX: Star-schema relationships, CALCULATE, and YoY growth measures',
           'Tableau Interactive Views: Calculated fields, parameters, filters, and drilldown actions',
-          'Executive Storytelling: Translating dashboard metrics into actionable leadership takeaways'
+          'AI-Assisted Analytics Workflows: Using LLM copilots safely for SQL validation, DAX debugging, and automated executive KPI narratives'
         ]
       },
       {
@@ -353,9 +353,9 @@ export const programsData = [
         tags: ['PostgreSQL', 'SQL CTEs', 'Python', 'Pandas']
       },
       {
-        title: 'Executive Revenue & Supply Chain BI Dashboard',
-        description: 'Interactive multi-page Power BI & Tableau dashboard backed by star-schema modeling and DAX time-intelligence measures.',
-        tags: ['Power BI', 'Tableau', 'DAX', 'Data Storytelling']
+        title: 'Executive Revenue & AI-Assisted Narrative BI Dashboard',
+        description: 'Interactive multi-page Power BI & Tableau dashboard backed by star-schema modeling, DAX time intelligence, and verified AI-generated executive insight summaries.',
+        tags: ['Power BI', 'Tableau', 'DAX', 'AI Analytics Copilot']
       }
     ]),
     learning_methodology: 'Live weekend classes (Saturday & Sunday, 1.5–2 hours/session) with recordings & transcripts, basic-to-advanced progression starting with foundational computer operation sessions, and hands-on dataset labs.',
@@ -393,10 +393,10 @@ export const programsData = [
       'Ace analytics screening tests and case-study interviews via mock drills and career coaching'
     ]),
     skills_covered: JSON.stringify([
-      'Advanced SQL & Window Functions', 'Dimensional Modeling & dbt', 'Experimentation & Causal Impact', 'Time-Series Forecasting & CLV', 'Enterprise Power BI (DAX) & Tableau', 'Cloud Data Warehouses', 'Career Transition Services'
+      'Advanced SQL & Window Functions', 'Dimensional Modeling & dbt', 'Experimentation & Causal Impact', 'Time-Series Forecasting & CLV', 'Enterprise Power BI (DAX) & Tableau', 'AI Text-to-SQL & NLQ Copilots', 'Cloud Data Warehouses', 'Career Transition Services'
     ]),
     tools_technologies: JSON.stringify([
-      'PostgreSQL / Snowflake / BigQuery', 'dbt', 'Python & SciPy / Prophet', 'Power BI (Advanced DAX)', 'Tableau (LOD)', 'GitHub'
+      'PostgreSQL / Snowflake / BigQuery', 'dbt', 'Python & SciPy / Prophet', 'Power BI (Advanced DAX)', 'Tableau (LOD)', 'OpenAI / LangChain Text-to-SQL', 'GitHub'
     ]),
     curriculum_modules: JSON.stringify([
       {
@@ -438,12 +438,13 @@ export const programsData = [
         ]
       },
       {
-        title: 'MOD 07: Enterprise BI Engineering — Advanced DAX, Governance & Tableau',
-        description: 'Months 11–12 (8 Weeks) • 60 Hours — Architect governed enterprise semantic layers with advanced DAX patterns, Row-Level Security, and Tableau LOD calculations.',
+        title: 'MOD 07: Enterprise BI Engineering & AI-Powered Analytics Automation',
+        description: 'Months 11–12 (8 Weeks) • 60 Hours — Architect governed enterprise semantic layers with advanced DAX patterns, Row-Level Security, Tableau LOD calculations, and governed Text-to-SQL / LLM insight pipelines.',
         topics: [
           'Advanced DAX Modeling: Evaluation context, CALCULATE, iterators, and time-intelligence formulas',
           'Enterprise Governance: Row-Level Security (RLS), incremental refresh, and semantic layer optimization',
-          'Advanced Tableau Design: FIXED/INCLUDE/EXCLUDE LOD expressions and dynamic parameter controls'
+          'Advanced Tableau Design: FIXED/INCLUDE/EXCLUDE LOD expressions and dynamic parameter controls',
+          'Applied AI in BI Operations: Building schema-aware Text-to-SQL query assistants, anomaly explainer prompts, and automated weekly briefing bots'
         ]
       },
       {
@@ -473,9 +474,9 @@ export const programsData = [
         tags: ['Prophet', 'SARIMAX', 'Pandas', 'Power BI']
       },
       {
-        title: 'Enterprise Customer 360 & CLV Intelligence Platform',
-        description: 'End-to-end dbt-to-BI platform combining probabilistic CLV survival scoring, Advanced DAX time intelligence, and RLS governance.',
-        tags: ['CLV', 'Advanced DAX', 'Tableau / Power BI', 'RLS']
+        title: 'Enterprise Customer 360, CLV & AI Text-to-SQL Intelligence Platform',
+        description: 'End-to-end dbt-to-BI platform combining probabilistic CLV survival scoring, Advanced DAX time intelligence, RLS governance, and a natural-language SQL analytics assistant.',
+        tags: ['CLV', 'Advanced DAX', 'Tableau / Power BI', 'AI Text-to-SQL']
       }
     ]),
     learning_methodology: 'Live weekend classes (Saturday & Sunday, 1.5–2 hours/session) with recordings & transcripts, full basic-to-advanced technical curriculum starting with foundational computer operation sessions, backed by live projects, labs, and structured career transition services.',
@@ -517,10 +518,10 @@ export const programsData = [
       'Analyze security logs, respond to incidents, and prepare for industry certifications'
     ]),
     skills_covered: JSON.stringify([
-      'Foundational Computer Ops & Linux', 'Packet Forensics (Wireshark / Nmap)', 'OWASP Top 10 Remediation', 'PKI, TLS & Identity MFA', 'Log Analysis & Intro SIEM', 'NIST Incident Lifecycle', 'CompTIA Security+ Readiness'
+      'Foundational Computer Ops & Linux', 'Packet Forensics (Wireshark / Nmap)', 'OWASP Top 10 & LLM AppSec', 'PKI, TLS & Identity MFA', 'Log Analysis & AI-Assisted SIEM Triage', 'NIST Incident Lifecycle', 'CompTIA Security+ Readiness'
     ]),
     tools_technologies: JSON.stringify([
-      'Linux Terminal', 'Wireshark & tcpdump', 'Nmap', 'Burp Suite Community & OWASP ZAP', 'OpenSSL', 'Wazuh / Splunk Intro', 'GitHub'
+      'Linux Terminal', 'Wireshark & tcpdump', 'Nmap', 'Burp Suite Community & OWASP ZAP', 'OpenSSL', 'Wazuh / Splunk Intro', 'AI SOC Triage Copilots', 'GitHub'
     ]),
     curriculum_modules: JSON.stringify([
       {
@@ -568,13 +569,13 @@ export const programsData = [
         ]
       },
       {
-        title: 'MOD 05: Log Analysis, Intro SIEM & Incident Response Basics',
-        description: 'Weeks 24–29 (6 Weeks) • 42 Hours — Step into Tier-1 SOC triage: parse authentication/server logs, inspect phishing headers, and execute NIST incident workflows.',
+        title: 'MOD 05: Log Analysis, Intro SIEM & AI-Assisted SOC Triage',
+        description: 'Weeks 24–29 (6 Weeks) • 42 Hours — Step into Tier-1 SOC triage: parse authentication/server logs, inspect phishing headers, apply AI-assisted alert summarization, and execute NIST incident workflows.',
         topics: [
           'Security Telemetry & Logs: Parsing Linux auth.log, Nginx access logs, and Windows security events',
           'Intro to SIEM Alert Triage: Searching Wazuh/Splunk indexed logs, filtering false positives, IP correlation',
-          'Phishing & Social Engineering: Email header inspection (SPF/DKIM/DMARC) and malicious attachment triage',
-          'NIST Incident Lifecycle: Preparation → Detection → Containment → Eradication → Recovery & tickets',
+          'Phishing & Social Engineering: Email header inspection (SPF/DKIM/DMARC), AI-generated phishing detection, and attachment triage',
+          'AI-Assisted Defense Workflows: Using private LLMs to summarize alert timelines and draft sanitized incident tickets safely (zero secret leakage)',
           'Hands-On Lab: Triage simulated phishing and credential compromise incident from raw telemetry logs'
         ]
       },
@@ -641,10 +642,10 @@ export const programsData = [
       'Excel in security interviews, technical screening tests, and profile branding'
     ]),
     skills_covered: JSON.stringify([
-      'Linux Hardening & Packet Forensics', 'Zero-Trust Auth & OWASP API Security', 'SIEM & Sigma Detection Engineering', 'MITRE ATT&CK Threat Hunting', 'Cloud IAM & Container Security (Trivy / Prowler)', 'CySA+ / BTL1 Prep', 'Career Transition Services'
+      'Linux Hardening & Packet Forensics', 'Zero-Trust Auth & OWASP API Security', 'SIEM & Sigma Detection Engineering', 'MITRE ATT&CK Threat Hunting', 'AI-Driven SOC Automation & LLM Security', 'Cloud IAM & Container Security (Trivy / Prowler)', 'CySA+ / BTL1 Prep', 'Career Transition Services'
     ]),
     tools_technologies: JSON.stringify([
-      'Linux & Wireshark / Nmap', 'Burp Suite & Semgrep / Trivy', 'Splunk / Wazuh / Elastic SIEM & Sigma', 'MITRE ATT&CK Navigator & YARA', 'AWS CloudTrail / IAM & Prowler', 'GitHub'
+      'Linux & Wireshark / Nmap', 'Burp Suite & Semgrep / Trivy', 'Splunk / Wazuh / Elastic SIEM & Sigma', 'MITRE ATT&CK Navigator & YARA', 'AI Security Copilots & OWASP LLM Top 10', 'AWS CloudTrail / IAM & Prowler', 'GitHub'
     ]),
     curriculum_modules: JSON.stringify([
       {
@@ -675,11 +676,12 @@ export const programsData = [
         ]
       },
       {
-        title: 'MOD 06: MITRE ATT&CK Threat Hunting & Endpoint Incident Response',
-        description: 'Months 10–11 (9 Weeks) • 68 Hours — Move from reactive alert triage to proactive hypothesis-driven threat hunting mapped across the MITRE ATT&CK matrix.',
+        title: 'MOD 06: MITRE ATT&CK Threat Hunting, Incident Response & AI SecOps',
+        description: 'Months 10–11 (9 Weeks) • 68 Hours — Move from reactive alert triage to hypothesis-driven threat hunting mapped across MITRE ATT&CK, augmented with AI-assisted SOC playbooks and OWASP LLM defense.',
         topics: [
           'MITRE ATT&CK Mapping: Persistence, credential dumping, lateral movement, and C2 TTP analysis',
           'Threat Hunting Playbooks: Hypothesis formulation, process-tree inspection (LOLBins), and memory triage basics',
+          'AI-Augmented SecOps & OWASP LLM Top 10: Automating alert enrichment & IOC extraction with LLMs while defending AI apps against prompt injection and data exfiltration',
           'Containment & Post-Incident Review: Host isolation, artifact preservation, root-cause timelines & executive briefs'
         ]
       },
@@ -714,9 +716,9 @@ export const programsData = [
         tags: ['Wazuh / Elastic SIEM', 'Sysmon', 'Sigma', 'SOC']
       },
       {
-        title: 'MITRE ATT&CK Multi-Stage Threat Hunt & Forensics Case',
-        description: 'Full investigation tracing initial phishing payload, credential access, and C2 traffic mapped to ATT&CK Navigator.',
-        tags: ['Wireshark', 'SIEM', 'MITRE ATT&CK', 'YARA']
+        title: 'MITRE ATT&CK Threat Hunt & AI SOC Triage Assistant',
+        description: 'Full investigation tracing initial phishing payload, credential access, and C2 traffic mapped to ATT&CK Navigator with automated LLM IOC summary reports.',
+        tags: ['Wireshark', 'SIEM', 'MITRE ATT&CK', 'AI SecOps']
       },
       {
         title: 'Cloud IAM & Container Security Posture Audit Platform',
@@ -763,10 +765,10 @@ export const programsData = [
       'Monitor system health and prepare for entry-level Cloud & DevOps certifications'
     ]),
     skills_covered: JSON.stringify([
-      'Foundational Computer Ops & Linux', 'Docker & Compose Containers', 'GitHub Actions CI/CD', 'AWS Cloud & VPC Networking', 'Terraform IaC Intro', 'Health Monitoring & Rollbacks', 'AWS CLF-C02 Readiness'
+      'Foundational Computer Ops & Linux', 'Docker & Compose Containers', 'GitHub Actions CI/CD', 'AWS Cloud & VPC Networking', 'Terraform IaC Intro', 'AIOps Log Triage & Health Monitoring', 'AWS CLF-C02 Readiness'
     ]),
     tools_technologies: JSON.stringify([
-      'Linux CLI & Bash', 'Docker & Docker Compose', 'GitHub Actions', 'AWS (EC2/VPC/S3/IAM)', 'Terraform Basics', 'Nginx & OpenSSL', 'Prometheus / Grafana Intro'
+      'Linux CLI & Bash', 'Docker & Docker Compose', 'GitHub Actions', 'AWS (EC2/VPC/S3/IAM)', 'Terraform Basics', 'Nginx & OpenSSL', 'Prometheus / Grafana & AI Ops Tools'
     ]),
     curriculum_modules: JSON.stringify([
       {
@@ -810,12 +812,12 @@ export const programsData = [
         ]
       },
       {
-        title: 'MOD 05: Server Health Monitoring, Logging & Incident Basics',
-        description: 'Weeks 25–29 (5 Weeks) • 36 Hours — Maintain 24/7 uptime by collecting metrics, inspecting container logs, configuring alerts, and executing safe rollbacks.',
+        title: 'MOD 05: Server Health Monitoring, Logging & AI-Assisted Incident Triage',
+        description: 'Weeks 25–29 (5 Weeks) • 36 Hours — Maintain 24/7 uptime by collecting metrics, inspecting container logs, using AI copilots for root-cause diagnostics, and executing safe rollbacks.',
         topics: [
           'System & Container Telemetry: Tracking CPU, memory, disk I/O, HTTP 5xx rates, and docker logs',
           'Uptime & Alerting Basics: Healthcheck endpoints (/healthz), uptime monitors, Slack/email alerts',
-          'Safe Rollbacks & Backups: Database snapshot schedules and rapid rollback to known-good container tags'
+          'AI-Assisted DevOps & Root-Cause Triage: Leveraging LLM assistants to summarize error spikes, generate Terraform/Dockerfile fixes cleanly, and draft incident runbooks'
         ]
       },
       {
@@ -880,10 +882,10 @@ export const programsData = [
       'Clear technical DevOps screening tests, architecture whiteboards, and hiring interviews'
     ]),
     skills_covered: JSON.stringify([
-      'Linux & Docker CI/CD Core', 'Multi-AZ AWS & Modular Terraform', 'Kubernetes & Helm Orchestration', 'ArgoCD GitOps & DevSecOps', 'SRE Observability (Prometheus / Grafana)', 'AWS SAA-C03 & CKA Prep', 'Career Transition Services'
+      'Linux & Docker CI/CD Core', 'Multi-AZ AWS & Modular Terraform', 'Kubernetes & Helm Orchestration', 'ArgoCD GitOps & DevSecOps', 'SRE Observability & AIOps Incident Copilots', 'AWS SAA-C03 & CKA Prep', 'Career Transition Services'
     ]),
     tools_technologies: JSON.stringify([
-      'Linux, Bash & Python', 'Docker & GitHub Actions (OIDC)', 'AWS (VPC/ALB/RDS/IAM)', 'Terraform', 'Kubernetes & Helm', 'ArgoCD, Trivy & Checkov', 'Prometheus, Grafana & Loki'
+      'Linux, Bash & Python', 'Docker & GitHub Actions (OIDC)', 'AWS (VPC/ALB/RDS/IAM)', 'Terraform', 'Kubernetes & Helm', 'ArgoCD, Trivy & Checkov', 'Prometheus, Grafana, Loki & AIOps'
     ]),
     curriculum_modules: JSON.stringify([
       {
@@ -925,12 +927,12 @@ export const programsData = [
         ]
       },
       {
-        title: 'MOD 07: SRE Observability — Prometheus, Grafana, Logs & Incident Runbooks',
-        description: 'Months 13 (5 Weeks) • 45 Hours — Engineer full-stack observability across metrics, logs, and traces while defining Site Reliability Engineering (SRE) SLOs.',
+        title: 'MOD 07: SRE Observability & AIOps — Prometheus, Grafana, Logs & AI Incident Copilots',
+        description: 'Months 13 (5 Weeks) • 45 Hours — Engineer full-stack observability across metrics, logs, and traces while building AIOps automated root-cause summarizers and Site Reliability Engineering (SRE) SLOs.',
         topics: [
           'Metrics & Alerting: Prometheus scraping, PromQL queries, and Alertmanager routing rules',
           'Dashboards & Logs: Grafana Golden Signals dashboards (Latency, Traffic, Errors, Saturation) & Loki logs',
-          'SRE Reliability Practices: SLIs, SLOs, error budgets, on-call incident runbooks, and blameless postmortems'
+          'AIOps & Automated Runbooks: Wiring LLM diagnostics webhooks to summarize Kubernetes pod crashes, Terraform diffs, and PagerDuty/Slack alert threads'
         ]
       },
       {
@@ -960,9 +962,9 @@ export const programsData = [
         tags: ['ArgoCD', 'GitHub Actions', 'Trivy', 'Checkov']
       },
       {
-        title: 'Full-Observability Cloud & SRE Production Platform',
-        description: 'Capstone uniting Terraform infrastructure, Kubernetes microservices, Prometheus/Grafana Golden Signals dashboards, and SLO runbooks.',
-        tags: ['Prometheus', 'Grafana', 'Loki', 'SRE / Kubernetes']
+        title: 'Full-Observability Cloud & AIOps SRE Production Platform',
+        description: 'Capstone uniting Terraform infrastructure, Kubernetes microservices, Prometheus/Grafana Golden Signals dashboards, and an AI incident triage bot.',
+        tags: ['Prometheus', 'Grafana', 'Kubernetes', 'AIOps']
       }
     ]),
     learning_methodology: 'Live weekend classes (Saturday & Sunday, 1.5–2 hours/session) with recordings & transcripts, full basic-to-advanced cloud & DevOps labs starting with foundational computer operation sessions, plus career transition coaching.',
@@ -1213,6 +1215,418 @@ export const programsData = [
     ]),
     placement_support_info: 'Includes Lifetime Access to recordings & study materials, Certification Support, and complete Career Transition Services: Resume & cover letter writing, LinkedIn & GitHub profile optimization, mock interview drills & screening tests, and profile marketing support. Placement assistance is a structured support service; employment outcomes are not guaranteed.',
     learning_format: 'Sat & Sun Live Classes (1.5–2 hrs) • Career Transition Services • Lifetime Access',
+    featured: 1,
+    published: 1
+  },
+
+  // ============================================================================
+  // 6. AGENTIC AI (Learner's + Skill-to-Scale)
+  // ============================================================================
+  {
+    id: 'agentic-ai-learners',
+    title: "Agentic AI — Learner's Program (6–9 Months)",
+    category: 'Agentic AI',
+    level: "Learner's Program (6–9 Months)",
+    short_description: 'Build production tool-using AI agents, grounded RAG assistants, MCP servers, and n8n human-in-the-loop automations on weekends—from foundational computer operations to live projects and certification support.',
+    full_overview: "Designed for beginners and working tech professionals, this 6–9 month Agentic AI Learner's Program guides you through live weekend classes (Saturday & Sunday, 1.5–2 hours per session) starting from basic computer operation classes. Progress step-by-step through Python & APIs, LLM engineering, structured outputs, citation-backed RAG, automated evals, tool calling, multi-agent orchestration with MCP, n8n workflow automation, multimodal AI, and cloud observability.",
+    who_is_it_for: JSON.stringify([
+      'Beginners and working professionals wanting to build autonomous, reliable Agentic AI workflows',
+      'Engineers, analysts, and operators learning tool calling, RAG, MCP servers, and workflow automation on weekends',
+      'Learners seeking 8 portfolio-ready deliverables, live recordings, transcripts, and international certification support'
+    ]),
+    prerequisites: JSON.stringify([
+      'No prior AI or coding background required — starts with foundational computer operation sessions',
+      'Curiosity about autonomous AI workflows, business automation, and software APIs'
+    ]),
+    learning_objectives: JSON.stringify([
+      'Master Python project setup, Git/GitHub, HTTP REST APIs, JSON, and SQL foundations',
+      'Integrate OpenAI, Anthropic, and open-weight LLMs with strict JSON schemas and scored prompt eval sets',
+      'Build hybrid-search RAG document assistants grounded with traceable source citations',
+      'Engineer reliable tool-calling pipelines, multi-agent MCP orchestration, and n8n human-in-the-loop workflows',
+      'Deploy monitored multimodal and agentic systems to Azure/AWS and prepare for international AI certifications'
+    ]),
+    skills_covered: JSON.stringify([
+      'Python, APIs & SQL Basics', 'LLMs & Prompt Behavior Labs', 'Hybrid RAG & Vector Search', 'Eval Sets & Responsible AI', 'Tool Calling & Audit Trails', 'Agent Orchestration & MCP', 'n8n Human-in-the-Loop', 'Multimodal & Cloud Deploy'
+    ]),
+    tools_technologies: JSON.stringify([
+      'Python & FastAPI', 'OpenAI / Anthropic / Open Models', 'Vector Databases & Hybrid Search', 'Model Context Protocol (MCP)', 'n8n Workflows', 'Azure & AWS', 'Git & GitHub'
+    ]),
+    curriculum_modules: JSON.stringify([
+      {
+        title: 'MOD 01 (Weeks 01–02): Engineering foundations for AI',
+        description: 'Weeks 01–02 • 20 hrs — Set up your Python workspace, terminal discipline, version control, and core web/data APIs.',
+        topics: [
+          'Python refresher: functions, data types, errors, environments',
+          'Git, GitHub and the terminal',
+          'HTTP, REST APIs, JSON and SQL basics',
+          'You build: Set up a Python project, call an API and explain the data path.'
+        ]
+      },
+      {
+        title: 'MOD 02 (Weeks 03–04): LLMs, model APIs & app patterns',
+        description: 'Weeks 03–04 • 20 hrs — Understand transformer context, compare frontier and open models, and stream responses.',
+        topics: [
+          'How large language models work, tokens and context',
+          'Calling OpenAI, Anthropic and open models',
+          'Cost, latency and choosing a model',
+          'You build: A small chat app with streaming and usage tracking.'
+        ]
+      },
+      {
+        title: 'MOD 03 (Weeks 05–06): Prompt design & structured outputs',
+        description: 'Weeks 05–06 • 20 hrs — Enforce reliable JSON structures and test prompts systematically against benchmark cases.',
+        topics: [
+          'Prompt patterns that hold up',
+          'JSON schemas and validation',
+          'Testing prompts against examples',
+          'You build: Prompt behavior lab with a scored test set.'
+        ]
+      },
+      {
+        title: 'MOD 04 (Weeks 07–08): Retrieval-augmented generation',
+        description: 'Weeks 07–08 • 20 hrs — Index proprietary documents with chunking, hybrid retrieval, reranking, and strict source citations.',
+        topics: [
+          'Chunking, embeddings and vector databases',
+          'Hybrid search and reranking',
+          'Citations and grounded answers',
+          'You build: A document assistant that cites its sources.'
+        ]
+      },
+      {
+        title: 'MOD 05 (Weeks 09–10): Evaluation, quality & responsible AI',
+        description: 'Weeks 09–10 • 20 hrs — Quantify model faithfulness, catch hallucinations, and enforce privacy & bias safeguards.',
+        topics: [
+          'Building evaluation sets',
+          'Measuring accuracy and hallucination',
+          'Safety, privacy and bias basics',
+          'You build: An evaluation report for your RAG assistant.'
+        ]
+      },
+      {
+        title: 'MOD 06 (Weeks 11–12): Tool use & reliable AI workflows',
+        description: 'Weeks 11–12 • 20 hrs — Wire external functions cleanly with automated retries, fallback paths, and compliance audit logs.',
+        topics: [
+          'Function and tool calling',
+          'Retries, fallbacks and error handling',
+          'Logging and audit trails',
+          'You build: Support-ticket triage with a human handoff.'
+        ]
+      },
+      {
+        title: 'MOD 07 (Weeks 13–14): Agent orchestration, state & MCP',
+        description: 'Weeks 13–14 • 20 hrs — Design stateful planning loops, multi-agent collaboration, and permission-scoped MCP servers.',
+        topics: [
+          'Agent loops, planning and memory',
+          'Multi-agent patterns',
+          'Model Context Protocol servers and clients',
+          'You build: A research agent that tracks its sources.'
+        ]
+      },
+      {
+        title: 'MOD 08 (Weeks 15–16): Automation & human-in-the-loop',
+        description: 'Weeks 15–16 • 20 hrs — Connect CRMs, email, and chat via n8n workflows with mandatory approval escalation gates.',
+        topics: [
+          'Workflow tools such as n8n',
+          'Approval steps and escalation',
+          'Connecting CRMs, email and chat',
+          'You build: An approved, logged business workflow.'
+        ]
+      },
+      {
+        title: 'MOD 09 (Weeks 17–18): Multimodal AI & model adaptation',
+        description: 'Weeks 17–18 • 20 hrs — Process images, audio, and documents alongside open-source models and targeted fine-tuning.',
+        topics: [
+          'Vision, speech and document AI',
+          'Fine-tuning and when not to',
+          'Open-source models',
+          'You build: A multimodal intake assistant.'
+        ]
+      },
+      {
+        title: 'MOD 10 (Weeks 19–20): Production, cloud & observability',
+        description: 'Weeks 19–20 • 20 hrs — Ship secure cloud AI services on Azure and AWS with request tracing, monitoring, and cost caps.',
+        topics: [
+          'Deploying on Azure and AWS',
+          'Monitoring, tracing and cost control',
+          'Security for AI apps',
+          'You build: Deploy a project with monitoring. Cert prep begins.'
+        ]
+      },
+      {
+        title: 'MOD 11 (Weeks 21–22): Capstone studio',
+        description: 'Weeks 21–22 • 20 hrs — Architect, evaluate, document, and review an end-to-end production agent system with mentors.',
+        topics: [
+          'Scope a real problem in your track',
+          'Build, evaluate and document',
+          'Production review with a mentor',
+          'You build: Your capstone: deployed, evaluated, explained.'
+        ]
+      },
+      {
+        title: 'MOD 12 (Weeks 23–24): Interview practice & career launch',
+        description: 'Weeks 23–24 • 20 hrs — Present architecture demos and practice AI system design walkthroughs.',
+        topics: [
+          'System design for AI apps',
+          'Demo and storytelling practice',
+          'Mock technical interviews',
+          'You build: A polished portfolio and a job-search plan.'
+        ]
+      }
+    ]),
+    sample_projects: JSON.stringify([
+      {
+        title: '01 · Foundations — Prompt behavior lab',
+        description: 'Turn an open-ended task into a reliable structured response, tested against real examples.',
+        tags: ['Prompts', 'Eval set', 'Python']
+      },
+      {
+        title: '02 · Applications — Structured extraction API',
+        description: 'Pull clean fields from messy input, validate them and return useful errors.',
+        tags: ['LLM API', 'JSON schema', 'FastAPI']
+      },
+      {
+        title: '03 · Retrieval — Grounded document assistant',
+        description: 'Answer from a document set with traceable sources and a clear "I don\'t know".',
+        tags: ['RAG', 'Vector search', 'Citations']
+      },
+      {
+        title: '04 · Workflows — Support triage with handoff',
+        description: 'Classify requests, gather context, draft replies and hand off to a person for approval.',
+        tags: ['Tool calling', 'Approval', 'Audit trail']
+      },
+      {
+        title: '05 · Agents — Research assistant with receipts',
+        description: 'A research agent that tracks sources and separates facts from guesses.',
+        tags: ['Orchestration', 'Sources', 'Guardrails']
+      },
+      {
+        title: '06 · MCP — MCP tool connection',
+        description: 'Expose a permission-scoped tool through an MCP server and use it from a client.',
+        tags: ['MCP', 'Tool schemas', 'Permissions']
+      },
+      {
+        title: '07 · Multimodal — Multimodal intake assistant',
+        description: 'Turn an image, audio clip or document into a structured summary, with privacy built in.',
+        tags: ['Vision', 'Audio', 'Privacy']
+      },
+      {
+        title: '08 · Capstone — Your end-to-end system',
+        description: 'One deployed system in your track, evaluated and explained in a demo you can show in interviews.',
+        tags: ['Deployed demo', 'Quality report', 'Architecture']
+      }
+    ]),
+    learning_methodology: 'Live weekend classes (Saturday & Sunday, 1.5–2 hours/session) with recordings & transcripts, structured basic-to-advanced labs starting with basic computer operating classes.',
+    mentorship_support: 'Weekly agent-architecture office hours, code & eval reviews, and international certification prep guidance.',
+    assessment_approach: 'Eight verified portfolio builds with runnable code, demo videos, design notes, and automated evaluation reports.',
+    career_pathways: JSON.stringify([
+      'Agentic AI Developer', 'AI Workflow Automation Specialist', 'MCP & Tooling Engineer', 'Applied LLM Associate'
+    ]),
+    placement_support_info: "Includes access to live recordings and study material plus International Certification Support. (Looking for full Career Transition Services and up to 6 months post-placement support? Explore our 12–15 Month Skill-to-Scale Program.)",
+    learning_format: 'Sat & Sun Live Classes (1.5–2 hrs) • Recordings & Transcripts • 8 Portfolio Projects',
+    featured: 1,
+    published: 1
+  },
+  {
+    id: 'agentic-ai-skill-to-scale',
+    title: "Agentic AI — Skill-to-Scale Program (12–15 Months)",
+    category: 'Agentic AI',
+    level: "Skill-to-Scale Program (12–15 Months)",
+    short_description: 'Complete basic-to-advanced Agentic AI track—12 intensive engineering modules, 8 evaluated portfolio projects, MCP & n8n workflows, International Certification Support, Career Transition Services, and up to 6 months post-placement support.',
+    full_overview: 'Tailored for career switchers and active job seekers targeting Agentic AI Developer, AI Automation, or Applied AI roles, this 12–15 month Skill-to-Scale Program pairs all 12 Agentic AI modules and 8 portfolio builds with full Career Transition Services—Mock Interview Drills, Screening Tests, Profile Marketing, LinkedIn & GitHub optimization, Resume & Cover Letter writing—plus International Certification Support and up to 6 months of post-placement support.',
+    who_is_it_for: JSON.stringify([
+      'Career switchers and job seekers targeting Agentic AI Developer, RAG/AI Platform, or AI Automation roles',
+      'Learners starting with basic computer operating classes who want an end-to-end 8-project Agentic AI portfolio',
+      'Candidates seeking full Career Transition Services and post-placement support up to 6 months'
+    ]),
+    prerequisites: JSON.stringify([
+      'No prior AI or coding background required — starts with basic computer operating classes',
+      'Commitment to weekend live training, 8 hands-on portfolio deliverables, and interview drills'
+    ]),
+    learning_objectives: JSON.stringify([
+      'Progress from Python/API/SQL basics to production multi-agent orchestration and MCP server development',
+      'Build and benchmark citation-grounded hybrid RAG systems and automated evaluation harnesses',
+      'Automate business workflows using n8n, CRM/email hooks, and human-in-the-loop approval gates',
+      'Ship 8 documented, tested portfolio systems deployed on Azure and AWS with cost and tracing controls',
+      'Complete Career Transition Services, international certification support, and post-placement guidance'
+    ]),
+    skills_covered: JSON.stringify([
+      'Python, FastAPI & Structured LLMs', 'Hybrid RAG & Reranking', 'Evaluation & Guardrails', 'Tool Calling & Audit Trails', 'Multi-Agent State & MCP', 'n8n Business Automation', 'Multimodal AI & Azure/AWS Deploy', 'Career Transition & Post-Placement Support'
+    ]),
+    tools_technologies: JSON.stringify([
+      'Python & FastAPI', 'OpenAI / Anthropic / Open Models', 'Vector Search & Hybrid RAG', 'MCP Servers & Clients', 'n8n Workflows', 'Azure & AWS', 'GitHub'
+    ]),
+    curriculum_modules: JSON.stringify([
+      {
+        title: 'MOD 01 (Weeks 01–02): Engineering foundations for AI',
+        description: 'Weeks 01–02 • 20 hrs — Set up your Python workspace, terminal discipline, version control, and core web/data APIs.',
+        topics: [
+          'Python refresher: functions, data types, errors, environments',
+          'Git, GitHub and the terminal',
+          'HTTP, REST APIs, JSON and SQL basics',
+          'You build: Set up a Python project, call an API and explain the data path.'
+        ]
+      },
+      {
+        title: 'MOD 02 (Weeks 03–04): LLMs, model APIs & app patterns',
+        description: 'Weeks 03–04 • 20 hrs — Understand transformer context, compare frontier and open models, and stream responses.',
+        topics: [
+          'How large language models work, tokens and context',
+          'Calling OpenAI, Anthropic and open models',
+          'Cost, latency and choosing a model',
+          'You build: A small chat app with streaming and usage tracking.'
+        ]
+      },
+      {
+        title: 'MOD 03 (Weeks 05–06): Prompt design & structured outputs',
+        description: 'Weeks 05–06 • 20 hrs — Enforce reliable JSON structures and test prompts systematically against benchmark cases.',
+        topics: [
+          'Prompt patterns that hold up',
+          'JSON schemas and validation',
+          'Testing prompts against examples',
+          'You build: Prompt behavior lab with a scored test set.'
+        ]
+      },
+      {
+        title: 'MOD 04 (Weeks 07–08): Retrieval-augmented generation',
+        description: 'Weeks 07–08 • 20 hrs — Index proprietary documents with chunking, hybrid retrieval, reranking, and strict source citations.',
+        topics: [
+          'Chunking, embeddings and vector databases',
+          'Hybrid search and reranking',
+          'Citations and grounded answers',
+          'You build: A document assistant that cites its sources.'
+        ]
+      },
+      {
+        title: 'MOD 05 (Weeks 09–10): Evaluation, quality & responsible AI',
+        description: 'Weeks 09–10 • 20 hrs — Quantify model faithfulness, catch hallucinations, and enforce privacy & bias safeguards.',
+        topics: [
+          'Building evaluation sets',
+          'Measuring accuracy and hallucination',
+          'Safety, privacy and bias basics',
+          'You build: An evaluation report for your RAG assistant.'
+        ]
+      },
+      {
+        title: 'MOD 06 (Weeks 11–12): Tool use & reliable AI workflows',
+        description: 'Weeks 11–12 • 20 hrs — Wire external functions cleanly with automated retries, fallback paths, and compliance audit logs.',
+        topics: [
+          'Function and tool calling',
+          'Retries, fallbacks and error handling',
+          'Logging and audit trails',
+          'You build: Support-ticket triage with a human handoff.'
+        ]
+      },
+      {
+        title: 'MOD 07 (Weeks 13–14): Agent orchestration, state & MCP',
+        description: 'Weeks 13–14 • 20 hrs — Design stateful planning loops, multi-agent collaboration, and permission-scoped MCP servers.',
+        topics: [
+          'Agent loops, planning and memory',
+          'Multi-agent patterns',
+          'Model Context Protocol servers and clients',
+          'You build: A research agent that tracks its sources.'
+        ]
+      },
+      {
+        title: 'MOD 08 (Weeks 15–16): Automation & human-in-the-loop',
+        description: 'Weeks 15–16 • 20 hrs — Connect CRMs, email, and chat via n8n workflows with mandatory approval escalation gates.',
+        topics: [
+          'Workflow tools such as n8n',
+          'Approval steps and escalation',
+          'Connecting CRMs, email and chat',
+          'You build: An approved, logged business workflow.'
+        ]
+      },
+      {
+        title: 'MOD 09 (Weeks 17–18): Multimodal AI & model adaptation',
+        description: 'Weeks 17–18 • 20 hrs — Process images, audio, and documents alongside open-source models and targeted fine-tuning.',
+        topics: [
+          'Vision, speech and document AI',
+          'Fine-tuning and when not to',
+          'Open-source models',
+          'You build: A multimodal intake assistant.'
+        ]
+      },
+      {
+        title: 'MOD 10 (Weeks 19–20): Production, cloud & observability',
+        description: 'Weeks 19–20 • 20 hrs — Ship secure cloud AI services on Azure and AWS with request tracing, monitoring, and cost caps.',
+        topics: [
+          'Deploying on Azure and AWS',
+          'Monitoring, tracing and cost control',
+          'Security for AI apps',
+          'You build: Deploy a project with monitoring. Cert prep begins.'
+        ]
+      },
+      {
+        title: 'MOD 11 (Weeks 21–22): Capstone studio',
+        description: 'Weeks 21–22 • 20 hrs — Architect, evaluate, document, and review an end-to-end production agent system with mentors.',
+        topics: [
+          'Scope a real problem in your track',
+          'Build, evaluate and document',
+          'Production review with a mentor',
+          'You build: Your capstone: deployed, evaluated, explained.'
+        ]
+      },
+      {
+        title: 'MOD 12 (Weeks 23–24 + Skill-to-Scale Career Accelerator): Interview practice, certs & career launch',
+        description: 'Extended Skill-to-Scale Mastery — System design storytelling, international certification prep, Mock Interview Drills, Screening Tests, Profile Marketing, and up to 6 months Post-Placement support.',
+        topics: [
+          'System design for AI apps',
+          'Demo and storytelling practice',
+          'Mock technical interviews & screening tests',
+          'You build: A polished 8-project portfolio, optimized LinkedIn/GitHub, resume & cover letter, and post-placement onboarding plan.'
+        ]
+      }
+    ]),
+    sample_projects: JSON.stringify([
+      {
+        title: '01 · Foundations — Prompt behavior lab',
+        description: 'Turn an open-ended task into a reliable structured response, tested against real examples.',
+        tags: ['Prompts', 'Eval set', 'Python']
+      },
+      {
+        title: '02 · Applications — Structured extraction API',
+        description: 'Pull clean fields from messy input, validate them and return useful errors.',
+        tags: ['LLM API', 'JSON schema', 'FastAPI']
+      },
+      {
+        title: '03 · Retrieval — Grounded document assistant',
+        description: 'Answer from a document set with traceable sources and a clear "I don\'t know".',
+        tags: ['RAG', 'Vector search', 'Citations']
+      },
+      {
+        title: '04 · Workflows — Support triage with handoff',
+        description: 'Classify requests, gather context, draft replies and hand off to a person for approval.',
+        tags: ['Tool calling', 'Approval', 'Audit trail']
+      },
+      {
+        title: '05 · Agents — Research assistant with receipts',
+        description: 'A research agent that tracks sources and separates facts from guesses.',
+        tags: ['Orchestration', 'Sources', 'Guardrails']
+      },
+      {
+        title: '06 · MCP — MCP tool connection',
+        description: 'Expose a permission-scoped tool through an MCP server and use it from a client.',
+        tags: ['MCP', 'Tool schemas', 'Permissions']
+      },
+      {
+        title: '07 · Multimodal — Multimodal intake assistant',
+        description: 'Turn an image, audio clip or document into a structured summary, with privacy built in.',
+        tags: ['Vision', 'Audio', 'Privacy']
+      },
+      {
+        title: '08 · Capstone — Your end-to-end system',
+        description: 'One deployed system in your track, evaluated and explained in a demo you can show in interviews.',
+        tags: ['Deployed demo', 'Quality report', 'Architecture']
+      }
+    ]),
+    learning_methodology: 'Live weekend classes (Saturday & Sunday, 1.5–2 hours/session) with recordings & transcripts, complete basic-to-advanced labs starting with basic computer operating classes, plus Career Transition Services.',
+    mentorship_support: 'Weekly agentic system reviews, evaluation critiques, mock technical interviews, and post-placement support up to 6 months.',
+    assessment_approach: 'Eight runnable portfolio builds with demos, design notes, test results, screening simulations, and live capstone architecture defense.',
+    career_pathways: JSON.stringify([
+      'Agentic AI Developer', 'Applied AI Engineer', 'RAG & AI Platform Engineer', 'AI Automation Specialist'
+    ]),
+    placement_support_info: 'Includes Access to Live recordings and other study material, International Certification Support, Career Transition Services (Mock Interview Drills, Screening Tests, Profile Marketing, LinkedIn & GitHub optimization, Resume & Cover Letter writing), and Post-Placement support up to 6 months. Placement assistance is a structured support service; employment outcomes are not guaranteed.',
+    learning_format: 'Sat & Sun Live Classes (1.5–2 hrs) • Career Transition + 6 Mo Post-Placement Support',
     featured: 1,
     published: 1
   }

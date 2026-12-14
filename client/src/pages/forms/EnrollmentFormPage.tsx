@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, AlertCircle, Copy, Check, Send } from 'lucide-react';
 import { api } from '../../services/api';
+import { DocumentUploadField, UploadedDocumentItem } from '../../components/common/DocumentUploadField';
+import { OFFERED_DOMAINS, PROGRAM_TRACKS } from '../../constants/catalogOptions';
 
 export const EnrollmentFormPage: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -15,8 +17,8 @@ export const EnrollmentFormPage: React.FC = () => {
     state: '',
     country: 'United States',
     postal_code: '',
-    program_name: 'Artificial Intelligence & Machine Learning',
-    program_track: "Learner's Program (6–9 Months)",
+    program_name: OFFERED_DOMAINS[0].label,
+    program_track: PROGRAM_TRACKS[0].value,
     cohort: 'Next Upcoming Cohort',
     education_level: "Bachelor's Degree",
     payment_method: 'In-House Installment Payment Plan',
@@ -29,24 +31,18 @@ export const EnrollmentFormPage: React.FC = () => {
     website_hp: ''
   });
 
+  const [uploadedDocs, setUploadedDocs] = useState<UploadedDocumentItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const programs = [
-    'Artificial Intelligence & Machine Learning',
-    'Data Science & Business Analytics',
-    'Cybersecurity & Defensive Engineering',
-    'Cloud Computing & DevOps Engineering',
-    'Applied AI Engineer',
-    'General Technology Advising'
-  ];
+  const domains = [...OFFERED_DOMAINS.map((d) => d.label), 'General Technology Advising'];
 
-  const programTracks = [
-    "Learner's Program (6–9 Months)",
-    'Skill-to-Scale Program (12–15 Months)'
-  ];
+  const programTracks = PROGRAM_TRACKS.map((t) => ({
+    value: t.value,
+    label: t.label,
+  }));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -81,6 +77,7 @@ export const EnrollmentFormPage: React.FC = () => {
           payment_method: formData.payment_method,
           emergency_contact: formData.emergency_contact,
           emergency_phone: formData.emergency_phone,
+          uploaded_documents: uploadedDocs,
           terms_accepted: formData.terms_accepted,
           arbitration_accepted: formData.arbitration_accepted,
           refund_accepted: formData.refund_accepted,
@@ -335,22 +332,6 @@ export const EnrollmentFormPage: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label htmlFor="enr-program" className="block text-xs font-medium text-ink-2 mb-1.5">
-                    Selected program (required)
-                  </label>
-                  <select
-                    id="enr-program"
-                    value={formData.program_name}
-                    onChange={e => setFormData({ ...formData, program_name: e.target.value })}
-                    className="field-input"
-                  >
-                    {programs.map(p => (
-                      <option key={p} value={p}>{p}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
                   <label htmlFor="enr-track" className="block text-xs font-medium text-ink-2 mb-1.5">
                     Program track (required)
                   </label>
@@ -361,7 +342,23 @@ export const EnrollmentFormPage: React.FC = () => {
                     className="field-input"
                   >
                     {programTracks.map(t => (
-                      <option key={t} value={t}>{t}</option>
+                      <option key={t.value} value={t.value}>{t.label}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="enr-program" className="block text-xs font-medium text-ink-2 mb-1.5">
+                    Offered domain (required)
+                  </label>
+                  <select
+                    id="enr-program"
+                    value={formData.program_name}
+                    onChange={e => setFormData({ ...formData, program_name: e.target.value })}
+                    className="field-input"
+                  >
+                    {domains.map(d => (
+                      <option key={d} value={d}>{d}</option>
                     ))}
                   </select>
                 </div>
@@ -479,6 +476,13 @@ export const EnrollmentFormPage: React.FC = () => {
                   </span>
                 </label>
               </div>
+
+              <DocumentUploadField
+                value={uploadedDocs}
+                onChange={setUploadedDocs}
+                label="Upload government ID, academic records, or payment receipt (optional)"
+                helperText="Attach verification ID, transcript, or payment confirmation (PDF, PNG, JPG, DOC/DOCX)."
+              />
 
               <button
                 type="submit"
