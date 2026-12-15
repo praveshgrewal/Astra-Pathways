@@ -405,7 +405,7 @@ export const AdminContent: React.FC = () => {
       {editingAnnouncement && (
         <div className="fixed inset-0 z-[400] flex items-center justify-center p-3 sm:p-6 bg-ink/70" onClick={() => setEditingAnnouncement(null)}>
           <div className="w-full max-w-md stock-surface p-5 sm:p-6 space-y-4 max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-            <h3 className="text-lg font-semibold text-ink">Configure announcement</h3>
+            <h2 className="text-lg font-semibold text-ink">Configure announcement</h2>
             <form onSubmit={handleSaveAnnouncement} className="space-y-3 text-xs">
               <div>
                 <label htmlFor="ann-badge" className="block font-medium text-ink-2 mb-1">Badge text</label>
@@ -456,7 +456,7 @@ export const AdminContent: React.FC = () => {
       {editingBlog && (
         <div className="fixed inset-0 z-[400] flex items-center justify-center p-3 sm:p-6 bg-ink/70" onClick={() => setEditingBlog(null)}>
           <div className="w-full max-w-2xl stock-surface p-5 sm:p-8 space-y-4 max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-            <h3 className="text-lg font-semibold text-ink">Configure educational article</h3>
+            <h2 className="text-lg font-semibold text-ink">Configure educational article</h2>
             <form onSubmit={handleSaveBlog} className="space-y-3 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -535,7 +535,7 @@ export const AdminContent: React.FC = () => {
       {editingFaq && (
         <div className="fixed inset-0 z-[400] flex items-center justify-center p-3 sm:p-6 bg-ink/70" onClick={() => setEditingFaq(null)}>
           <div className="w-full max-w-lg stock-surface p-5 sm:p-6 space-y-4 max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-            <h3 className="text-lg font-semibold text-ink">Configure FAQ entry</h3>
+            <h2 className="text-lg font-semibold text-ink">Configure FAQ entry</h2>
             <form onSubmit={handleSaveFaq} className="space-y-3 text-xs">
               <div>
                 <label htmlFor="faq-cat" className="block font-medium text-ink-2 mb-1">Category</label>

@@ -5,6 +5,7 @@ import { Navbar } from './components/common/Navbar';
 import { AnnouncementBar } from './components/common/AnnouncementBar';
 import { Footer } from './components/common/Footer';
 import { EnquiryModal } from './components/common/EnquiryModal';
+import { RouteSeoManager } from './components/common/RouteSeoManager';
 
 // Public Pages
 import { HomePage } from './pages/HomePage';
@@ -121,6 +122,7 @@ export function AppContent() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
+      <RouteSeoManager />
       <ScrollToTop />
 
       {/* Global Navigation Bar */}

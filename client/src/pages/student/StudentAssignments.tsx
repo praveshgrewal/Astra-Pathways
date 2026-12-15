@@ -97,7 +97,7 @@ export const StudentAssignments: React.FC = () => {
         ) : assignments.length === 0 ? (
           <div className="text-center py-20 stock-surface p-8 max-w-lg mx-auto">
             <FileText className="w-10 h-10 text-muted mx-auto mb-3" aria-hidden="true" />
-            <h3 className="text-lg font-semibold text-ink">No assignments active</h3>
+            <h2 className="text-lg font-semibold text-ink">No assignments active</h2>
             <p className="text-sm text-ink-2 mt-1 mb-4">Enroll in a program to begin practical milestones.</p>
             <Link to="/programs" className="btn-ink btn-ink-sm">
               View programs
@@ -126,9 +126,9 @@ export const StudentAssignments: React.FC = () => {
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-semibold text-ink leading-snug">
+                  <h2 className="text-lg font-semibold text-ink leading-snug">
                     {asg.title}
-                  </h3>
+                  </h2>
 
                   <p className="text-sm text-ink-2 leading-relaxed">
                     {asg.description}

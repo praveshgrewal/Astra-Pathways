@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import { Blog } from '../types';
+import { applyDocumentSeo, formatBlogSeo } from '../utils/seo';
 
 export const BlogDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -21,6 +22,7 @@ export const BlogDetailPage: React.FC = () => {
       .then(res => {
         if (res.success && res.blog) {
           setBlog(res.blog);
+          applyDocumentSeo(formatBlogSeo(res.blog));
           api.getBlogs({ category: res.blog.category })
             .then(relRes => {
               if (relRes.success) {
@@ -129,9 +131,9 @@ export const BlogDetailPage: React.FC = () => {
               {blog.content.split('\n\n').map((paragraph, idx) => {
                 if (paragraph.startsWith('### ')) {
                   return (
-                    <h3 key={idx} className="text-xl font-semibold text-ink pt-4 pb-2 border-b border-rule">
+                    <h2 key={idx} className="text-xl font-semibold text-ink pt-4 pb-2 border-b border-rule">
                       {paragraph.replace('### ', '')}
-                    </h3>
+                    </h2>
                   );
                 }
                 if (paragraph.startsWith('- ')) {
@@ -167,7 +169,7 @@ export const BlogDetailPage: React.FC = () => {
 
           {related.length > 0 && (
             <div className="mt-14 pt-10 border-t border-rule">
-              <h3 className="text-xl font-semibold text-ink mb-6">Related learning resources</h3>
+              <h2 className="text-xl font-semibold text-ink mb-6">Related learning resources</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {related.map((rel) => (
                   <div key={rel.id} className="stock-surface p-6 flex flex-col justify-between">
@@ -175,7 +177,7 @@ export const BlogDetailPage: React.FC = () => {
                       <span className="text-xs font-medium text-accent-2">
                         {rel.category}
                       </span>
-                      <h4 className="text-base font-semibold text-ink mt-1.5 mb-2 leading-snug">{rel.title}</h4>
+                      <h3 className="text-base font-semibold text-ink mt-1.5 mb-2 leading-snug">{rel.title}</h3>
                       <p className="text-xs sm:text-sm text-ink-2 line-clamp-2 leading-relaxed">{rel.summary}</p>
                     </div>
                     <Link

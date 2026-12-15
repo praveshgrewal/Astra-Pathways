@@ -204,7 +204,7 @@ export const FaqPage: React.FC<FaqPageProps> = ({ onOpenAdvisorModal }) => {
         {/* Still Have Questions Box */}
         <div className="max-w-4xl p-6 sm:p-8 rounded-[var(--radius-stock)] board-surface flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="space-y-1.5">
-            <h3 className="text-xl font-semibold text-board-type">Still have questions?</h3>
+            <h2 className="text-xl font-semibold text-board-type">Still have questions?</h2>
             <p className="text-sm text-board-muted max-w-lg">
               Our academic advisors can guide you through course selection, syllabus reviews, and lab prerequisites.
             </p>

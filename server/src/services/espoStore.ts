@@ -19,6 +19,7 @@ export const LEGACY_PROGRAM_ALIASES: Record<string, string> = {
   'cybersecurity-fundamentals': 'cybersecurity-fundamentals-learners',
   'cloud-computing-and-devops': 'cloud-computing-and-devops-learners',
   'applied-ai-engineer': 'applied-ai-engineer-learners',
+  'agentic-ai': 'agentic-ai-learners',
 };
 
 export function resolveProgramSlug(rawId: string): string {

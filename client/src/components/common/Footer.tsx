@@ -69,9 +69,9 @@ export const Footer: React.FC = () => {
 
           {/* Explore Programs */}
           <div className="lg:col-span-2">
-            <h3 className="text-sm font-medium text-board-type mb-4">
+            <h2 className="text-sm font-medium text-board-type mb-4">
               Programs
-            </h3>
+            </h2>
             <ul className="space-y-2.5 text-sm list-none p-0 m-0">
               <li>
                 <Link to="/programs?category=Artificial+Intelligence+and+Machine+Learning" className="text-board-muted hover:text-board-type transition-colors">
@@ -114,9 +114,9 @@ export const Footer: React.FC = () => {
 
           {/* Learning & Career */}
           <div className="lg:col-span-2">
-            <h3 className="text-sm font-medium text-board-type mb-4">
+            <h2 className="text-sm font-medium text-board-type mb-4">
               Learning &amp; career
-            </h3>
+            </h2>
             <ul className="space-y-2.5 text-sm list-none p-0 m-0">
               <li>
                 <Link to="/learning-approach" className="text-board-muted hover:text-board-type transition-colors">
@@ -153,9 +153,9 @@ export const Footer: React.FC = () => {
 
           {/* Portals & Legal */}
           <div className="lg:col-span-3">
-            <h3 className="text-sm font-medium text-board-type mb-4">
+            <h2 className="text-sm font-medium text-board-type mb-4">
               Portals &amp; legal
-            </h3>
+            </h2>
             <ul className="space-y-2.5 text-sm list-none p-0 m-0">
               <li>
                 <Link to="/student/login" className="text-board-type font-medium hover:text-board-type transition-colors">

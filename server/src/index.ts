@@ -8,6 +8,12 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { ensureEspoDatabaseSeeded } from './db/seedEspo.js';
 import { checkEspoCrmHealth } from './services/espocrm.js';
+import {
+  generateRobotsTxt,
+  generateSitemapXml,
+  injectSeoIntoHtml,
+  resolveServerRouteSeo,
+} from './utils/seo.js';
 import authRoutes from './routes/auth.js';
 import programsRoutes from './routes/programs.js';
 import leadsRoutes from './routes/leads.js';
@@ -162,7 +168,24 @@ app.get('/api/health', async (_req, res) => {
   });
 });
 
-// 6. Production Static Client Serving & SPA Routing
+// 6. SEO Sitemap, Robots & Production Static Client Serving with SSR Meta Injection
+app.get('/robots.txt', (_req, res) => {
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.send(generateRobotsTxt());
+});
+
+app.get('/sitemap.xml', async (_req, res, next) => {
+  try {
+    const xml = await generateSitemapXml();
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(xml);
+  } catch (err) {
+    next(err);
+  }
+});
+
 let clientDistPath: string | null = null;
 const candidatePaths = [
   path.resolve(process.cwd(), 'client', 'dist'),
@@ -179,13 +202,21 @@ for (const candidate of candidatePaths) {
 
 if (clientDistPath) {
   console.log(`📦 Serving production client bundle from: ${clientDistPath}`);
-  app.use(express.static(clientDistPath));
+  const baseIndexHtml = fs.readFileSync(path.join(clientDistPath, 'index.html'), 'utf-8');
+  app.use(express.static(clientDistPath, { index: false }));
 
-  app.get('*', (req, res, next) => {
+  app.get('*', async (req, res, next) => {
     if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
       return next();
     }
-    res.sendFile(path.join(clientDistPath!, 'index.html'));
+    try {
+      const seo = await resolveServerRouteSeo(req.path);
+      const html = injectSeoIntoHtml(baseIndexHtml, seo);
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.send(html);
+    } catch {
+      res.sendFile(path.join(clientDistPath!, 'index.html'));
+    }
   });
 } else {
   console.log('ℹ️ Client dist directory not found (running in standalone API mode)');

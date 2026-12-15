@@ -42,7 +42,7 @@ export const RefundsPage: React.FC = () => {
             <div className="bg-cotton p-6 rounded-[var(--radius-card)] border border-rule flex flex-col justify-between space-y-4">
               <div className="space-y-1.5">
                 <span className="text-xs font-medium text-accent-2 block">Step 1: Program cancellation</span>
-                <h3 className="text-lg font-semibold text-ink">Cancellation Form</h3>
+                <h2 className="text-lg font-semibold text-ink">Cancellation Form</h2>
                 <p className="text-sm text-ink-2 leading-relaxed">
                   Submit an official request to cancel your cohort seat, pause active billing, or withdraw from a program track.
                 </p>
@@ -55,7 +55,7 @@ export const RefundsPage: React.FC = () => {
             <div className="bg-cotton p-6 rounded-[var(--radius-card)] border border-rule flex flex-col justify-between space-y-4">
               <div className="space-y-1.5">
                 <span className="text-xs font-medium text-accent-2 block">Step 2: Financial reimbursement</span>
-                <h3 className="text-lg font-semibold text-ink">Refund Request Form</h3>
+                <h2 className="text-lg font-semibold text-ink">Refund Request Form</h2>
                 <p className="text-sm text-ink-2 leading-relaxed">
                   Submit payment verification and bank details to request calculation and refund of eligible tuition amounts.
                 </p>

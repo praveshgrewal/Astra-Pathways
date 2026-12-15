@@ -13,6 +13,7 @@ import {
   LEARNERS_SERVICES_OFFERED,
   SKILL_TO_SCALE_SERVICES_OFFERED,
 } from '../constants/catalogOptions';
+import { applyDocumentSeo, formatProgramSeo } from '../utils/seo';
 
 interface ProgramDetailPageProps {
   onOpenAdvisorModal: (programTitle?: string) => void;
@@ -39,6 +40,7 @@ export const ProgramDetailPage: React.FC<ProgramDetailPageProps> = ({ onOpenAdvi
       .then((res) => {
         if (res.success && res.program) {
           setProgram(res.program);
+          applyDocumentSeo(formatProgramSeo(res.program));
           api.getPrograms({ category: res.program.category })
             .then((relRes) => {
               if (relRes.success) {

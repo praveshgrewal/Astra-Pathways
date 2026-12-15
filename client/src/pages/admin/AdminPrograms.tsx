@@ -280,9 +280,9 @@ export const AdminPrograms: React.FC = () => {
                 <span className="text-xs font-medium text-accent-2 block">
                   {isNew ? 'New pathway track' : 'Edit program'}
                 </span>
-                <h3 id="prog-editor-title" className="text-xl font-semibold text-ink">
+                <h2 id="prog-editor-title" className="text-xl font-semibold text-ink">
                   {editingProgram.title || 'Untitled Curriculum'}
-                </h3>
+                </h2>
               </div>
               <button
                 type="button"

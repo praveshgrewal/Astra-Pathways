@@ -264,7 +264,7 @@ export const AdminLeads: React.FC = () => {
               <span className="text-xs font-medium text-accent-2 block mb-1">
                 Advisory internal log
               </span>
-              <h3 id="lead-modal-title" className="text-xl font-semibold text-ink">{selectedLead.name}</h3>
+              <h2 id="lead-modal-title" className="text-xl font-semibold text-ink">{selectedLead.name}</h2>
               <p className="text-xs text-muted">{selectedLead.email} · {selectedLead.program_of_interest}</p>
             </div>
 
