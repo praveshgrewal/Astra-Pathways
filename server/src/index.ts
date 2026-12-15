@@ -210,7 +210,10 @@ if (clientDistPath) {
       return next();
     }
     try {
-      const seo = await resolveServerRouteSeo(req.path);
+      const seo = await resolveServerRouteSeo(
+        req.path,
+        req.query as Record<string, unknown>
+      );
       const html = injectSeoIntoHtml(baseIndexHtml, seo);
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.send(html);

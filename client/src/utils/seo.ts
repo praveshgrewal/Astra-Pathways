@@ -294,9 +294,68 @@ const ALIAS_CANONICAL_MAP: Record<string, string> = {
   '/placement-assistance': '/forms/placement-assistance',
 };
 
-export function resolveStaticRouteSeo(pathname: string): PageSeoConfig {
+const CATEGORY_SEO: Record<string, { title: string; description: string }> = {
+  'Agentic AI': {
+    title: 'Agentic AI Programs & Tracks | Astra Pathways',
+    description:
+      'Compare Learner’s and Skill-to-Scale Agentic AI tracks covering LLMs, RAG, MCP servers, n8n workflows, and 8 portfolio builds.',
+  },
+  'Applied AI Engineer': {
+    title: 'Applied AI Engineer Programs | Astra Pathways',
+    description:
+      'Explore weekend Applied AI Engineer programs covering FastAPI LLM gateways, hybrid RAG, LangGraph agents, RAGAS evals, and deployment.',
+  },
+  'Artificial Intelligence and Machine Learning': {
+    title: 'AI & Machine Learning Programs | Astra Pathways',
+    description:
+      'Browse Learner’s and Skill-to-Scale AI & Machine Learning tracks with Python, scikit-learn, neural networks, and mentor code reviews.',
+  },
+  'Cloud Computing and DevOps': {
+    title: 'Cloud & DevOps Programs | Astra Pathways',
+    description:
+      'Compare Cloud & DevOps tracks covering Linux, Docker, GitHub Actions CI/CD, AWS Terraform, Kubernetes, and AIOps monitoring.',
+  },
+  Cybersecurity: {
+    title: 'Cybersecurity Programs | Astra Pathways',
+    description:
+      'Browse defensive Cybersecurity programs covering Linux hardening, packet forensics, OWASP defense, SIEM rules, and Security+ prep.',
+  },
+  'Data Science': {
+    title: 'Data Science & Analytics Programs | Astra Pathways',
+    description:
+      'Explore Data Science & Business Analytics tracks with SQL, Python, dbt, A/B experimentation, Power BI, Tableau, and AI copilots.',
+  },
+};
+
+export function resolveStaticRouteSeo(pathname: string, search = ''): PageSeoConfig {
   const cleanPath = (pathname || '/').replace(/\/+$/, '') || '/';
   const aliased = ALIAS_CANONICAL_MAP[cleanPath] || cleanPath;
+
+  const rawCategory =
+    aliased === '/programs' && search
+      ? (new URLSearchParams(search).get('category') || '').trim()
+      : '';
+  if (rawCategory && rawCategory !== 'All') {
+    const known = CATEGORY_SEO[rawCategory];
+    if (known) {
+      return {
+        title: known.title,
+        description: known.description,
+        canonicalUrl: `${SITE_ORIGIN}/programs`,
+        noindex: false,
+      };
+    }
+    const suffix = ' Programs | Astra Pathways';
+    return {
+      title: `${truncateText(rawCategory, 60 - suffix.length)}${suffix}`,
+      description: truncateText(
+        `Explore Astra Pathways ${rawCategory} training tracks with live weekend classes, real labs, and certification support.`,
+        155
+      ),
+      canonicalUrl: `${SITE_ORIGIN}/programs`,
+      noindex: false,
+    };
+  }
 
   if (STATIC_ROUTES[aliased]) {
     return STATIC_ROUTES[aliased];
